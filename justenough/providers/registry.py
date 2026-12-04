@@ -71,10 +71,26 @@ class ModelRouter:
         self.roles = roles
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> ModelRouter:
+    def from_settings(cls, settings: Settings, guarded: bool = True) -> ModelRouter:
+        """Build providers; by default each is wrapped in a circuit breaker."""
+        from justenough.executor.circuit import CircuitBreaker, GuardedProvider
+
         used = {r.provider for r in settings.roles.values()}
-        providers = {n: build_provider(n, settings.providers[n]) for n in used}
+        providers: dict[str, LLMProvider] = {}
+        for n in used:
+            p = build_provider(n, settings.providers[n])
+            providers[n] = GuardedProvider(p, CircuitBreaker(n)) if guarded else p
         return cls(providers, settings.roles)
+
+    def inject_fault(self, provider: str, fault: Any | None) -> None:
+        """Enable (or clear with None) fault injection on a guarded provider."""
+        p = self.providers[provider]
+        if not hasattr(p, "fault"):
+            raise ConfigError(f"provider {provider!r} is not guarded; build the router with guarded=True")
+        p.fault = fault
+
+    def circuit_states(self) -> dict[str, dict[str, Any]]:
+        return {n: p.breaker.snapshot() for n, p in self.providers.items() if hasattr(p, "breaker")}
 
     def role(self, name: str) -> ResolvedRole:
         try:

@@ -75,7 +75,7 @@ def normalise(text: str) -> str:
         lambda mt: f"({mt.group(1)})*(1{'-' if mt.group(2) in ('minus', '-', 'less') else '+'}{mt.group(3)}/100)",
         s,
     )
-    s = re.sub(r"(\d+(?:\.\d+)?)\s*%\s*of\s*", r"(\1/100)*", s)  # "18.5% of" -> "(18.5/100)*"
+    s = re.sub(r"(\d+(?:\.\d+)?)\s*%\s*(?:[a-z]+\s+){0,2}?(?:of|on)\s*", r"(\1/100)*", s)  # "18% gst on 4500"
     s = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", s)
     s = re.sub(r"\btimes\b|\bmultiplied by\b", "*", s)
     s = re.sub(r"\bdivided by\b|\bover\b", "/", s)

@@ -54,6 +54,7 @@ class NodeStatus(StrEnum):
     SKIPPED = "skipped"
     BUDGET_SKIP = "budget_skip"
     CACHED = "cached"
+    CANCELLED = "cancelled"
 
 
 NodeKind = Literal[

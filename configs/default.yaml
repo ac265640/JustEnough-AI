@@ -42,18 +42,20 @@ roles:
     provider: gemini
     model: gemini-3.5-flash-lite
     max_tokens: 768
+    timeout_s: 12               # fail over to local M rather than wait out a load spike
     fallbacks: [M_local]
   L:                            # hardest and highest-risk requests
     provider: gemini
     model: gemini-4-hydrogen
     max_tokens: 1024            # includes hidden thinking tokens
     reasoning_effort: low
+    timeout_s: 15               # Gemini load spikes push p95 past 40 s; fail over to M instead
     fallbacks: [M]
   verifier:                     # different model family from M and L
     provider: gemini
     model: gemma-4-26b-a4b-it  # Gemma (open-weights MoE), not Gemini; 31B variant was 503-saturated
     max_tokens: 1024           # Gemma 4 spends hidden thinking tokens before the verdict
-    timeout_s: 25
+    timeout_s: 12
     fallbacks: [verifier_local]
   verifier_local:               # different family again (Llama); also the privacy-mode verifier
     provider: ollama

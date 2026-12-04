@@ -22,6 +22,7 @@ Signals: ``top1_score`` (cosine of best dense hit), ``mean_topk_score``,
 
 from __future__ import annotations
 
+import asyncio
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -178,7 +179,9 @@ class RagNode(Node):
         kb = ctx.params.get("kb") or PRESET_KB.get(ctx.request.preset, self.default_kb)
         idx = get_index(kb)
         query = ctx.inp("query") or ctx.request.text
-        res = idx.search(query, k=int(ctx.params.get("k", 5)), trusted_only=bool(ctx.params.get("trusted_only")))
+        res = await asyncio.to_thread(
+            idx.search, query, int(ctx.params.get("k", 5)), bool(ctx.params.get("trusted_only"))
+        )
         m.record(res, **res.signals)
 
 

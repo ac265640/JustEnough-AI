@@ -15,6 +15,7 @@ same path, so product numbers and benchmark numbers cannot drift apart.
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -101,6 +102,9 @@ class Meter:
             raise
         except Exception as exc:
             result.status, result.error = NodeStatus.ERROR, f"{type(exc).__name__}: {exc}"
+            raise
+        except asyncio.CancelledError:
+            result.status, result.error = NodeStatus.CANCELLED, "cancelled (deadline or sibling failure)"
             raise
         finally:
             result.ms = (time.perf_counter() - t0) * 1000.0

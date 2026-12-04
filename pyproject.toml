@@ -37,11 +37,14 @@ dev = [
   "ruff>=0.5",
   "mypy>=1.10",
   "types-PyYAML",
+  "pillow>=10.0",
 ]
 
 [project.scripts]
 justenough-smoke = "justenough.cli.smoke:main"
 justenough-priors = "justenough.cli.priors:main"
+justenough-run = "justenough.cli.run:main"
+justenough-sweep = "justenough.cli.sweep:main"
 
 [tool.setuptools.packages.find]
 include = ["justenough*"]

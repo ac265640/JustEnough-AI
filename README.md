@@ -18,7 +18,7 @@ reliability gate, and repairs only what is weak.
 |---|---|---|
 | A. Core engine | 1. Foundations and Inference Policy contracts | done |
 | | 2. Capability nodes | done |
-| | 3. Graph runtime and self-healing | planned |
+| | 3. Graph runtime and self-healing | done |
 | B. Evidence base | 4. Dataset, harness, baselines and oracle labels | planned |
 | C. Intelligence | 5. Need estimator | planned |
 | | 6. Adaptive Inference Optimizer | planned |
@@ -51,6 +51,8 @@ justenough/providers/  one provider interface: Ollama (local) and OpenAI-compati
 justenough/executor/   meter (every node call -> priced, timed NodeResult)
 justenough/nodes/      capability nodes: calc, datetime_units, mock_db, rag_hybrid, llm tiers,
                        verifier, claim_check, cache, self_consistency, vlm; catalogue + priors
+justenough/planner/    graph templates T0-T11, clause splitter, compiler (privacy rewrite, vision prefix, modifiers, cost/latency estimate)
+justenough/executor/   async DAG runner, budget governor, circuit breakers, fault injection, self-healing
 data/kb/            curated knowledge bases (support, products, health, fintech) + one poisoned doc
 justenough/storage/    async SQLite (WAL) trace store; Postgres via JE_DATABASE_URL
 tests/              unit tests (offline) and integration tests (live providers)
@@ -77,6 +79,46 @@ Measured with `make priors` on an Apple M4 MacBook Air (16 GB, fanless, on AC po
 Node quality checks (in `tests/unit/test_rag_claims.py`, hand-labelled):
 retrieval recall@5 is 15/15 (support), 8/8 (health) and 8/8 (fintech); NLI claim checking
 gets 11/12 claim/evidence pairs right.
+
+## Graph runtime
+
+A request runs as a compiled DAG. Nodes in the same topological layer run concurrently;
+the whole graph runs under the policy's latency deadline. The budget governor skips nodes
+that would break the cost or latency cap before they launch. Each cloud provider sits behind
+a circuit breaker. Under `local_only` privacy, cloud nodes are rewritten to local ones and
+cloud roles are removed from every failover chain.
+
+**Self-healing.** When a required node fails after provider failover, the runner replans that
+node only (`llm_L -> llm_M -> llm_M_local`, `sc_M -> llm_M`, `llm_S -> llm_M_local`) and keeps
+every upstream result that already succeeded. A generator whose tool input failed answers
+directly instead. Each repair is recorded on the trace and emitted as a `node_healed` event.
+
+```bash
+python -m justenough.cli.run --template T8 --policy strict --kb health "Is it safe to take ibuprofen with warfarin?"
+python -m justenough.cli.run --template T7 --fault gemini:fail "Why is the sky blue?"   # outage drill
+make sweep                                                                            # every template, live
+```
+
+Live sweep on 2026-12-05 (`make sweep`, real Gemini + Ollama): 13 of 14 runs answered. The
+injected Gemini outage completed on the local model. One image run failed after two heal
+attempts during a Gemini error burst; the same request succeeded when re-run on its own.
+
+| Template | Policy | Status | ms | Real cost $ |
+|---|---|---|---:|---:|
+| T1 calc then S | balanced | ok | 244 | 0 |
+| T1d date/units then S | balanced | ok | 90 | 0 |
+| T1db mock DB then S | balanced | ok | 332 | 0 |
+| T2 small direct | balanced | ok | 466 | 0 |
+| T2h small, hedged with retrieval | balanced | ok | 265 | 0 |
+| T3 medium direct | balanced | ok | 1333 | 0.000114 |
+| T4 RAG + medium | balanced | ok | 1725 | 0.000323 |
+| T5 medium + thinking | balanced | ok | 4909 | 0.000453 |
+| T6 medium self-consistency | balanced | ok | 5727 | 0.000201 |
+| T7 strong direct | strict | ok (1 failover) | 7675 | 0.000558 |
+| T8 RAG + strong + verify + claims | strict | ok (1 failover) | 11190 | 0.000237 |
+| T11 compound: calc ∥ RAG -> strong -> verify | strict | ok (1 failover) | 19990 | 0.000292 |
+| T4 + invoice image (VLM prefix) | balanced | failed (2 heals) | 7908 | 0.000958 |
+| T7 with injected Gemini outage | balanced | ok (failover to local) | 3224 | 0 |
 
 ## Models and APIs used (disclosure)
 

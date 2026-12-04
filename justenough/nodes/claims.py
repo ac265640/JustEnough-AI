@@ -14,6 +14,7 @@ P(contradiction) >= 0.5 on its best-matching chunk.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from dataclasses import dataclass, field
@@ -125,5 +126,7 @@ class ClaimCheckNode(Node):
     async def _run(self, ctx: NodeContext, m: Any) -> None:
         ev = ctx.inp("evidence")
         chunks = [(e.chunk.id, e.chunk.text) for e in ev.evidence] if ev is not None else []
-        report = score_claims(await self._claims(ctx.inp("draft", "")), chunks)
+        claims = await self._claims(ctx.inp("draft", ""))
+        # NLI is CPU-bound; run it off the event loop so parallel siblings keep moving.
+        report = await asyncio.to_thread(score_claims, claims, chunks)
         m.record(report, **report.signals())

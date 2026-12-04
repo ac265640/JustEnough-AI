@@ -52,6 +52,7 @@ class Node(ABC):
     async def run(self, ctx: NodeContext, node_id: str | None = None) -> NodeResult:
         """Run the node under the meter. Errors are recorded, not raised."""
         nid = node_id or self.spec.name
+        handle: Any = None
         try:
             async with ctx.meter.node(
                 ctx.trace,
@@ -61,11 +62,13 @@ class Node(ABC):
                 model=self.spec.model,
                 local=self.spec.local,
             ) as m:
+                handle = m
                 await self._run(ctx, m)
         except Exception:
             pass  # status and error already captured by the meter
-        result = ctx.trace.node_results[-1]
-        return result
+        # Read the result from this call's own handle: with parallel branches
+        # the trace's last entry may belong to a sibling node.
+        return handle.result  # type: ignore[no-any-return]
 
     @abstractmethod
     async def _run(self, ctx: NodeContext, m: Any) -> None:

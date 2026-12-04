@@ -109,7 +109,7 @@ class LLMNode(Node):
     async def _run(self, ctx: NodeContext, m: Any) -> None:
         mode = ctx.params.get("mode", self.mode)
         overrides: dict[str, Any] = {"logprobs": self.spec.supports_logprobs}
-        for k in ("max_tokens", "temperature"):
+        for k in ("max_tokens", "temperature", "reasoning_effort"):
             if k in ctx.params:
                 overrides[k] = ctx.params[k]
         if mode == "extract":

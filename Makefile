@@ -2,13 +2,14 @@ PY      ?= .venv/bin/python
 PIP     ?= .venv/bin/pip
 LOCAL_MODELS := qwen3:1.7b qwen3:4b-instruct llama3.2:3b
 
-.PHONY: help setup models smoke priors mockdb test test-all lint typecheck fmt clean
+.PHONY: help setup models smoke priors mockdb sweep test test-all lint typecheck fmt clean
 
 help:
 	@echo "setup      create .venv (Python 3.11) and install the package with dev extras"
 	@echo "models     pull the local Ollama models"
 	@echo "smoke      call every configured model role once cold, once warm; print a metered table"
 	@echo "priors     measure node latency and cost priors into configs/catalogue.yaml"
+	@echo "sweep      run every graph template live, including an outage drill"
 	@echo "mockdb     rebuild the deterministic mock enterprise database"
 	@echo "test       unit tests (no network)"
 	@echo "test-all   unit + integration tests (needs Ollama and API keys)"
@@ -28,6 +29,9 @@ smoke:
 
 priors:  ## measure node latency/cost priors -> configs/catalogue.yaml (small Gemini spend)
 	$(PY) -m justenough.cli.priors
+
+sweep:  ## run every graph template once on live models, plus an injected Gemini outage
+	$(PY) -m justenough.cli.sweep
 
 mockdb:
 	$(PY) -c "from justenough.nodes.mock_db import build_mock_db; print(build_mock_db())"
