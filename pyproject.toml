@@ -19,6 +19,13 @@ dependencies = [
   "sqlalchemy[asyncio]>=2.0",
   "aiosqlite>=0.20",
   "prometheus-client>=0.20",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "sympy>=1.12",
+  "pint>=0.23",
+  "python-dateutil>=2.9",
+  "rank-bm25>=0.2.2",
+  "sentence-transformers>=3.0",
 ]
 
 [project.optional-dependencies]
@@ -34,6 +41,7 @@ dev = [
 
 [project.scripts]
 justenough-smoke = "justenough.cli.smoke:main"
+justenough-priors = "justenough.cli.priors:main"
 
 [tool.setuptools.packages.find]
 include = ["justenough*"]

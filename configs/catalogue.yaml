@@ -1,0 +1,81 @@
+measured_on: '2026-12-05'
+machine: Apple M4 MacBook Air, 16 GB (fanless), on AC power
+method: python -m justenough.cli.priors; first run per node discarded as warm-up
+nodes:
+  calc:
+    p50_ms: 0.0
+    p95_ms: 0.0
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 12
+    failures: 0
+  datetime_units:
+    p50_ms: 0.1
+    p95_ms: 0.1
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 12
+    failures: 0
+  mock_db:
+    p50_ms: 0.1
+    p95_ms: 0.1
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 12
+    failures: 0
+  rag_hybrid:
+    p50_ms: 2.7
+    p95_ms: 2.9
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 12
+    failures: 0
+  llm_S:
+    p50_ms: 154.5
+    p95_ms: 179.1
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 3.24e-06
+    runs: 12
+    failures: 0
+  llm_M_local:
+    p50_ms: 230.8
+    p95_ms: 231.6
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 4.62e-06
+    runs: 12
+    failures: 0
+  llm_M:
+    p50_ms: 1225.3
+    p95_ms: 4709.9
+    mean_cost_usd: 0.00011
+    mean_shadow_cost_usd: 0.0
+    runs: 5
+    failures: 0
+  llm_L:
+    p50_ms: 5992.9
+    p95_ms: 49300.6
+    mean_cost_usd: 0.001026
+    mean_shadow_cost_usd: 0.0
+    runs: 5
+    failures: 0
+  verifier:
+    p50_ms: 4912.5
+    p95_ms: 7884.2
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 5
+    failures: 0
+  claim_check:
+    p50_ms: 121.7
+    p95_ms: 122.1
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 12
+    failures: 0
+  cache:
+    p50_ms: 0.0
+    p95_ms: 0.0
+    mean_cost_usd: 0.0
+    mean_shadow_cost_usd: 0.0
+    runs: 12
+    failures: 0

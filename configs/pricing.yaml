@@ -25,3 +25,8 @@ models:
     output_per_mtok: 7.50
     verified_on: "2026-12-05"
     source: https://aistudio.google.com/docs/pricing
+  gemini/gemma-4-26b-a4b-it:
+    input_per_mtok: 0.0       # pricing page lists Gemma as free of charge, no paid tier
+    output_per_mtok: 0.0
+    verified_on: "2026-12-05"
+    source: https://aistudio.google.com/docs/pricing

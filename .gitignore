@@ -28,3 +28,4 @@ artifacts/cache/
 # Frontend
 node_modules/
 frontend/dist/
+data/mock_db.sqlite

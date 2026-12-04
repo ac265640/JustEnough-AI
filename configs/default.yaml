@@ -51,9 +51,9 @@ roles:
     fallbacks: [M]
   verifier:                     # different model family from M and L
     provider: gemini
-    model: gemma-4-31b-it      # Gemma: open-weights family, not Gemini
-    max_tokens: 256
-    timeout_s: 20
+    model: gemma-4-26b-a4b-it  # Gemma (open-weights MoE), not Gemini; 31B variant was 503-saturated
+    max_tokens: 1024           # Gemma 4 spends hidden thinking tokens before the verdict
+    timeout_s: 25
     fallbacks: [verifier_local]
   verifier_local:               # different family again (Llama); also the privacy-mode verifier
     provider: ollama
