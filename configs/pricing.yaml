@@ -1,0 +1,27 @@
+# Per-million-token prices for cloud models, keyed "<provider>/<model>".
+# Every entry records the date it was checked and the page it came from.
+# Local models carry a disclosed shadow price instead of a bill.
+
+local_shadow:
+  # Wall-clock seconds of local inference are priced at this rate so the
+  # planner never treats local compute as free. Rate is a stated assumption,
+  # disclosed in the README, not a measured bill.
+  usd_per_second: 0.00002
+
+# Source: https://aistudio.google.com/docs/pricing (paid tier, text, prompts <= 200k).
+models:
+  gemini/gemini-3.5-flash-lite:
+    input_per_mtok: 0.30
+    output_per_mtok: 2.50
+    verified_on: "2026-12-05"
+    source: https://aistudio.google.com/docs/pricing
+  gemini/gemini-3.8-flash:
+    input_per_mtok: 0.75      # rises to 1.50 / 7.50 on 2027-01-01
+    output_per_mtok: 3.75
+    verified_on: "2026-12-05"
+    source: https://aistudio.google.com/docs/pricing
+  gemini/gemini-4-hydrogen:
+    input_per_mtok: 1.50      # output price includes thinking tokens
+    output_per_mtok: 7.50
+    verified_on: "2026-12-05"
+    source: https://aistudio.google.com/docs/pricing

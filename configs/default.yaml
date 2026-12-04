@@ -1,0 +1,106 @@
+# JustEnough AI: runtime configuration.
+# Model roles are referenced by name everywhere in the code; swapping a model
+# is a change to this file only. Secrets are never stored here: each cloud
+# provider names the environment variable that holds its key (see .env.example).
+
+default_preset: balanced
+pricing_file: configs/pricing.yaml
+database_url: sqlite+aiosqlite:///runs/justenough.db
+log_level: INFO
+log_json: true
+
+providers:
+  ollama:
+    kind: ollama
+    base_url: http://127.0.0.1:11434
+    timeout_s: 180
+    max_concurrency: 1          # one local model at a time on a fanless Air
+    supports_logprobs: true     # verified by `make smoke`; falls back to missing signal
+  gemini:
+    kind: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    timeout_s: 45
+    retries: 2                  # 503 "high demand" spikes are common on new models
+    max_concurrency: 8
+    supports_logprobs: false
+
+roles:
+  S:                            # 1.7B local, kept warm: the ~100 ms tier
+    provider: ollama
+    model: qwen3:1.7b
+    max_tokens: 384
+    keep_alive: 2h
+    thinking: false
+  M_local:                      # privacy mode (local_only) stand-in for M
+    provider: ollama
+    model: qwen3:4b-instruct
+    max_tokens: 512
+    keep_alive: 10m
+    thinking: false
+  M:                            # bulk of RAG and moderate reasoning
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    max_tokens: 768
+    fallbacks: [M_local]
+  L:                            # hardest and highest-risk requests
+    provider: gemini
+    model: gemini-4-hydrogen
+    max_tokens: 1024            # includes hidden thinking tokens
+    reasoning_effort: low
+    fallbacks: [M]
+  verifier:                     # different model family from M and L
+    provider: gemini
+    model: gemma-4-31b-it      # Gemma: open-weights family, not Gemini
+    max_tokens: 256
+    timeout_s: 20
+    fallbacks: [verifier_local]
+  verifier_local:               # different family again (Llama); also the privacy-mode verifier
+    provider: ollama
+    model: llama3.2:3b
+    max_tokens: 256
+    keep_alive: 10m
+  vlm:                          # images and documents
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    max_tokens: 768
+
+# Inference Policy presets. Hard constraints: max_cost_usd, max_latency_ms,
+# privacy. Soft trade-off weights: lambda_cost (per USD), lambda_latency (per s).
+presets:
+  economy:
+    alpha: 0.15
+    max_cost_usd: 0.002
+    max_latency_ms: 6000
+    lambda_cost: 200.0
+    lambda_latency: 0.05
+    value_scale: 0.8
+    allow_direct_stream: true
+  balanced:
+    alpha: 0.08
+    max_cost_usd: 0.01
+    max_latency_ms: 8000
+    lambda_cost: 50.0
+    lambda_latency: 0.05
+  strict:
+    alpha: 0.03
+    max_cost_usd: 0.05
+    max_latency_ms: 20000
+    lambda_cost: 10.0
+    lambda_latency: 0.01
+    value_scale: 2.0
+    allow_abstain: true
+  speed:
+    alpha: 0.10
+    max_cost_usd: 0.01
+    max_latency_ms: 2500
+    lambda_cost: 20.0
+    lambda_latency: 0.5
+    allow_direct_stream: true
+  private:
+    alpha: 0.10
+    max_cost_usd: 0.0
+    max_latency_ms: 20000
+    privacy: local_only
+    lambda_cost: 50.0
+    lambda_latency: 0.02

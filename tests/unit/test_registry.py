@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from justenough.core.config import RoleConfig
+from justenough.core.errors import ProviderError, ProviderUnavailable
+from justenough.core.types import GenResult, Msg
+from justenough.providers.registry import ModelRouter
+
+
+class FakeProvider:
+    supports_logprobs = False
+
+    def __init__(self, name: str, local: bool, fail: bool = False) -> None:
+        self.name, self.local, self.fail = name, local, fail
+        self.calls: list[dict[str, Any]] = []
+
+    async def generate(self, messages: list[Msg], **kw: Any) -> GenResult:
+        self.calls.append(kw)
+        if self.fail:
+            raise ProviderError(self.name, "503 high demand", transient=True)
+        return GenResult("ok", model=kw["model"], provider=self.name)
+
+    async def health(self) -> bool:
+        return not self.fail
+
+    async def aclose(self) -> None:
+        return None
+
+
+def _router(cloud_fails: bool) -> tuple[ModelRouter, FakeProvider, FakeProvider]:
+    cloud, local = FakeProvider("cloud", False, cloud_fails), FakeProvider("local", True)
+    roles = {
+        "L": RoleConfig(provider="cloud", model="big", reasoning_effort="low", fallbacks=["M"]),
+        "M": RoleConfig(provider="cloud", model="mid", fallbacks=["M_local"]),
+        "M_local": RoleConfig(provider="local", model="qwen", keep_alive="1h"),
+    }
+    return ModelRouter({"cloud": cloud, "local": local}, roles), cloud, local  # type: ignore[dict-item]
+
+
+def test_chain_is_transitive_and_privacy_filtered() -> None:
+    router, *_ = _router(False)
+    assert router.chain("L") == ["L", "M", "M_local"]
+    assert router.chain("L", allow_cloud=False) == ["M_local"]
+
+
+async def test_role_defaults_passed_per_locality() -> None:
+    router, cloud, local = _router(False)
+    await router.call("L", [Msg("user", "q")])
+    await router.call("M_local", [Msg("user", "q")])
+    assert cloud.calls[0]["reasoning_effort"] == "low" and cloud.calls[0]["keep_alive"] is None
+    assert local.calls[0]["keep_alive"] == "1h" and local.calls[0]["reasoning_effort"] is None
+
+
+async def test_failover_reaches_local() -> None:
+    router, cloud, _ = _router(True)
+    served, res = await router.call_with_failover("L", [Msg("user", "q")])
+    assert served == "M_local" and res.model == "qwen"
+    assert len(cloud.calls) == 2
+
+
+async def test_failover_respects_local_only() -> None:
+    router, cloud, _ = _router(False)
+    served, _ = await router.call_with_failover("L", [Msg("user", "q")], allow_cloud=False)
+    assert served == "M_local" and not cloud.calls
+
+
+async def test_all_fail_raises_last_error() -> None:
+    router, _, local = _router(True)
+    local.fail = True
+    with pytest.raises(ProviderError):
+        await router.call_with_failover("L", [Msg("user", "q")])
+
+
+async def test_empty_chain_unavailable() -> None:
+    router, *_ = _router(False)
+    router.roles["X"] = RoleConfig(provider="cloud", model="x")
+    with pytest.raises(ProviderUnavailable):
+        await router.call_with_failover("X", [Msg("user", "q")], allow_cloud=False)
