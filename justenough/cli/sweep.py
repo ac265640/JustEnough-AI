@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import sys
-from pathlib import Path
 
 from justenough.core.config import REPO_ROOT
 from justenough.core.logging import configure_logging

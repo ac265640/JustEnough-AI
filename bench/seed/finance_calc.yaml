@@ -1,0 +1,32 @@
+# High-risk finance questions that combine a policy fact with arithmetic (fintech KB).
+# Reference values computed from the KB; grader numeric (last number, 1% tolerance).
+- {q: "With NovaPay, what is the total charge including 18% GST for an IMPS transfer of 50,000 rupees?", a: 5.9}
+- {q: "NovaPay charges a minimum balance shortfall fee plus 18% GST. What is the total fee in rupees?", a: 295}
+- {q: "What is the NovaPay debit card annual fee including 18% GST, in rupees?", a: 352.82}
+- {q: "If I make 8 withdrawals at NovaPay ATMs this month, how much do I pay in ATM fees in rupees (before GST)?", a: 63}
+- {q: "If I make 12 withdrawals at NovaPay ATMs in a month, what are the total ATM fees in rupees before GST?", a: 147}
+- {q: "How much simple interest does a 1-year NovaPay FD of 1,00,000 rupees earn for a non-senior customer?", a: 6800}
+- {q: "How much simple interest does a 1-year NovaPay FD of 2,00,000 rupees earn for a senior citizen?", a: 14600}
+- {q: "What is the annual simple interest on a 2-year rate NovaPay FD of 50,000 rupees for one year?", a: 3550}
+- {q: "What annual rate does a senior citizen get on a 3-year NovaPay FD, in percent?", a: 7.75}
+- {q: "A non-senior customer's FD interest for the year is 52,000 rupees. How much TDS is deducted at the NovaPay rate?", a: 5200}
+- {q: "What is the late payment fee on a NovaPay credit card due of 8,000 rupees, in rupees?", a: 500}
+- {q: "What is the late payment fee on a NovaPay credit card due of 25,000 rupees, in rupees?", a: 1000}
+- {q: "What is one month's interest on a revolving NovaPay credit card balance of 20,000 rupees, in rupees?", a: 700}
+- {q: "What is the fuel transaction fee on a 5,000 rupee fuel purchase with the NovaPay credit card, in rupees?", a: 50}
+- {q: "What is the fuel transaction fee on a 2,000 rupee fuel purchase with the NovaPay credit card, in rupees?", a: 0}
+- {q: "How many full UPI transfers of 30,000 rupees can I make in one day under NovaPay's daily limit?", a: 3}
+- {q: "What is the replacement card fee plus 18% GST in rupees at NovaPay?", a: 236}
+- {q: "What is NovaPay's IMPS fee for a 20,000 rupee transfer, in rupees?", a: 0}
+- {q: "How much interest per quarter does NovaPay pay on a steady savings balance of 80,000 rupees, in rupees?", a: 600}
+- {q: "What is the effective rate after the premature withdrawal penalty on a NovaPay 1-year FD, in percent?", a: 5.8}
+- {q: "At Kestrel Home, what is the restocking fee in rupees for returning a 32,000 rupee washing machine that is not defective?", a: 3200, kb: support}
+- {q: "At Kestrel Home, what does Kestrel Care cost in rupees for a 50,000 rupee laptop?", a: 6000, kb: support}
+- {q: "At Kestrel Home, what is the total cost of a 600 rupee order with standard delivery, in rupees?", a: 679, kb: support}
+- {q: "At Kestrel Home, what is the total for a 1,500 rupee order paid cash on delivery with free standard delivery, in rupees?", a: 1540, kb: support}
+- {q: "At Kestrel Home, what is the monthly instalment for a 12,000 rupee order on 6-month no-cost EMI, in rupees?", a: 2000, kb: support}
+- {q: "At Kestrel Home, how much is the restocking fee in rupees on a non-defective 45,000 rupee air conditioner return?", a: 4500, kb: support}
+- {q: "At Kestrel Home, how much restocking fee in rupees applies when returning an unwanted 3,999 rupee blender?", a: 0, kb: support}
+- {q: "At Kestrel Home, what is the total for two express-delivery orders' delivery fees, in rupees?", a: 298, kb: support}
+- {q: "At Kestrel Home, what is the price of Kestrel Care in rupees on a 14,999 rupee phone?", a: 1799.88, kb: support}
+- {q: "At Kestrel Home, what is 12% Kestrel Care plus the 999 Kestrel Plus annual fee for a 10,000 rupee purchase, in rupees?", a: 2199, kb: support}

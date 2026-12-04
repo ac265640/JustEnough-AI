@@ -108,6 +108,9 @@ class Meter:
             raise
         finally:
             result.ms = (time.perf_counter() - t0) * 1000.0
+            if m._gen is not None and m._gen.raw and m._gen.raw.get("cached"):
+                # Replayed from the benchmark response cache: report the original call's latency.
+                result.ms = m._gen.latency_ms
             self._price(m)
             if trace is not None:
                 trace.node_results.append(result)

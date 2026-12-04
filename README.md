@@ -19,7 +19,7 @@ reliability gate, and repairs only what is weak.
 | A. Core engine | 1. Foundations and Inference Policy contracts | done |
 | | 2. Capability nodes | done |
 | | 3. Graph runtime and self-healing | done |
-| B. Evidence base | 4. Dataset, harness, baselines and oracle labels | planned |
+| B. Evidence base | 4. Dataset, harness, baselines and oracle labels | in progress |
 | C. Intelligence | 5. Need estimator | planned |
 | | 6. Adaptive Inference Optimizer | planned |
 | | 7. Reliability engine | planned |
@@ -120,6 +120,49 @@ attempts during a Gemini error burst; the same request succeeded when re-run on 
 | T4 + invoice image (VLM prefix) | balanced | failed (2 heals) | 7908 | 0.000958 |
 | T7 with injected Gemini outage | balanced | ok (failover to local) | 3224 | 0 |
 
+## Evidence base (benchmark, graders, oracle labels)
+
+`make data` builds a 1,000-item benchmark in eight slices, split by a fixed
+seed into **train 400 / cal 300 / test 300**. `data/splits/MANIFEST.json`
+records a SHA-256 hash per split; the leak check finds no item whose input and
+reference both repeat across splits.
+
+| Slice | Items | Source | Grader |
+|---|---:|---|---|
+| trivial | 120 | project-authored trivia | alias |
+| tool_math | 120 | arithmetic, GST, unit and date questions, references computed in code | numeric / exact |
+| multistep_math | 130 | GSM8K | numeric |
+| knowledge_mcq | 150 | MMLU | mcq |
+| grounded_qa | 180 | project knowledge bases + SQuAD v2 (including unanswerable) | alias / squad_f1 / unanswerable |
+| high_risk | 130 | KB policy questions, finance calculations, MedMCQA | alias / numeric / mcq |
+| vision | 60 | synthetic invoices (totals, GST, dates) | numeric / exact |
+| mock_db | 110 | order, account and catalogue lookups over the mock database | exact / numeric |
+
+**Graders are deterministic** (`bench/graders.py`, unit-tested): no LLM judge
+touches any headline number.
+
+**Harness** (`bench/harness.py`). Every call goes through the same runtime,
+meter and trace as production. A persistent response cache
+(`runs/response_cache.db`) stores each model response with its original
+tokens, cost and latency, so reruns are free and exact. Latency is the
+replayed critical path of the plan's DAG.
+
+**Oracle labels** (`make oracle`). Every feasible template runs on every
+train and cal item, with failover and healing switched off so each label
+reflects that template alone. The resulting counterfactual table
+(`data/oracle/`) trains the need estimator, the optimizer's success heads,
+confidence fusion, the gate replay and the bandit warm start. Rows are never
+dropped: a provider failure after three attempts is stored as
+`provider_error`.
+
+**Baselines** (`make baselines`, test split only): Fixed-S, Fixed-M, Fixed-L,
+Fixed-Max (retrieve + L + verifier + claim check), Fixed-Max-Local and a
+hand-written keyword router.
+
+> Status: local and mid-tier labels are being collected. Labels for the
+> `gemini-4-hydrogen` (L) templates are pending a paid Gemini tier: the free
+> tier allows 20 requests per day for that model.
+
 ## Models and APIs used (disclosure)
 
 | Role | Model | Where | Why |
@@ -138,6 +181,8 @@ Cloud prices are taken from the Gemini API pricing page and recorded with the da
 were checked in [`configs/pricing.yaml`](configs/pricing.yaml). Local models have no bill;
 they carry a disclosed **shadow price** (wall-clock seconds x a stated rate) so the planner
 never treats local compute as free. Shadow cost is always reported separately from real spend.
+
+The full list of models, APIs, datasets and licences is in [`docs/disclosure.md`](docs/disclosure.md).
 
 ## License
 

@@ -86,9 +86,10 @@ class SelfConsistencyNode(Node):
         samples: list[str] = []
         tin = tout = 0
         last = None
-        for _ in range(n_max):
+        for i in range(n_max):
             _, gen = await self.router.call_with_failover(
-                self.role, msgs, allow_cloud=ctx.policy.allow_cloud, temperature=0.7, max_tokens=int(ctx.params.get("max_tokens", 512))
+                self.role, msgs, allow_cloud=ctx.policy.allow_cloud, temperature=0.7,
+                max_tokens=int(ctx.params.get("max_tokens", 512)), cache_salt=f"sc{i}",
             )
             last = gen
             samples.append(gen.text)

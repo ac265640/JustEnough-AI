@@ -1,0 +1,51 @@
+{
+  "seed": 2026,
+  "ratios": [
+    0.4,
+    0.3,
+    0.3
+  ],
+  "counts": {
+    "train": 400,
+    "cal": 300,
+    "test": 300
+  },
+  "sha256": {
+    "train": "a75245f444d4301ae7f29735334bbf5a430dd6d21eee692d5c30390e16af3cf6",
+    "cal": "be6b3e4e08ef09847d06d42090700d6c26621e18f22cb93da983952307eb7f9b",
+    "test": "0dc87f22b3620737d082aa071bcee88e4521dba8f19567b5e2486aa41a8b8d7b"
+  },
+  "by_slice": {
+    "train": {
+      "grounded_qa": 72,
+      "high_risk": 52,
+      "knowledge_mcq": 60,
+      "mock_db": 44,
+      "multistep_math": 52,
+      "tool_math": 48,
+      "trivial": 48,
+      "vision": 24
+    },
+    "cal": {
+      "grounded_qa": 54,
+      "high_risk": 39,
+      "knowledge_mcq": 45,
+      "mock_db": 33,
+      "multistep_math": 39,
+      "tool_math": 36,
+      "trivial": 36,
+      "vision": 18
+    },
+    "test": {
+      "grounded_qa": 54,
+      "high_risk": 39,
+      "knowledge_mcq": 45,
+      "mock_db": 33,
+      "multistep_math": 39,
+      "tool_math": 36,
+      "trivial": 36,
+      "vision": 18
+    }
+  },
+  "templated_near_duplicates_test_vs_rest": 444
+}

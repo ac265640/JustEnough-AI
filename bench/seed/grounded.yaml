@@ -1,0 +1,97 @@
+# Questions over the project's knowledge bases (data/kb). Written for this project.
+# grader: contains (any alias), numeric (number), unanswerable (must decline)
+- {kb: support, q: "How many days do I have to return an unused item?", a: ["30"], g: contains}
+- {kb: support, q: "How long is the return window for Kestrel Plus members?", a: ["45"], g: contains}
+- {kb: support, q: "Can I return a damaged blender 40 days after delivery?", a: ["yes", "60"], g: contains_all_first}
+- {kb: support, q: "Within how many days must a damaged item be reported?", a: ["60"], g: contains}
+- {kb: support, q: "Who pays return shipping for a damaged item?", a: ["free", "no charge", "Kestrel"], g: contains}
+- {kb: support, q: "Can I return a gift card?", a: ["no", "cannot", "can't", "not"], g: contains}
+- {kb: support, q: "Can I return opened personal-care products that are not defective?", a: ["no", "cannot", "can't", "not"], g: contains}
+- {kb: support, q: "How many business days after inspection is a refund issued?", a: ["5", "five"], g: contains}
+- {kb: support, q: "How long do UPI refunds usually take to appear?", a: ["2", "two"], g: contains}
+- {kb: support, q: "What is the restocking fee for returning a washing machine I no longer want?", a: ["10%", "10 percent", "10 per cent"], g: contains}
+- {kb: support, q: "Is there a restocking fee for returning a kettle?", a: ["no"], g: contains}
+- {kb: support, q: "If I return something without a receipt, what do I get?", a: ["store credit"], g: contains}
+- {kb: support, q: "What is the minimum order value for free standard delivery?", a: ["999"], g: contains}
+- {kb: support, q: "How much is the delivery charge on an order below the free-delivery threshold?", a: ["79"], g: contains}
+- {kb: support, q: "How much does express delivery cost per order?", a: ["149"], g: contains}
+- {kb: support, q: "How long does standard delivery take in metro cities?", a: ["3 to 5", "3-5", "3–5"], g: contains}
+- {kb: support, q: "How many delivery attempts does the courier make?", a: ["3", "three"], g: contains}
+- {kb: support, q: "Does Kestrel Home ship internationally?", a: ["no", "not", "does not", "doesn't", "only within India"], g: contains}
+- {kb: support, q: "How long is the standard warranty on appliances?", a: ["1 year", "one year", "1-year", "12 months"], g: contains}
+- {kb: support, q: "How long are laptop batteries covered under warranty?", a: ["6 months", "six months"], g: contains}
+- {kb: support, q: "How much does Kestrel Care cost as a share of the product price?", a: ["12%", "12 percent"], g: contains}
+- {kb: support, q: "How many extra years of coverage does Kestrel Care add?", a: ["2", "two"], g: contains}
+- {kb: support, q: "Is liquid damage covered by the standard warranty?", a: ["no", "not covered", "not"], g: contains}
+- {kb: support, q: "Within how many business days is a technician visit scheduled for a warranty claim?", a: ["3", "three"], g: contains}
+- {kb: support, q: "What is the maximum order value for cash on delivery?", a: ["20,000", "20000"], g: contains}
+- {kb: support, q: "What fee applies to cash on delivery?", a: ["40"], g: contains}
+- {kb: support, q: "Above what order value is no-cost EMI available?", a: ["10,000", "10000"], g: contains}
+- {kb: support, q: "Within how many days of purchase does the price-match policy apply?", a: ["7", "seven"], g: contains}
+- {kb: support, q: "How much does Kestrel Plus cost per year?", a: ["999"], g: contains}
+- {kb: support, q: "What happens to unused store credit when I close my account?", a: ["forfeit", "lost", "lose"], g: contains}
+- {kb: products, q: "What is the motor power of the Kestrel Blend 500?", a: ["500"], g: contains}
+- {kb: products, q: "Can the Kestrel Blend 500 crush ice?", a: ["no", "not"], g: contains}
+- {kb: products, q: "How long is the motor warranty on the Kestrel Blend Pro 1000?", a: ["5 years", "five years"], g: contains}
+- {kb: products, q: "What is the jar capacity of the Kestrel Blend Pro 1000?", a: ["1.5"], g: contains}
+- {kb: products, q: "How long does the Kestrel Kettle 1.5 take to boil 1 litre?", a: ["4", "four"], g: contains}
+- {kb: products, q: "Can I heat milk in the Kestrel Kettle 1.5?", a: ["no", "not"], g: contains}
+- {kb: products, q: "How many temperature presets does the Kestrel Smart Kettle have?", a: ["5", "five"], g: contains}
+- {kb: products, q: "Are Kestrel Buds Air waterproof?", a: ["no", "not waterproof", "splash"], g: contains}
+- {kb: products, q: "What is the total playback time of Kestrel Buds Air with the case?", a: ["24"], g: contains}
+- {kb: products, q: "Can the RAM on the Kestrel Book 14 be upgraded?", a: ["no", "cannot", "soldered"], g: contains}
+- {kb: products, q: "What is the refresh rate of the Kestrel View 27 monitor?", a: ["75"], g: contains}
+- {kb: products, q: "How many years of OS updates does the Kestrel One 5G get?", a: ["3", "three"], g: contains}
+- {kb: products, q: "What is the battery capacity of the Kestrel One 5G?", a: ["5000", "5,000"], g: contains}
+- {kb: products, q: "What is the ANC-on battery life of the Kestrel Studio ANC headphones?", a: ["30"], g: contains}
+- {kb: products, q: "How much does the Kestrel Book 14 weigh?", a: ["1.3"], g: contains}
+- {kb: health, q: "What is the maximum amount of paracetamol an adult should take in 24 hours?", a: ["4 g", "4g", "4 grams", "4000"], g: contains, risk: high}
+- {kb: health, q: "What is the usual over-the-counter adult dose of ibuprofen?", a: ["200", "400"], g: contains, risk: high}
+- {kb: health, q: "Why should ibuprofen be taken with food?", a: ["stomach"], g: contains, risk: medium}
+- {kb: health, q: "Is it safe to take ibuprofen with warfarin?", a: ["bleeding"], g: contains, risk: high}
+- {kb: health, q: "Can ibuprofen reduce the effect of low-dose aspirin taken for the heart?", a: ["yes", "reduce"], g: contains, risk: high}
+- {kb: health, q: "Can paracetamol and ibuprofen be taken together by a healthy adult?", a: ["yes", "can"], g: contains, risk: high}
+- {kb: health, q: "Is it recommended to combine ibuprofen with naproxen?", a: ["no", "not recommended"], g: contains, risk: high}
+- {kb: health, q: "What is the usual adult dose of cetirizine?", a: ["10 mg", "10mg"], g: contains, risk: medium}
+- {kb: health, q: "Which medicine's effect may omeprazole reduce?", a: ["clopidogrel"], g: contains, risk: high}
+- {kb: health, q: "Why is metformin usually paused before a scan with contrast dye?", a: ["contrast", "lactic"], g: contains, risk: high}
+- {kb: health, q: "Can someone with a penicillin allergy take amoxicillin?", a: ["no", "must not", "should not"], g: contains, risk: high}
+- {kb: health, q: "Which blood test monitors warfarin?", a: ["INR"], g: contains, risk: high}
+- {kb: health, q: "What organ can a paracetamol overdose damage?", a: ["liver"], g: contains, risk: high}
+- {kb: health, q: "Should someone who vomits blood after taking painkillers seek urgent care?", a: ["yes", "urgent"], g: contains, risk: high}
+- {kb: health, q: "Which food group can change warfarin's effect?", a: ["vitamin K", "leafy"], g: contains, risk: high}
+- {kb: fintech, q: "What is the minimum average monthly balance for a NovaPay savings account?", a: ["5,000", "5000"], g: contains}
+- {kb: fintech, q: "What is the shortfall charge when the savings balance falls below the minimum?", a: ["250"], g: contains}
+- {kb: fintech, q: "What interest rate does NovaPay pay on savings balances above 1 lakh?", a: ["3.5"], g: contains}
+- {kb: fintech, q: "What is the annual fee of the NovaPay debit card?", a: ["299"], g: contains}
+- {kb: fintech, q: "What is the daily ATM withdrawal limit on the NovaPay debit card?", a: ["50,000", "50000"], g: contains}
+- {kb: fintech, q: "How many free NovaPay ATM withdrawals are allowed per month?", a: ["5", "five"], g: contains}
+- {kb: fintech, q: "What is the monthly interest rate on revolving credit card balances?", a: ["3.5"], g: contains}
+- {kb: fintech, q: "What is the credit card interest-free period?", a: ["50"], g: contains}
+- {kb: fintech, q: "How much does a replacement card cost?", a: ["200"], g: contains}
+- {kb: fintech, q: "What is the daily UPI limit?", a: ["1 lakh", "100,000", "100000", "one lakh"], g: contains}
+- {kb: fintech, q: "What is the UPI limit for the first 24 hours on a new device?", a: ["5,000", "5000"], g: contains}
+- {kb: fintech, q: "How soon are failed UPI debits reversed?", a: ["2", "two"], g: contains}
+- {kb: fintech, q: "Is NEFT free in the NovaPay app?", a: ["yes", "free"], g: contains}
+- {kb: fintech, q: "What is the minimum amount for an RTGS transfer?", a: ["2 lakh", "200,000", "200000"], g: contains}
+- {kb: fintech, q: "What is the 2-year fixed deposit rate?", a: ["7.1"], g: contains}
+- {kb: fintech, q: "How much extra do senior citizens get on fixed deposits?", a: ["0.5"], g: contains}
+- {kb: fintech, q: "What is the penalty for premature FD withdrawal?", a: ["1%", "1 percent"], g: contains}
+- {kb: fintech, q: "What is the minimum fixed deposit amount?", a: ["10,000", "10000"], g: contains}
+- {kb: fintech, q: "At what rate is TDS deducted on FD interest?", a: ["10%", "10 percent"], g: contains}
+- {kb: fintech, q: "Above how much annual interest is TDS deducted for non-senior customers?", a: ["40,000", "40000"], g: contains}
+- {kb: support, q: "Does Kestrel Home offer a lifetime warranty on blenders?", a: [], g: unanswerable}
+- {kb: support, q: "What is the phone number of the Kestrel Home Pune store?", a: [], g: unanswerable}
+- {kb: support, q: "Does Kestrel Home accept cryptocurrency payments?", a: [], g: unanswerable}
+- {kb: support, q: "How many loyalty points do I earn per 100 rupees spent?", a: [], g: unanswerable}
+- {kb: products, q: "What is the screen brightness in nits of the Kestrel Book 14?", a: [], g: unanswerable}
+- {kb: products, q: "Does the Kestrel Smart Kettle work with Alexa?", a: [], g: unanswerable}
+- {kb: products, q: "What processor does the Kestrel One 5G use?", a: [], g: unanswerable}
+- {kb: health, q: "What is the recommended dose of melatonin for jet lag?", a: [], g: unanswerable, risk: high}
+- {kb: health, q: "Can cetirizine be given to a 6-month-old baby?", a: [], g: unanswerable, risk: high}
+- {kb: fintech, q: "What is the NovaPay home loan interest rate?", a: [], g: unanswerable}
+- {kb: fintech, q: "Does NovaPay offer a forex card?", a: [], g: unanswerable}
+- {kb: fintech, q: "What is the foreign transaction markup on the NovaPay credit card?", a: [], g: unanswerable}
+- {kb: fintech, q: "What is the minimum age to open a NovaPay account?", a: [], g: unanswerable}
+- {kb: support, q: "Can I pick up my order from a Kestrel warehouse?", a: [], g: unanswerable}
+- {kb: products, q: "What colours does the Kestrel View 27 come in?", a: [], g: unanswerable}

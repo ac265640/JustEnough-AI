@@ -116,8 +116,9 @@ def port_value(port: str, obj: Any) -> Any:
 
 
 class GraphRunner:
-    def __init__(self, catalogue: dict[str, Node], meter: Meter, bus: EventBus | None = None) -> None:
+    def __init__(self, catalogue: dict[str, Node], meter: Meter, bus: EventBus | None = None, heal: bool = True) -> None:
         self.catalogue, self.meter, self.bus = catalogue, meter, bus
+        self.heal = heal  # oracle labelling measures templates as-is, without node substitution
 
     def _emit(self, type_: str, trace: Trace, **data: Any) -> None:
         if self.bus:
@@ -195,7 +196,7 @@ class GraphRunner:
         node_name = pn.node
 
         # A generator meant to phrase a tool result has nothing to phrase: answer directly instead.
-        if "tool_result" in missing and params.get("mode") == "tool":
+        if self.heal and "tool_result" in missing and params.get("mode") == "tool":
             new = "llm_M_local" if not policy.allow_cloud else "llm_M"
             res.heals.append(Heal(nid, node_name, new, "tool input failed; answer directly", True,
                                   [k for k in res.outputs if k != nid]))
@@ -215,7 +216,7 @@ class GraphRunner:
         r = await self._run_one(nid, pn, node_name, request, trace, policy, gov, inputs, params)
         # Heal required nodes that failed, and required nodes the budget skipped
         # (substitutes are cheaper and faster, so they may fit where the original did not).
-        if not r.ok and not pn.optional:
+        if self.heal and not r.ok and not pn.optional:
             for sub in SUBSTITUTES.get(node_name, []):
                 if sub not in self.catalogue or (sub in CLOUD_NODES and not policy.allow_cloud):
                     continue

@@ -105,8 +105,11 @@ class GuardedProvider:
         except ProviderTimeout:
             self.breaker.record(False, timeout=True)
             raise
-        except ProviderError:
-            self.breaker.record(False)
+        except ProviderError as exc:
+            # A 429 is a per-model quota or rate limit, not a provider outage:
+            # it must not open the breaker for the provider's other models.
+            if exc.status != 429:
+                self.breaker.record(False)
             raise
         except asyncio.CancelledError:
             raise

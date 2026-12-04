@@ -94,6 +94,8 @@ class OpenAICompatProvider(BaseProvider):
             raise ProviderError(self.name, f"transport error: {exc}", transient=True) from exc
         wall_ms = (time.perf_counter() - t0) * 1000.0
 
+        if resp.status_code == 429 and ("per day" in resp.text or "PerDay" in resp.text):
+            raise ProviderUnavailable(self.name, "daily quota exhausted (HTTP 429)", status=429)
         if resp.status_code in (401, 403):
             raise ProviderUnavailable(self.name, f"auth failed (HTTP {resp.status_code})", status=resp.status_code)
         if resp.status_code != 200:

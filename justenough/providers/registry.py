@@ -63,6 +63,9 @@ class ResolvedRole:
 
 
 class ModelRouter:
+    failover: bool = True  # benchmark labelling turns role fallbacks off to measure each role as-is
+    response_cache: Any = None  # optional ResponseCache (benchmark harness only)
+
     def __init__(self, providers: dict[str, LLMProvider], roles: dict[str, RoleConfig]) -> None:
         missing = {r.provider for r in roles.values()} - providers.keys()
         if missing:
@@ -108,14 +111,28 @@ class ModelRouter:
             "thinking": r.cfg.thinking if r.local else None,
             "keep_alive": r.cfg.keep_alive if r.local else None,
             "reasoning_effort": None if r.local else r.cfg.reasoning_effort,
+            "cache_salt": overrides.pop("cache_salt", None),
         }
+        salt = kwargs.pop("cache_salt", None)
         kwargs.update(overrides)
+        kwargs.pop("cache_salt", None)
+        key = None
+        if self.response_cache is not None:
+            from justenough.providers.response_cache import cache_key
+
+            key = cache_key(r.provider.name, messages, {**kwargs, "salt": salt})
+            if (hit := self.response_cache.get(key)) is not None:
+                return hit  # type: ignore[no-any-return]
         if r.cfg.timeout_s is None:
-            return await r.provider.generate(messages, **kwargs)
-        try:
-            return await asyncio.wait_for(r.provider.generate(messages, **kwargs), r.cfg.timeout_s)
-        except TimeoutError as exc:
-            raise ProviderTimeout(r.provider.name, r.cfg.timeout_s) from exc
+            res = await r.provider.generate(messages, **kwargs)
+        else:
+            try:
+                res = await asyncio.wait_for(r.provider.generate(messages, **kwargs), r.cfg.timeout_s)
+            except TimeoutError as exc:
+                raise ProviderTimeout(r.provider.name, r.cfg.timeout_s) from exc
+        if key is not None:
+            self.response_cache.put(key, res)
+        return res
 
     def chain(self, role: str, *, allow_cloud: bool = True) -> list[str]:
         """The role followed by its fallbacks (depth-first, no repeats), privacy-filtered."""
@@ -126,7 +143,8 @@ class ModelRouter:
             if name in out or name not in self.roles:
                 continue
             out.append(name)
-            stack.extend(self.roles[name].fallbacks)
+            if self.failover:
+                stack.extend(self.roles[name].fallbacks)
         return [n for n in out if allow_cloud or self.role(n).local]
 
     async def call_with_failover(

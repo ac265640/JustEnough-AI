@@ -79,3 +79,22 @@ async def test_empty_chain_unavailable() -> None:
     router.roles["X"] = RoleConfig(provider="cloud", model="x")
     with pytest.raises(ProviderUnavailable):
         await router.call_with_failover("X", [Msg("user", "q")], allow_cloud=False)
+
+
+async def test_quota_429_does_not_open_breaker() -> None:
+    import contextlib
+
+    from justenough.core.errors import ProviderError
+    from justenough.executor.circuit import CircuitBreaker, CircuitState, GuardedProvider
+
+    class QuotaProvider:
+        name, local, supports_logprobs = "cloud", False, False
+
+        async def generate(self, messages, **kw):  # type: ignore[no-untyped-def]
+            raise ProviderError("cloud", "quota", status=429)
+
+    g = GuardedProvider(QuotaProvider(), CircuitBreaker("cloud"))
+    for _ in range(10):
+        with contextlib.suppress(ProviderError):
+            await g.generate([])
+    assert g.breaker.state is CircuitState.CLOSED
