@@ -48,6 +48,7 @@ function DriftReplay({ d }: { d: Drift }) {
   useEffect(() => () => clearInterval(timer.current), []);
   const ok = (rows: Row[]) => rows.slice(0, k).filter((r) => r.success).length;
   const tool = (rows: Row[]) => rows.slice(0, k).filter((r) => r.route.startsWith("T1")).length;
+  const firstTool = B.findIndex((r, i) => r.route.startsWith("T1") && r.success && !A[i].route.startsWith("T1"));
   const W = 1000, H = 180, pad = { l: 40, r: 16, t: 12, b: 26 };
   const X = (i: number) => pad.l + (i / Math.max(1, N)) * (W - pad.l - pad.r);
   const Y = (v: number) => pad.t + (1 - v) * (H - pad.t - pad.b);
@@ -81,6 +82,8 @@ function DriftReplay({ d }: { d: Drift }) {
         <path d={cum(B)} className="dr-l on" />
         {k > 0 && <><circle cx={X(k)} cy={Y(ok(B) / k)} r="5" className="dr-dot on" /><circle cx={X(k)} cy={Y(ok(A) / k)} r="5" className="dr-dot off" /></>}
         <text x={W - pad.r} y={H - 6} textAnchor="end" className="pz-ax">running share of right answers, request by request →</text>
+        {k >= Math.min(N, firstTool + 3) && firstTool >= 0 && <g className="dr-ann"><path d={`M${X(firstTool + 1) + 60},${Y(0.92)} C${X(firstTool + 1) + 30},${Y(0.9)} ${X(firstTool + 1) + 6},${Y(0.55)} ${X(firstTool + 1)},${Y(B.slice(0, firstTool + 1).filter((r) => r.success).length / (firstTool + 1)) - 8}`} pathLength={1} />
+          <text x={X(firstTool + 1) + 66} y={Y(0.92) + 6} className="pz-hand">request {firstTool + 1}: it learns to use the database tool</text></g>}
       </svg>
       <p className="dr-say">{k === 0 ? "A stream of questions about a customer database arrives. The router was trained without ever seeing one." : <>
         After {k} requests, the learning router has {ok(B)} right against {ok(A)}. It sent <b className="mint">{tool(B)}</b> to the database tool, where the frozen router sent only <b>{tool(A)}</b> and kept guessing with the small model.

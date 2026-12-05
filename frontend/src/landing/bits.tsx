@@ -84,17 +84,18 @@ export function Count({ to, format, className = "", duration = 1.6 }: { to: numb
 }
 
 /** React Bits' ScrollReveal: words brighten as the paragraph is read. */
-export function ReadAlong({ text, className = "" }: { text: string; className?: string }) {
+export function ReadAlong({ text, className = "", mark }: { text: string; className?: string; mark?: (w: string, i: number) => string | undefined }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
     if (reduced()) return;
     const el = ref.current!;
     const ctx = gsap.context(() => {
+      ScrollTrigger.create({ trigger: el, start: "top 45%", once: true, onEnter: () => el.querySelectorAll(".hi").forEach((h, i) => setTimeout(() => h.classList.add("is-drawn"), i * 350)) });
       gsap.fromTo(el.querySelectorAll(".ra"), { opacity: 0.16 }, { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
     }, el);
     return () => ctx.revert();
   }, [text]);
-  return <p ref={ref} className={className}>{text.split(" ").map((w, i) => <span key={i} className="ra">{w} </span>)}</p>;
+  return <p ref={ref} className={className}>{text.split(" ").map((w, i) => <span key={i} className="ra"><span className={mark?.(w, i)}>{w}</span> </span>)}</p>;
 }
 
 /** Spotlight follow on a card (React Bits' SpotlightCard). */

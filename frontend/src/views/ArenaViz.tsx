@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { pct } from "../api";
-import { Stamp } from "../bits/Scribble";
+import { Stamp, roughEllipse } from "../bits/Scribble";
 
 // Interactive charts for the Benchmark Arena. Data comes straight from the run reports.
 
@@ -60,6 +60,8 @@ export function Pareto({ pts }: { pts: Pt[] }) {
             <g key={p.name} className={`pz-g ${on ? "is-on" : ""}`} onPointerEnter={() => setHov(p)} onPointerLeave={() => setHov(null)} onFocus={() => setHov(p)} onBlur={() => setHov(null)} tabIndex={0} aria-label={`${short(p.name)}: ${p.success.toFixed(1)}% at $${p.cost.toFixed(3)} per 1,000`}>
               <circle cx={X(p.cost)} cy={Y(p.success)} r="18" fill="transparent" />
               {ours && <circle cx={X(p.cost)} cy={Y(p.success)} r="20" className="pz-ring" />}
+              {ours && <><path d={roughEllipse(13)} transform={`translate(${X(p.cost) - 36},${Y(p.success) - 30}) scale(0.72,0.6)`} className="pz-scrawl" pathLength={1} />
+                <text x={X(p.cost) - 44} y={Y(p.success) + 44} textAnchor="end" className="pz-hand">that's us ↗</text></>}
               <circle cx={X(p.cost)} cy={Y(p.success)} r={ours ? 8 : 6} className={`pz-pt ${ours ? "ours" : ""} ${orc ? "orc" : ""}`} />
               {(ours || orc || p.name.startsWith("Max") || on) && <text x={X(p.cost) + (p.cost > xMax * 0.7 ? -14 : 14)} y={Y(p.success) - 10} textAnchor={p.cost > xMax * 0.7 ? "end" : "start"} className={`pz-l ${ours ? "ours" : ""}`}>{short(p.name)}</text>}
             </g>

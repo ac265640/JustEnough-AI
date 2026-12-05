@@ -482,3 +482,20 @@ tr.rejected td { color: var(--ink-3); }
 .stamp.gx__stamp { position: absolute; right: -4px; top: 4px; }
 .gx__stamp .stamp__in { font-size: 12px; padding: 5px 10px 3px; }
 .cc-guide .hand .hand__t { border: 0; background: none; padding: 0; font: inherit; color: inherit; border-radius: 0; }
+
+/* ---------- notebook layer (console) ---------- */
+.ar-n { border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M78 18 C64 6 30 6 16 24 C2 42 8 76 34 88 C60 98 92 82 92 52 C92 34 84 24 70 14' fill='none' stroke='%236ff0c0' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; font: 700 20px/1 "Caveat", cursive; width: 34px; height: 34px; margin-top: -3px; }
+.ar-sticky { margin-top: 26px; padding: 22px 20px 18px; transform: rotate(-1.2deg); color: #3a3122; }
+.ar-sticky h4.hand-font { font-size: 24px; font-weight: 700; color: #2f5fa8; margin: 0 0 10px; }
+.ar-sticky .ar-why li { color: #3a3122; }
+.ar-sticky .ar-why li::before { background: #d6624f; }
+.ar-sticky__tape { left: 50%; top: -12px; transform: translateX(-50%) rotate(3deg); }
+.pz-scrawl { fill: none; stroke: #ffcf73; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: scrawl 1s 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }
+@keyframes scrawl { to { stroke-dashoffset: 0; } }
+.pz-hand { font: 700 19px "Caveat", cursive; fill: #ffcf73; }
+.dr-ann path { fill: none; stroke: #ffcf73; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: scrawl 0.8s forwards; }
+.dr-ann text { animation: fadein 0.6s 0.3s both; }
+@keyframes fadein { from { opacity: 0; } }
+.cc-gate { position: relative; }
+.stamp.cc-gate__stamp { position: absolute; right: 14px; top: 12px; z-index: 2; }
+.cc-gate__stamp .stamp__in { font-size: 12px; padding: 5px 10px 3px; }

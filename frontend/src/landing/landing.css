@@ -317,3 +317,37 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .stamp.guar__stamp { position: absolute; top: 22px; right: 22px; z-index: 3; }
 .proof__plot { position: relative; }
 @media (prefers-reduced-motion: reduce) { .hero__h1 em { animation: none; background-size: 100% 0.2em; } }
+
+/* ---------- notebook layer ---------- */
+.statement__sheet { --rule: 1.25em; font-size: clamp(28px, 3.8vw, 56px); max-width: 1040px; margin: 0 auto; padding: 1.1em 1.2em 0.9em 96px; transform: rotate(-1.2deg); }
+.statement__p { font-size: 1em; line-height: var(--rule); color: #2a2420; max-width: 26ch; margin: 0; }
+.statement__p .hi { color: inherit; }
+.statement__clip { left: 50%; top: -34px; transform: translateX(-50%); width: 64px; height: 72px; }
+.statement__sig { margin: 0.4em 0 0; font-size: 0.6em; color: #2f5fa8; display: flex; align-items: center; gap: 10px; transform: rotate(-1.5deg); }
+.statement__dood { width: 56px; height: 40px; }
+.hero__stats b { position: relative; }
+.hero__check { position: absolute; width: 34px; height: 34px; right: -40px; top: -4px; }
+.tri__step .hi { background-size: 0% 58%; }
+.tri__step.is-on .hi { background-size: 100% 58%; transition-delay: 0.5s; }
+.tri__note { position: absolute; right: calc(var(--gut) + 2%); top: 92px; z-index: 3; font-size: 24px; font-weight: 600; color: #ffd98a; transform: rotate(-3deg); display: flex; align-items: flex-start; gap: 4px; pointer-events: none; }
+.tri__note svg { width: 70px; height: 50px; order: -1; transform: scaleX(-1); }
+.tri__note path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.flow__stage { overflow: visible; }
+.flow__sticky { position: absolute; right: -18px; top: -26px; z-index: 4; width: 190px; padding: 22px 16px 14px; transform: rotate(3deg); font-size: 21px; line-height: 1.05; color: #3a3122; }
+.flow__sticky .tape--top { left: 50%; top: -12px; transform: translateX(-50%) rotate(-4deg); width: 80px; }
+.guar__note { position: relative; margin: 6px 0 -4px 26px; }
+.tape--tl { left: -18px; top: 18px; transform: rotate(-38deg); }
+.tape--tr { right: -20px; top: 14px; transform: rotate(36deg); }
+.proof__bars { position: relative; overflow: visible; }
+.guar__card { overflow: visible; }
+.pt-scrawl { fill: none; stroke: #ffcf73; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; animation: scrawl 1s 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.proof__plot svg:not(:hover) .pt-scrawl { animation-play-state: running; }
+@keyframes scrawl { to { stroke-dashoffset: 0; } }
+.code-wrap { position: relative; }
+.code__note { right: 4%; top: -58px; }
+.code__clip { right: 24px; top: -30px; transform: rotate(8deg); }
+.close__inner { position: relative; }
+.close__d1 { position: absolute; left: 6%; top: -10px; width: 52px; height: 52px; transform: rotate(-12deg); }
+.close__d2 { position: absolute; right: 8%; bottom: 20px; width: 40px; height: 40px; }
+@media (max-width: 900px) { .tri__note, .flow__sticky, .code__clip { display: none; } .statement__sheet { padding-left: 74px; } }
+@media (prefers-reduced-motion: reduce) { .hi { background-size: 100% 58% !important; } .pt-scrawl { animation: none; stroke-dashoffset: 0; } }

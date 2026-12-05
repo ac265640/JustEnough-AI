@@ -23,3 +23,43 @@
 
 @media (max-width: 900px) { .hand { display: none; } }
 @media (prefers-reduced-motion: reduce) { .stamp { animation: none; } .hand__t, .hand__a path { transition: none; } }
+
+/* ---------- pens ---------- */
+.ink-amber { --ink: #ffcf73; } .ink-mint { --ink: #6ff0c0; } .ink-coral { --ink: #ff8e80; } .ink-sky { --ink: #9be7ff; } .ink-ink { --ink: #eef3f1; }
+.circled, .under { position: relative; display: inline-block; white-space: nowrap; }
+.circled > svg { position: absolute; inset: -22% -16%; width: 132%; height: 144%; overflow: visible; pointer-events: none; }
+.under > svg { position: absolute; left: -2%; right: -2%; bottom: -0.28em; width: 104%; height: 0.42em; overflow: visible; pointer-events: none; }
+.circled path, .under path, .sketch path, .doodle path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.9s 0.25s cubic-bezier(0.65, 0, 0.35, 1); vector-effect: non-scaling-stroke; }
+.under path { stroke-width: 3; }
+.is-drawn path, .is-drawn.sketch path, .is-drawn.doodle path { stroke-dashoffset: 0; }
+.hi { background: linear-gradient(100deg, transparent 0.2em, var(--hl) 0.35em, var(--hl) calc(100% - 0.3em), transparent calc(100% - 0.1em)) no-repeat 0 62% / 0% 58%; transition: background-size 0.9s 0.2s cubic-bezier(0.65, 0, 0.35, 1); padding: 0 0.12em; margin: 0 -0.12em; border-radius: 0.2em 0.5em 0.3em 0.6em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hi-amber { --hl: rgb(255 196 77 / 0.32); } .hi-mint { --hl: rgb(111 240 192 / 0.26); } .hi-coral { --hl: rgb(255 122 107 / 0.3); }
+.hi.is-drawn { background-size: 100% 58%; }
+.sketch { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); pointer-events: none; overflow: visible; z-index: 2; }
+.sketch path { stroke-width: 1.8; opacity: 0.85; }
+.doodle { width: 44px; height: 44px; overflow: visible; pointer-events: none; }
+.doodle path { stroke-width: 2.2; }
+
+/* ---------- desk things ---------- */
+.tape { position: absolute; z-index: 3; width: 92px; height: 26px; background: linear-gradient(180deg, rgb(255 244 214 / 0.22), rgb(255 236 190 / 0.16)); border-left: 2px dashed rgb(255 255 255 / 0.08); border-right: 2px dashed rgb(255 255 255 / 0.08); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); backdrop-filter: blur(1.5px); transform: rotate(-6deg); pointer-events: none; }
+.clip { position: absolute; z-index: 3; width: 54px; height: 60px; pointer-events: none; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.45)); }
+.clip__wire { fill: none; stroke: #c9d2d4; stroke-width: 3; stroke-linecap: round; }
+.clip__body { fill: #1c2326; stroke: #0b0f11; stroke-width: 1.5; }
+.clip__line { stroke: rgb(255 255 255 / 0.12); stroke-width: 1.5; }
+
+/* paper: a sheet laid on the dark desk */
+.paper { --paper: #f4efe3; position: relative; color: #2a2420; background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--paper);
+  border-radius: 3px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 60px -20px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4); }
+.paper--ruled { background:
+    linear-gradient(90deg, transparent 62px, rgb(214 98 82 / 0.45) 62px, rgb(214 98 82 / 0.45) 63.5px, transparent 63.5px),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--rule, 34px) - 1px), rgb(70 120 170 / 0.18) calc(var(--rule, 34px) - 1px) var(--rule, 34px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--paper); }
+.paper--note { --paper: #f7e7a6; }
+.paper .hand { color: #2f5fa8; text-shadow: none; }
+.paper .hand__t { text-shadow: none; }
+.hand-font { font-family: "Caveat", "Bradley Hand", cursive; }
+
+@media (prefers-reduced-motion: reduce) { .circled path, .under path, .sketch path, .doodle path, .hi { transition: none; } }

@@ -7,7 +7,7 @@ import { Reveal } from "../bits/Reveal";
 import { Segmented } from "../bits/Segmented";
 import { RouteMap, ROUTE_NAME, type Phase } from "../bits/RouteMap";
 import { Dag } from "../Dag";
-import { HandNote } from "../bits/Scribble";
+import { HandNote, Stamp } from "../bits/Scribble";
 import recorded from "../landing/live_examples.json";
 
 const fmtUsd = (v: number) => usd(v);
@@ -112,7 +112,7 @@ function GateDial({ p, tau }: { p: number; tau: number | null | undefined }) {
   }, [p]);
   const tx = tau != null ? 100 - Math.cos(tau * Math.PI) * 84 : 0, ty = tau != null ? 100 - Math.sin(tau * Math.PI) * 84 : 0;
   return (
-    <svg viewBox="-20 -6 240 124" className="dial" aria-hidden="true">
+    <svg viewBox="-44 -6 288 124" className="dial" aria-hidden="true">
       <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stopColor="#ff7a6b" /><stop offset=".55" stopColor="#ffb84d" /><stop offset="1" stopColor="#6ff0c0" /></linearGradient></defs>
       <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#162026" strokeWidth="12" strokeLinecap="round" />
       <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#dg)" strokeWidth="12" strokeLinecap="round" opacity=".8" />
@@ -319,6 +319,7 @@ export function CommandCenter() {
             </div>
           </div>
           <div className="card cc-gate">
+            <Stamp key={x.trace_id} tone={x.accepted ? "mint" : "coral"} className="cc-gate__stamp">{x.accepted ? "certified" : x.tau == null ? "no promise" : "held"}</Stamp>
             <h3>The gate's verdict</h3>
             <GateDial p={x.p_correct ?? 0} tau={x.tau} />
             <p className="cc-gate__say">

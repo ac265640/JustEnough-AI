@@ -3,6 +3,7 @@ import { getJSON, pct } from "../api";
 import { CountUp } from "../bits/CountUp";
 import { Reveal } from "../bits/Reveal";
 import { ROUTE_NAME } from "../bits/RouteMap";
+import { Tape, Under } from "../bits/Scribble";
 import { Gate, GateExplorer, Pareto, Pt, ScorerBars, V } from "./ArenaViz";
 
 const f1 = (v: number) => `${v.toFixed(1)}%`;
@@ -76,7 +77,7 @@ export function Arena() {
         <div className="ar-kpis">
           <div><span>Answered correctly</span><b className="num"><CountUp value={je.success} format={f1} /></b><em>{max ? `the maximum pipeline: ${max.success.toFixed(1)}%` : source}</em></div>
           <div><span>Cost per 1,000 requests</span><b className="num"><CountUp value={je.cost} format={fUsd} /></b><em>{max ? `the maximum pipeline: $${max.cost.toFixed(2)}` : "at published paid rates"}</em></div>
-          {max && <div className="is-mint"><span>Cheaper than the maximum pipeline</span><b className="num"><CountUp value={(1 - je.cost / max.cost) * 100} format={fX} /></b><em>with more answers right, not fewer</em></div>}
+          {max && <div className="is-mint"><span>Cheaper than the maximum pipeline</span><b className="num"><Under color="amber"><CountUp value={(1 - je.cost / max.cost) * 100} format={fX} /></Under></b><em>with more answers right, not fewer</em></div>}
           {v10?.heldout_risk_accepted != null && <div><span>Wrong among certified, α 10%</span><b className="num"><CountUp value={v10.heldout_risk_accepted * 100} format={f1} /></b><em>held-out questions{fused ? ` · scorer AUC ${fused.auc.toFixed(3)}` : ""}</em></div>}
         </div>
       )}
@@ -90,12 +91,15 @@ export function Arena() {
             <aside>
               <h4>What JustEnough chose</h4>
               {sim?.mix ? <Mix mix={sim.mix} /> : <p className="small muted">Route mix appears after <code>make bench</code>.</p>}
-              <h4>Why it beats “always the best model”</h4>
-              <ul className="ar-why">
-                <li>Most questions are easy. Sending them to a 120B model costs money and buys nothing.</li>
-                <li>The hard ones still get retrieval, the strong model and a verifier.</li>
-                <li>When an answer looks shaky, it is repaired instead of returned.</li>
-              </ul>
+              <div className="ar-sticky paper paper--note">
+                <Tape className="ar-sticky__tape" />
+                <h4 className="hand-font">why it beats “always the best model”</h4>
+                <ul className="ar-why">
+                  <li>Most questions are easy. Sending them to a 120B model costs money and buys nothing.</li>
+                  <li>The hard ones still get retrieval, the strong model and a verifier.</li>
+                  <li>When an answer looks shaky, it is repaired instead of returned.</li>
+                </ul>
+              </div>
             </aside>
           </div>
         ) : <Missing what="The benchmark" cmd="make bench" />}

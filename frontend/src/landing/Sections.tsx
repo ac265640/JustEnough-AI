@@ -4,7 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { GATE, HEADLINE, ORACLE, PROVIDERS, ROUTES } from "./data";
 import { Count, Magnet, ReadAlong, Rotating, Split, onSpot, reduced } from "./bits";
 import { Aurora } from "./Aurora";
-import { HandNote, Stamp } from "../bits/Scribble";
+import { Circled, Clip, Doodle, HandNote, Hi, Stamp, Tape, Under, roughEllipse } from "../bits/Scribble";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,10 +72,10 @@ export function Hero() {
           <HandNote arrow="left" tilt={-4} className="hero__note">it's live, go break it</HandNote>
         </div>
         <div className="hero__stats">
-          <div><b><Count to={HEADLINE.cheaper} format={(v) => `${Math.round(v)}%`} /></b><span>cheaper than the maximum pipeline</span></div>
+          <div><b><Circled seed={7}><Count to={HEADLINE.cheaper} format={(v) => `${Math.round(v)}%`} /></Circled></b><span>cheaper than the maximum pipeline</span></div>
           <div><b><Count to={HEADLINE.success} format={(v) => `${v.toFixed(1)}%`} /></b><span>correct, vs 76.0% for the maximum</span></div>
           <div><b><Count to={HEADLINE.local} format={(v) => `${Math.round(v)}`} /><i>/279</i></b><span>questions answered without a cloud model</span></div>
-          <div><b><Count to={0} format={() => "$0"} /></b><span>actual bill: free tiers and local models</span></div>
+          <div><b><Count to={0} format={() => "$0"} /><Doodle kind="check" color="mint" className="hero__check" /></b><span>actual bill: free tiers and local models</span></div>
         </div>
       </div>
       <a className="hero__scroll" href="#problem" aria-label="Scroll to the problem"><span /></a>
@@ -90,7 +90,12 @@ export function Arrow() {
 export function Statement() {
   return (
     <section className="statement">
-      <ReadAlong className="statement__p" text="A fixed pipeline makes one choice for a million different questions. JustEnough makes the choice per request, in a tenth of a millisecond, and then proves it was good enough before your user sees a word." />
+      <div className="statement__sheet paper paper--ruled">
+        <Clip className="statement__clip" />
+        <ReadAlong className="statement__p" text="A fixed pipeline makes one choice for a million different questions. JustEnough makes the choice per request, in a tenth of a millisecond, and then proves it was good enough before your user sees a word."
+          mark={(w) => (/^(per|request,)$/.test(w) ? "hi hi-amber" : w === "proves" ? "hi hi-mint" : undefined)} />
+        <p className="statement__sig hand-font">the whole idea, in one sentence <Doodle kind="squiggle" color="coral" className="statement__dood" /></p>
+      </div>
     </section>
   );
 }
@@ -112,15 +117,17 @@ export function Guarantee() {
     <section className="guar" id="guarantee">
       <div className="guar__copy">
         <Split className="sec-title">You set the error rate. The gate keeps it.</Split>
-        <p className="lead">Pick α, the share of wrong answers you can tolerate among the ones the gateway certifies. Learn-then-Test picks the confidence threshold τ on one half of the calibration data and we measure the result on the other half, which it never saw.</p>
+        <p className="lead">Pick α, the share of wrong answers you can tolerate among the ones the gateway certifies. Learn-then-Test picks the confidence threshold τ on one half of the calibration data and we measure the result on the other half, <Hi color="amber">which it never saw.</Hi></p>
         <div className="guar__pick" role="radiogroup" aria-label="Target error α">
           {GATE.map((x, k) => (
             <button key={x.alpha} role="radio" aria-checked={k === i} className={k === i ? "is-on" : ""} onClick={() => setI(k)}>α {x.alpha.toFixed(2)}</button>
           ))}
         </div>
+        <HandNote arrow="up" tilt={-3} className="guar__note">try 0.05: watch it refuse</HandNote>
         <p className="guar__src">Offline replay: gate fitted on 141 calibration questions, measured on 141 held-out questions, δ = 0.1.</p>
       </div>
       <div className="guar__card" onPointerMove={onSpot}>
+        <Tape className="tape--tl" />
         <Stamp key={g.alpha} tone={g.certified ? "mint" : "coral"} className="guar__stamp">{g.certified ? "certified" : "refused"}</Stamp>
         <svg viewBox="0 0 320 190" className="guar__dial" aria-hidden="true">
           <defs><linearGradient id="dialG" x1="0" x2="1"><stop offset="0" stopColor="#ff7a6b" /><stop offset=".55" stopColor="#ffb84d" /><stop offset="1" stopColor="#6ff0c0" /></linearGradient></defs>
@@ -170,7 +177,7 @@ export function Proof() {
     <section className="proof" id="proof" ref={root}>
       <div className="proof__head">
         <Split className="sec-title">More correct than the maximum pipeline, at 56% of its cost.</Split>
-        <p className="lead">The same 279 calibration questions, replayed through every fixed route and through JustEnough. Costs are equivalent costs at each provider's paid rate; the actual bill was $0.</p>
+        <p className="lead">The same 279 calibration questions, replayed through every fixed route and through JustEnough. Costs are equivalent costs at each provider's paid rate; <Under color="amber">the actual bill was $0.</Under></p>
       </div>
       <div className="proof__grid">
         <div className="proof__plot card" onPointerMove={onSpot}>
@@ -188,6 +195,7 @@ export function Proof() {
             {ROUTES.map((r) => (
               <g key={r.short}>
                 {r.ours && <circle cx={X(r.cost)} cy={Y(r.success)} r="20" className="pt-ring" />}
+                {r.ours && <path d={roughEllipse(11)} transform={`translate(${X(r.cost) - 34},${Y(r.success) - 26}) scale(0.68,0.52)`} className="pt-scrawl" pathLength={1} />}
                 <circle cx={X(r.cost)} cy={Y(r.success)} r={r.ours ? 8 : 5.5} className={`pt ${r.ours ? "ours" : ""}`} />
                 <text x={X(r.cost) + (r.cost > 0.6 ? -12 : 12)} y={Y(r.success) + (r.short === "Fixed-M" ? 16 : r.short === "Fixed-M think" ? -8 : -10)} textAnchor={r.cost > 0.6 ? "end" : "start"} className={`pt-l ${r.ours ? "ours" : ""}`}>{r.short}</text>
               </g>
@@ -195,6 +203,7 @@ export function Proof() {
           </svg>
         </div>
         <div className="proof__bars card" onPointerMove={onSpot}>
+          <Tape className="tape--tr" />
           <div className="bars-h"><span>Route</span><span>Correct</span><span>$ / 1k</span><span>Latency</span></div>
           {ROUTES.map((r) => (
             <div key={r.short} className={`bar-row ${r.ours ? "ours" : ""}`}>
@@ -226,6 +235,9 @@ export function Stack() {
         <Split className="sec-title">Change one line. Keep your OpenAI client.</Split>
       </div>
       <div className="stack__grid">
+        <div className="code-wrap">
+        <HandNote arrow="down-left" tilt={-4} className="code__note">the only line that changes</HandNote>
+        <Clip className="code__clip" />
         <pre className="code card" ref={code} onPointerMove={onSpot}><code>
           <span className="ln"><span className="k">from</span> openai <span className="k">import</span> OpenAI</span>
           <span className="ln"> </span>
@@ -236,6 +248,7 @@ export function Stack() {
           <span className="ln">    extra_body={"{"}<span className="s">"x_justenough"</span>: {"{"}<span className="s">"alpha"</span>: <span className="n">0.10</span>{"}"}{"}"})</span>
           <span className="ln c"># r.x_justenough: route, p_correct, τ, cost, trace</span>
         </code></pre>
+        </div>
         <div className="stack__prov">
           {PROVIDERS.map((p) => (
             <div key={p.name} className="prov card" onPointerMove={onSpot}>
@@ -244,7 +257,7 @@ export function Stack() {
               <em>{p.where}</em>
             </div>
           ))}
-          <p className="small">Each cloud role is a failover chain across these providers that ends on a local model. OpenAI is not used: it has no free tier.</p>
+          <p className="small"><Hi color="mint">Each cloud role is a failover chain</Hi> across these providers that ends on a local model. <Under color="coral">OpenAI is not used</Under>: it has no free tier.</p>
         </div>
       </div>
       <Marquee />
@@ -277,7 +290,8 @@ export function Close() {
       <Aurora stops={["#2b6cff", "#6ff0c0", "#0a7f6a"]} amplitude={0.9} className="aurora--close" />
       <div className="close__inner">
         <Split as="h2" className="close__h">Stop paying for the biggest model on every request.</Split>
-        <p className="lead">Run it on your laptop with free-tier keys. Every route, score and cent is traced.</p>
+        <p className="lead">Run it on your laptop with free-tier keys. <Hi color="mint">Every route, score and cent is traced.</Hi></p>
+        <Doodle kind="spark" color="amber" className="close__d1" /><Doodle kind="star" color="mint" className="close__d2" />
         <div className="hero__cta">
           <Magnet><a className="btn btn--mint btn--lg" href="/app.html#command">Open the live console <Arrow /></a></Magnet>
           <Magnet strength={0.18}><a className="btn btn--ghost btn--lg" href={GH}>Read the code</a></Magnet>

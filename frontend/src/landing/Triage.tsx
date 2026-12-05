@@ -137,16 +137,16 @@ export function Triage() {
       <div className="tri__copy">
         <div className="tri__steps">
           <div className="tri__step is-on">
-            <h2>Most AI apps send every request to the biggest model.</h2>
+            <h2>Most AI apps send every request to <span className="hi hi-coral">the biggest model.</span></h2>
             <p>One fixed pipeline for everything: retrieval, the strongest model, then a verifier. It is safe, and it is slow and expensive for questions a calculator could answer.</p>
           </div>
           <div className="tri__step">
-            <h2>But most questions are not hard.</h2>
+            <h2>But most questions are <span className="hi hi-amber">not hard.</span></h2>
             <p>Each dot now takes the colour of the route the planner chose for it. Arithmetic, a date, a record lookup, a short fact: almost half of these 279 questions need nothing from the cloud.</p>
           </div>
           <div className="tri__step">
             <h2>JustEnough gives each one <em>just enough</em>.</h2>
-            <p>The planner sends every request to the cheapest route likely to clear your error target. 134 of the 279 never left the laptop, and accuracy went up, not down.</p>
+            <p>The planner sends every request to the cheapest route likely to clear your error target. <span className="hi hi-mint">134 of the 279 never left the laptop</span>, and accuracy went up, not down.</p>
           </div>
         </div>
         <div className="tri__meter" aria-live="off">
@@ -158,6 +158,7 @@ export function Triage() {
         </div>
       </div>
       <canvas ref={canvas} className="tri__canvas" aria-hidden="true" />
+      <div className="tri__note hand-font" aria-hidden="true"><svg viewBox="0 0 70 50"><path d="M64 6 C46 10 26 18 10 40 M8 28 L9 42 L22 40" /></svg>each dot is one real question</div>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { Tape } from "../bits/Scribble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import live from "./live_examples.json";
 import { reduced } from "./bits";
@@ -149,6 +150,7 @@ export function Flow() {
               );
             })}
           </svg>
+          <div className="flow__sticky paper paper--note" aria-hidden="true"><Tape className="tape--top" /><span className="hand-font">real requests, recorded from the gateway. nothing mocked.</span></div>
           <div className="flow__live" aria-live="polite">
             {ex && (
               <>

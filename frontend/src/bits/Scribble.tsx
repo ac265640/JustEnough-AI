@@ -50,3 +50,89 @@ export function Stamp({ children, tone = "mint", className = "" }: { children: R
     </span>
   );
 }
+
+/* ---------- rough shapes ---------- */
+function rng(seed: number) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+
+/** A hand-drawn ellipse in a 100x100 box: one and a bit turns, wobbling radius, open ends. */
+export function roughEllipse(seed = 3, turns = 1.12) {
+  const r = rng(seed), n = 40, pts: string[] = [];
+  const a0 = -0.6 + r() * 0.4;
+  for (let i = 0; i <= n; i++) {
+    const t = a0 + (i / n) * Math.PI * 2 * turns;
+    const k = 1 + (r() - 0.5) * 0.05 + (i / n) * 0.06;
+    pts.push(`${(50 + Math.cos(t) * 48 * k).toFixed(1)},${(50 + Math.sin(t) * 46 * k).toFixed(1)}`);
+  }
+  return "M" + pts.join(" L");
+}
+/** A hand-drawn rectangle in a W x H box, corners overshooting a little. */
+export function roughRect(w: number, h: number, seed = 5) {
+  const r = rng(seed), j = (v: number) => v + (r() - 0.5) * 3;
+  const seg = (x1: number, y1: number, x2: number, y2: number) => `M${j(x1)},${j(y1)} Q${j((x1 + x2) / 2)},${j((y1 + y2) / 2)} ${j(x2)},${j(y2)}`;
+  return [seg(-4, 2, w + 3, 0), seg(w - 1, -4, w + 1, h + 3), seg(w + 4, h - 1, -2, h + 1), seg(1, h + 4, -1, -3)].join(" ");
+}
+
+/** Circles its children in pen, drawn when it scrolls into view. */
+export function Circled({ children, color = "amber", seed = 3, className = "" }: { children: ReactNode; color?: "amber" | "mint" | "coral" | "sky"; seed?: number; className?: string }) {
+  const ref = useDraw<HTMLSpanElement>();
+  return (
+    <span ref={ref} className={`circled ink-${color} ${className}`}>
+      {children}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={roughEllipse(seed)} pathLength={1} /></svg>
+    </span>
+  );
+}
+
+/** A highlighter swipe behind text. */
+export function Hi({ children, color = "amber" }: { children: ReactNode; color?: "amber" | "mint" | "coral" }) {
+  const ref = useDraw<HTMLSpanElement>();
+  return <span ref={ref} className={`hi hi-${color}`}>{children}</span>;
+}
+
+/** A pen underline under text. */
+export function Under({ children, color = "amber" }: { children: ReactNode; color?: "amber" | "mint" | "coral" | "sky" }) {
+  const ref = useDraw<HTMLSpanElement>();
+  return (
+    <span ref={ref} className={`under ink-${color}`}>{children}
+      <svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C60 4 120 13 180 7 S262 5 297 9 M30 14 C110 9 190 13 260 11" pathLength={1} /></svg>
+    </span>
+  );
+}
+
+/** A sketched border drawn over its parent (parent must be position: relative). */
+export function SketchBorder({ color = "mint", seed = 5 }: { color?: "amber" | "mint" | "coral" | "sky" | "ink"; seed?: number }) {
+  const ref = useDraw<SVGSVGElement>();
+  return (
+    <svg ref={ref} className={`sketch ink-${color}`} viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d={roughRect(400, 200, seed)} pathLength={1} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+export function Tape({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return <i className={`tape ${className}`} style={style} aria-hidden="true" />;
+}
+
+/** A binder clip, drawn by hand. */
+export function Clip({ className = "" }: { className?: string }) {
+  return (
+    <svg className={`clip ${className}`} viewBox="0 0 64 70" aria-hidden="true">
+      <path d="M12 52 L18 22 L46 22 L52 52 Z" className="clip__body" />
+      <path d="M18 22 L22 4 L42 4 L46 22" className="clip__wire" />
+      <path d="M22 4 L24 0.5 M42 4 L40 0.5" className="clip__wire" />
+      <path d="M16 30 L48 30" className="clip__line" />
+    </svg>
+  );
+}
+
+const DOODLES = {
+  star: "M24 4 L29 18 L44 18 L32 27 L37 42 L24 33 L11 42 L16 27 L4 18 L19 18 Z",
+  spark: "M24 4 C25 16 32 23 44 24 C32 25 25 32 24 44 C23 32 16 25 4 24 C16 23 23 16 24 4 Z",
+  check: "M6 26 C12 30 16 36 19 40 C24 28 32 16 44 6",
+  squiggle: "M4 30 C10 16 16 16 20 28 S30 40 34 26 S42 14 46 22",
+  bolt: "M28 4 L12 28 L24 28 L18 46 L38 20 L26 20 Z",
+};
+export function Doodle({ kind, className = "", color = "amber" }: { kind: keyof typeof DOODLES; className?: string; color?: "amber" | "mint" | "coral" | "sky" }) {
+  const ref = useDraw<SVGSVGElement>();
+  return <svg ref={ref} className={`doodle ink-${color} ${className}`} viewBox="0 0 48 48" aria-hidden="true"><path d={DOODLES[kind]} pathLength={1} /></svg>;
+}
