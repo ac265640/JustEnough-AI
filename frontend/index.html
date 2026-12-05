@@ -224,9 +224,9 @@
             </div>
             <div class="jw__chat" data-ly-steps="900">
               <div class="jw__me">What is 18% GST on ₹4,500?</div>
-              <div class="jw__tool" data-step>plan: calculator → qwen3 1.7B · predicted 0.97</div>
+              <div class="jw__tool" data-step>plan: calculator → qwen3 1.7B · predicted 0.76</div>
               <div class="jw__bot" data-step>GST is ₹810, so the total comes to ₹5,310.<small>local only · no cloud call</small></div>
-              <div class="jw__acts" data-step><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Accepted by the gate · 0.97 ≥ τ 0.90</span></div>
+              <div class="jw__acts" data-step><span style="color:#e7b46a"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.2v3.2M8 10.8v.1"/></svg>Gate 0.76 &lt; τ 0.90 · held, not certified</span></div>
             </div>
           </div>
         </div>
@@ -299,7 +299,7 @@
               <li class="ui-pipe__step is-done" data-step="retrieve"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/ollama.svg" alt=""></span><span class="ui-pipe__nm">Retrieve</span></span><code class="ui-pipe__cmd">top 4 passages</code><span class="ui-pipe__time" data-time>0.2s</span><span class="ui-pipe__bar"><i></i></span></li>
               <li class="ui-pipe__step is-run" data-step="draft" style="--k:0.6"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/gemini.svg" alt=""></span><span class="ui-pipe__nm">Draft</span></span><code class="ui-pipe__cmd">Gemma 4 26B</code><span class="ui-pipe__time" data-time="1.9s">1.1s</span><span class="ui-pipe__bar"><i></i></span></li>
               <li class="ui-pipe__step" data-step="verify"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/groq.svg" alt=""></span><span class="ui-pipe__nm">Claims</span></span><code class="ui-pipe__cmd">4 claims, 4 found</code><span class="ui-pipe__time" data-time="0.6s">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
-              <li class="ui-pipe__step" data-step="gate"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/fastapi.svg" alt=""></span><span class="ui-pipe__nm">Gate</span></span><code class="ui-pipe__cmd">0.93 ≥ τ 0.90</code><span class="ui-pipe__time" data-time="0.1s">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="gate"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/fastapi.svg" alt=""></span><span class="ui-pipe__nm">Gate</span></span><code class="ui-pipe__cmd">score vs τ 0.90</code><span class="ui-pipe__time" data-time="0.1s">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
             </ol>
             <div class="ui-pipe__log" aria-hidden="true">
               <span class="ui-pipe__line" data-step="plan"><b>$</b>plan --policy balanced --alpha 0.08</span>
@@ -335,7 +335,7 @@
             <h3>The planner picks the cheapest route that clears α</h3>
             <p>A trained estimator predicts each route's chance of success, cost and latency before any model runs.</p>
             <div class="panel">
-              <div class="dg" data-diagram data-dg-still><script type="application/json">{"layout": "lanes", "alt": "One request goes to the planner, which weighs a calculator, Gemma 4 26B with retrieval and GPT-OSS 120B with a verifier.", "input": {"label": "Request", "icon": "ui:message-square", "sub": "/v1/chat"}, "core": {"label": "Planner", "icon": "python"}, "lanes": [{"label": "Calculator", "icon": "ui:calculator", "done": true, "sub": "p 0.97 · $0"}, {"label": "Gemma 4 26B", "icon": "gemini", "done": true, "sub": "p 0.91 · retrieval"}, {"label": "GPT-OSS 120B", "icon": "groq", "done": true, "sub": "p 0.94 · verified"}]}</script></div>
+              <div class="dg" data-diagram data-dg-still><script type="application/json">{"layout": "lanes", "alt": "One request goes to the planner, which weighs a calculator, Gemma 4 26B with retrieval and GPT-OSS 120B with a verifier.", "input": {"label": "Request", "icon": "ui:message-square", "sub": "/v1/chat"}, "core": {"label": "Planner", "icon": "python"}, "lanes": [{"label": "Calculator", "icon": "ui:calculator", "done": true, "sub": "$0 · local"}, {"label": "Gemma 4 26B", "icon": "gemini", "done": true, "sub": "with retrieval"}, {"label": "GPT-OSS 120B", "icon": "groq", "done": true, "sub": "with a verifier"}]}</script></div>
             </div>
           </article>
           <article class="card card--row card--open span-6">
