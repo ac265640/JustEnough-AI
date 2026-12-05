@@ -37,3 +37,13 @@ def test_load_from_file(tmp_path: Path) -> None:
     assert t.has("g", "m")
     assert t.price("g", "m").verified_on == "2026-12-05"  # type: ignore[union-attr]
     assert t.local_usd_per_second == 0.5
+
+
+def test_aliases_share_one_price(tmp_path: Path) -> None:
+    f = tmp_path / "p.yaml"
+    f.write_text(
+        "models:\n  mistral/small-latest: {input_per_mtok: 1, output_per_mtok: 3, aliases: [small-2506]}\n"
+    )
+    t = PricingTable.from_file(f)
+    assert t.cloud_cost("mistral", "small-2506", 1_000_000, 0) == pytest.approx(1.0)
+    assert t.has("mistral", "small-latest")

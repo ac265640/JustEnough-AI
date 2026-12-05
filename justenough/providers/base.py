@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import random
+import time
 from abc import ABC, abstractmethod
 from typing import Protocol, runtime_checkable
 
@@ -52,11 +53,31 @@ class BaseProvider(ABC):
     local: bool = False
     supports_logprobs: bool = False
 
-    def __init__(self, name: str, *, timeout_s: float, max_concurrency: int, retries: int = 1) -> None:
+    def __init__(
+        self, name: str, *, timeout_s: float, max_concurrency: int, retries: int = 1, min_interval_s: float = 0.0
+    ) -> None:
         self.name = name
         self.timeout_s = timeout_s
         self.retries = retries
+        self.min_interval_s = min_interval_s
         self._sem = asyncio.Semaphore(max_concurrency)
+        self._pace: dict[str, tuple[asyncio.Lock, list[float]]] = {}
+
+    async def _wait_turn(self, model: str) -> None:
+        """Space calls to one model at least ``min_interval_s`` apart.
+
+        Free tiers limit requests per second per model (Mistral: 1 rps), so
+        pacing is per model: two roles on different models of one provider
+        do not slow each other down.
+        """
+        if self.min_interval_s <= 0:
+            return
+        lock, last = self._pace.setdefault(model, (asyncio.Lock(), [0.0]))
+        async with lock:
+            now = time.monotonic()
+            if (wait := last[0] + self.min_interval_s - now) > 0:
+                await asyncio.sleep(wait)
+            last[0] = time.monotonic()
 
     async def generate(
         self,
@@ -75,6 +96,7 @@ class BaseProvider(ABC):
         while True:
             try:
                 async with self._sem:
+                    await self._wait_turn(model)
                     return await asyncio.wait_for(
                         self._generate(
                             messages,
@@ -98,6 +120,8 @@ class BaseProvider(ABC):
                 raise err from cause
             attempt += 1
             delay = 0.25 * (2**attempt) * (0.5 + random.random())
+            if getattr(err, "status", None) == 429:  # per-second/minute limit: back off well past the window
+                delay = max(delay, 1.0 * attempt + 2 * self.min_interval_s)
             log.warning("provider_retry", provider=self.name, model=model, attempt=attempt, delay_s=round(delay, 2), error=str(err))
             await asyncio.sleep(delay)
 

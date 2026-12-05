@@ -31,9 +31,12 @@ class OpenAICompatProvider(BaseProvider):
         max_concurrency: int = 8,
         supports_logprobs: bool = False,
         extra_headers: dict[str, str] | None = None,
+        min_interval_s: float = 0.0,
         client: httpx.AsyncClient | None = None,
     ) -> None:
-        super().__init__(name, timeout_s=timeout_s, max_concurrency=max_concurrency, retries=retries)
+        super().__init__(
+            name, timeout_s=timeout_s, max_concurrency=max_concurrency, retries=retries, min_interval_s=min_interval_s
+        )
         self.base_url = base_url.rstrip("/")
         self.supports_logprobs = supports_logprobs
         self._has_key = bool(api_key)
@@ -116,6 +119,10 @@ class OpenAICompatProvider(BaseProvider):
         if logprobs and lp_block.get("content"):
             lps = [TokenLogprob(t.get("token", ""), float(t["logprob"])) for t in lp_block["content"]]
         content = (choice.get("message") or {}).get("content") or ""
+        if isinstance(content, list):
+            # Reasoning models (Mistral Magistral) return typed chunks: keep the
+            # answer text, drop the thinking chunks.
+            content = "".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text")
         tokens_in = int(usage.get("prompt_tokens") or 0)
         visible_out = int(usage.get("completion_tokens") or 0)
         # Thinking models bill hidden reasoning tokens that some OpenAI-compatible

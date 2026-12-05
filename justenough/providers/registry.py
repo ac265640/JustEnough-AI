@@ -43,6 +43,7 @@ def build_provider(name: str, cfg: ProviderConfig) -> LLMProvider:
             max_concurrency=cfg.max_concurrency,
             supports_logprobs=cfg.supports_logprobs,
             extra_headers=cfg.extra_headers,
+            min_interval_s=cfg.min_interval_s,
         )
     raise ConfigError(f"unknown provider kind {cfg.kind!r} for {name!r}")
 
@@ -116,6 +117,10 @@ class ModelRouter:
         salt = kwargs.pop("cache_salt", None)
         kwargs.update(overrides)
         kwargs.pop("cache_salt", None)
+        if not r.local and not r.cfg.supports_reasoning_effort:
+            if kwargs.get("reasoning_effort") and overrides.get("reasoning_effort") and r.cfg.think_model:
+                kwargs["model"] = r.cfg.think_model
+            kwargs["reasoning_effort"] = None
         key = None
         if self.response_cache is not None:
             from justenough.providers.response_cache import cache_key

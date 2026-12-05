@@ -122,3 +122,33 @@ async def test_hidden_thinking_tokens_are_billed() -> None:
     res = await p.generate([Msg("user", "q")], model="m", reasoning_effort="low")
     assert res.tokens_out == 73
     assert res.reasoning_tokens == 71
+
+
+@respx.mock
+async def test_free_tier_pacing_is_per_model() -> None:
+    import asyncio
+    import time
+
+    respx.post(f"{CLOUD}/chat/completions").mock(
+        return_value=httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}], "usage": {}})
+    )
+    p = OpenAICompatProvider("cloud", base_url=CLOUD, api_key="k", min_interval_s=0.2)
+    t0 = time.monotonic()
+    await asyncio.gather(*(p.generate([Msg("user", "hi")], model="a") for _ in range(3)))
+    same = time.monotonic() - t0
+    assert same >= 0.38  # three calls to one model: two full gaps
+    t0 = time.monotonic()
+    await asyncio.gather(p.generate([Msg("user", "hi")], model="b"), p.generate([Msg("user", "hi")], model="c"))
+    assert time.monotonic() - t0 < 0.15  # different models do not wait for each other
+
+
+@respx.mock
+async def test_reasoning_chunks_keep_only_answer_text() -> None:
+    body = {"choices": [{"message": {"content": [
+        {"type": "thinking", "thinking": [{"type": "text", "text": "let me think"}]},
+        {"type": "text", "text": "42"},
+    ]}}], "usage": {"prompt_tokens": 3, "completion_tokens": 9}}
+    respx.post(f"{CLOUD}/chat/completions").mock(return_value=httpx.Response(200, json=body))
+    p = OpenAICompatProvider("cloud", base_url=CLOUD, api_key="k")
+    res = await p.generate([Msg("user", "hi")], model="m")
+    assert res.text == "42"

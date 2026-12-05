@@ -98,3 +98,12 @@ async def test_quota_429_does_not_open_breaker() -> None:
         with contextlib.suppress(ProviderError):
             await g.generate([])
     assert g.breaker.state is CircuitState.CLOSED
+
+
+async def test_thinking_request_goes_to_think_model_without_effort_param() -> None:
+    cloud = FakeProvider("cloud", False)
+    roles = {"M": RoleConfig(provider="cloud", model="small", supports_reasoning_effort=False, think_model="thinker")}
+    router = ModelRouter({"cloud": cloud}, roles)  # type: ignore[dict-item]
+    await router.call("M", [Msg("user", "q")])
+    await router.call("M", [Msg("user", "q")], reasoning_effort="medium")
+    assert [(c["model"], c["reasoning_effort"]) for c in cloud.calls] == [("small", None), ("thinker", None)]

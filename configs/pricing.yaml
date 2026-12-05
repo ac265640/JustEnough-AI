@@ -8,6 +8,11 @@ local_shadow:
   # disclosed in the README, not a measured bill.
   usd_per_second: 0.00002
 
+# Free-tier note: every cloud model here is called on its provider's free
+# tier, so the real bill is $0. The prices below are the published PAID rates
+# and are used to meter an "equivalent cost": what the same traffic would cost
+# on a paid plan. Reports label it as such.
+#
 # Source: https://aistudio.google.com/docs/pricing (paid tier, text, prompts <= 200k).
 models:
   gemini/gemini-3.5-flash-lite:
@@ -30,3 +35,41 @@ models:
     output_per_mtok: 0.0
     verified_on: "2026-12-05"
     source: https://aistudio.google.com/docs/pricing
+  gemini/gemma-4-31b-it:
+    input_per_mtok: 0.0
+    output_per_mtok: 0.0
+    verified_on: "2026-12-05"
+    source: https://aistudio.google.com/docs/pricing
+
+  # Mistral (free Experiment plan in use; paid rates for equivalent cost).
+  mistral/mistral-large-latest:
+    input_per_mtok: 0.50
+    output_per_mtok: 1.50
+    aliases: [mistral-large-2512]
+    verified_on: "2026-12-05"
+    source: https://mistral.ai/pricing/api/
+  mistral/mistral-small-latest:
+    input_per_mtok: 0.10
+    output_per_mtok: 0.30
+    aliases: [mistral-small-2506]
+    verified_on: "2026-12-05"
+    source: https://docs.mistral.ai/inference/pricing
+
+  mistral/magistral-small-latest:   # reasoning model for thinking requests (T5)
+    input_per_mtok: 0.50
+    output_per_mtok: 1.50
+    verified_on: "2026-12-05"
+    source: https://cloudprice.net/models/mistral/magistral-small-latest
+
+  # Groq (free plan in use; paid rates for equivalent cost). Groq raised
+  # gpt-oss prices on 2026-12-01; these are the raised rates.
+  groq/openai/gpt-oss-120b:
+    input_per_mtok: 0.33
+    output_per_mtok: 0.71
+    verified_on: "2026-12-05"
+    source: https://pricingsaas.com/news/article/groq-raised-gpt-oss-120b-and-20b-token-prices
+  groq/openai/gpt-oss-20b:
+    input_per_mtok: 0.17
+    output_per_mtok: 0.36
+    verified_on: "2026-12-05"
+    source: https://pricingsaas.com/news/article/groq-raised-gpt-oss-120b-and-20b-token-prices

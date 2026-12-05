@@ -37,6 +37,7 @@ class ProviderConfig(BaseModel):
     max_concurrency: int = 4
     supports_logprobs: bool = False
     extra_headers: dict[str, str] = Field(default_factory=dict)
+    min_interval_s: float = 0.0  # free-tier pacing: minimum seconds between calls to one model
 
     def api_key(self) -> str | None:
         return os.environ.get(self.api_key_env) if self.api_key_env else None
@@ -55,6 +56,10 @@ class RoleConfig(BaseModel):
     keep_alive: str | None = None  # Ollama only
     thinking: bool = False
     reasoning_effort: str | None = None  # cloud thinking models only
+    # Models without a reasoning_effort knob (Mistral) drop the parameter; if
+    # think_model is set, a thinking request (T5) goes to that model instead.
+    supports_reasoning_effort: bool = True
+    think_model: str | None = None
     timeout_s: float | None = None  # per-role cap, tighter than the provider's, to fail over sooner
     fallbacks: list[str] = Field(default_factory=list)  # other role names
 
@@ -97,6 +102,8 @@ def _env_override(raw: dict[str, Any]) -> dict[str, Any]:
     """Allow a few top-level overrides from the environment."""
     if url := os.environ.get("JE_DATABASE_URL"):
         raw["database_url"] = url
+    if ollama := os.environ.get("JE_OLLAMA_URL"):  # e.g. http://host.docker.internal:11434 inside Docker
+        raw.setdefault("providers", {}).setdefault("ollama", {})["base_url"] = ollama
     if lvl := os.environ.get("JE_LOG_LEVEL"):
         raw["log_level"] = lvl
     if os.environ.get("JE_LOG_JSON", "").lower() in {"0", "false", "no"}:

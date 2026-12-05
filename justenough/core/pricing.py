@@ -51,6 +51,12 @@ class PricingTable:
             )
             for key, v in (raw.get("models") or {}).items()
         }
+        # "aliases" lets one entry price both a moving alias (mistral-small-latest)
+        # and the dated model id the provider echoes back in its response.
+        for key, v in (raw.get("models") or {}).items():
+            provider = key.split("/", 1)[0]
+            for alias in v.get("aliases") or []:
+                prices.setdefault(f"{provider}/{alias}", prices[key])
         return cls(prices, float(raw.get("local_shadow", {}).get("usd_per_second", 0.0)))
 
     @staticmethod
