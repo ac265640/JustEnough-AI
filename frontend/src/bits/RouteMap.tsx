@@ -17,6 +17,10 @@ const N = {
   out: { x: 925, y: 300, label: "Answer", sub: "" },
 } as const;
 export type K = keyof typeof N;
+/** The hosted demo has no laptop: relabel the small-model node. */
+export function hostedMap() {
+  Object.assign(N.small as { label: string; sub: string }, { label: "Qwen3.8 27B", sub: "Groq · stands in for the laptop" });
+}
 export const ROUTE_NODE: Record<string, K> = { T0: "tool", T1: "tool", T1d: "tool", T1db: "tool", T2: "small", T2h: "small", T3: "med", T4: "med", T5: "med", T6: "med", T7: "strong", T8: "rag", T11: "rag" };
 export const ROUTE_NAME: Record<string, string> = {
   T0: "answer cache", T1: "calculator, phrased by Qwen3 1.7B", T1d: "date tool, phrased by Qwen3 1.7B", T1db: "database call, phrased by Qwen3 1.7B",

@@ -1,0 +1,14 @@
+# Render's free plan sleeps after 15 idle minutes and takes about a minute to wake. A ping every
+# 10 minutes keeps the hosted demo awake for judges (one service uses ~744 of the 750 free hours a month).
+name: keep-warm
+on:
+  schedule: [{ cron: "*/10 * * * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          curl -fsS -m 120 https://justenough-api.onrender.com/healthz
+          curl -fsS -m 60 https://justenough-nli.vercel.app/ > /dev/null

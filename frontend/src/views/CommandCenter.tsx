@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { api, ask, feedback, ms, pct, replay, tidy, usd, type Completion, type Policy, type Route } from "../api";
+import { api, ask, feedback, getJSON, ms, pct, replay, tidy, usd, type Completion, type Policy, type Route } from "../api";
 import { CountUp } from "../bits/CountUp";
 import { DecryptedText } from "../bits/DecryptedText";
 import { Reveal } from "../bits/Reveal";
 import { Segmented } from "../bits/Segmented";
-import { RouteMap, ROUTE_NAME, type Phase } from "../bits/RouteMap";
+import { hostedMap, RouteMap, ROUTE_NAME as LAPTOP_NAME, type Phase } from "../bits/RouteMap";
+
+// On the hosted demo the laptop's Qwen3 1.7B is replaced by Qwen3.8 27B on Groq (see /v1/status
+// "hosted"), so live route names say so. The Benchmark Arena keeps the laptop names it measured.
+let ROUTE_NAME: Record<string, string> = LAPTOP_NAME;
+const toHosted = (names: Record<string, string>) => Object.fromEntries(Object.entries(names).map(([k, v]) =>
+  [k, v.replace("Qwen3 1.7B on the laptop", "Qwen3.8 27B on Groq (the laptop's 1.7B on the hosted demo)").replace("Qwen3 1.7B", "Qwen3.8 27B")]));
 import { Dag } from "../Dag";
 import { HandNote, Stamp } from "../bits/Scribble";
 import recorded from "../landing/live_examples.json";
@@ -23,7 +29,7 @@ function Range({ value, min, max, step, onChange, label }: { value: number; min:
 
 type Demo = { label: string; q: string; tests: string; icon: string; domain?: string; image?: string };
 const DEMOS: Demo[] = [
-  { label: "Short fact", icon: "fact", q: "What is the capital of Australia?", tests: "Does a 1.7B model on the laptop do the job?" },
+  { label: "Short fact", icon: "fact", q: "What is the capital of Australia?", tests: "Does the smallest model do the job?" },
   { label: "Arithmetic", icon: "calc", q: "What is 18% GST on 4,500 rupees?", tests: "Exact maths by a calculator, not a guess." },
   { label: "Company docs", icon: "book", q: "How long is the standard warranty on Kestrel appliances?", domain: "customer_support", tests: "Facts only the support knowledge base has." },
   { label: "Maths + docs", icon: "merge", q: "If I return a 12,000 rupee blender within the return window, how much is refunded after the restocking fee?", domain: "customer_support", tests: "A policy fact and a calculation in one question." },
@@ -166,6 +172,15 @@ function Race({ a, b }: { a: Completion; b: Completion }) {
 }
 
 export function CommandCenter() {
+  const [, setHosted] = useState(false);
+  useEffect(() => {
+    getJSON<{ hosted?: boolean }>("/v1/status").then((s) => {
+      if (s?.hosted) {
+        ROUTE_NAME = toHosted(LAPTOP_NAME); hostedMap(); setHosted(true);
+        PRESET_HINT.private = "Needs on-device models, so the hosted demo refuses it. Run the gateway locally to try it.";
+      }
+    });
+  }, []);
   const [q, setQ] = useState(DEMOS[0].q);
   const [demo, setDemo] = useState<string | null>(null);
   const [domain, setDomain] = useState("");
