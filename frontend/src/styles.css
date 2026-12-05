@@ -459,3 +459,17 @@ tr.rejected td { color: var(--ink-3); }
 .feed .catch { border-left: 2px solid var(--bad); padding-left: 10px; }
 .link { color: var(--mint); }
 @media (max-width: 640px) { .dr-tiles i { font-size: 0; } .hp { grid-template-columns: 1fr; } .bh-col { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; } }
+@media (max-width: 860px) {
+  .rail { flex-wrap: nowrap !important; justify-content: flex-start; scrollbar-width: none; }
+  .rail > * { flex: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .composer__bar { flex-wrap: wrap; row-gap: 10px; }
+}
+.rail__nav { position: relative; display: grid; gap: 2px; }
+@media (max-width: 860px) { .rail__nav { display: flex; gap: 2px; } }
+@media (max-width: 640px) {
+  .dr-ctl { flex-wrap: wrap; }
+  .dr-ctl input[type="range"] { order: 3; flex-basis: 100%; }
+  .ledger > div { grid-template-columns: 40px minmax(0, 1fr) 64px; }
+  .ledger > div > :last-child { display: none; }
+}

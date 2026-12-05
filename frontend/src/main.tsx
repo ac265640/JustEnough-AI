@@ -98,7 +98,7 @@ function App() {
           JustEnough
         </a>
         <span className="rail__label">Console</span>
-        <nav ref={nav} style={{ position: "relative", display: "grid", gap: 2 }}>
+        <nav ref={nav} className="rail__nav">
           <span className="rail__pip" ref={pip} />
           {(Object.keys(VIEWS) as View[]).map((v) => (
             <button key={v} className={`rail__item ${view === v ? "is-on" : ""}`} aria-current={view === v ? "page" : undefined} onClick={() => go(v)}>
