@@ -66,6 +66,7 @@ def normalise(text: str) -> str:
     s = text.strip().rstrip("?.").lower()
     s = re.sub(r"(?<=\d),(?=\d{3}\b)", "", s)  # 43,250 -> 43250
     s = re.sub(r"[$₹€£]", "", s)
+    s = re.sub(r"\b(?:rupees?|rs\.?|inr|dollars?|usd|euros?|eur|pounds?|gbp)(?=\W|$)", "", s)  # units of money
     s = s.replace("×", "*").replace("÷", "/").replace("^", "**")  # noqa: RUF001
     s = re.sub(r"^(what is|what's|calculate|compute|evaluate)\s+", "", s)
     # "A plus/minus N%" -> "A*(1 ± N/100)", applied to everything to its left
