@@ -11,9 +11,9 @@ import { CommandCenter } from "./views/CommandCenter";
 import { Ops } from "./views/Ops";
 
 const VIEWS = {
-  command: { label: "Command Center", key: "1", title: "Command Center", lead: "Send a request, watch the planner choose a route, and see why the gate let the answer through." },
-  arena: { label: "Benchmark Arena", key: "2", title: "Benchmark Arena", lead: "Every number here comes from a stored run: the routes compared, the guarantee checked, the scorer calibrated." },
-  ops: { label: "Ops and learning", key: "3", title: "Ops and learning", lead: "Provider health, the gates in force, what the system learned and every event as it happens." },
+  command: { label: "Command Center", key: "1", title: "Ask, and watch it pick *just enough*", lead: "Pick a scenario and run it. The map shows the route the planner chose, the steps explain each decision in plain words, and the gate tells you how far to trust the answer." },
+  arena: { label: "Benchmark Arena", key: "2", title: "The proof, *measured*", lead: "Every number here comes from a stored run. Hover the routes, drag the error target, and see what the guarantee actually delivered on data it never saw." },
+  ops: { label: "Ops and learning", key: "3", title: "It keeps *learning*", lead: "Provider health, what the learner believes about each route, and how it recovers when the traffic changes under it." },
 } as const;
 type View = keyof typeof VIEWS;
 
@@ -123,7 +123,7 @@ function App() {
         <main className="page">
           <Reveal k={view} y={10}>
             <div className="page__head">
-              <div><h1>{meta.title}</h1><p>{meta.lead}</p></div>
+              <div><h1>{meta.title.split("*").map((t, i) => (i % 2 ? <em key={i}>{t}</em> : t))}</h1><p>{meta.lead}</p></div>
             </div>
           </Reveal>
           {view === "command" && <CommandCenter />}

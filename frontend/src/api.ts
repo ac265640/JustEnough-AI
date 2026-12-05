@@ -142,6 +142,11 @@ export async function getJSON<T>(path: string): Promise<T | null> {
 }
 
 export const usd = (v: number | undefined) =>
-  v === undefined ? "–" : v === 0 ? "$0" : v < 0.001 ? `$${(v * 1000).toFixed(4)}m` : `$${v.toFixed(4)}`;
+  v === undefined ? "–" : v === 0 ? "$0" : v < 0.001 ? `$${v.toFixed(7).replace(/0+$/, "")}` : `$${v.toFixed(4)}`;
+
+/** Model answers arrive as markdown with LaTeX; show them as plain readable text. */
+export const tidy = (t: string) =>
+  t.replace(/\$\$?/g, "").replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2")
+    .replace(/\\times/g, "×").replace(/\\cdot/g, "·").replace(/\\%/g, "%").replace(/\\[,;! ]/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 export const ms = (v: number | undefined) => (v === undefined ? "–" : v < 1000 ? `${v.toFixed(0)} ms` : `${(v / 1000).toFixed(2)} s`);
 export const pct = (v: number | undefined, d = 0) => (v === undefined || Number.isNaN(v) ? "–" : `${(v * 100).toFixed(d)}%`);
