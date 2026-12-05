@@ -26,6 +26,12 @@ dependencies = [
   "python-dateutil>=2.9",
   "rank-bm25>=0.2.2",
   "sentence-transformers>=3.0",
+  "lightgbm>=4.3",
+  "scikit-learn>=1.4",
+  "pandas>=2.2",
+  "pyarrow>=15",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
 ]
 
 [project.optional-dependencies]
@@ -44,6 +50,7 @@ dev = [
 justenough-smoke = "justenough.cli.smoke:main"
 justenough-priors = "justenough.cli.priors:main"
 justenough-run = "justenough.cli.run:main"
+justenough-gateway = "justenough.gateway.app:main"
 justenough-sweep = "justenough.cli.sweep:main"
 
 [tool.setuptools.packages.find]
@@ -65,6 +72,9 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.mypy]
 python_version = "3.11"

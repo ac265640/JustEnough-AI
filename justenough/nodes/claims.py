@@ -14,7 +14,6 @@ P(contradiction) >= 0.5 on its best-matching chunk.
 
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 from dataclasses import dataclass, field
@@ -25,6 +24,7 @@ import numpy as np
 
 from justenough.core.types import Msg, NodeSpec
 from justenough.nodes.base import Node, NodeContext
+from justenough.nodes.embed import TORCH_LOCK, run_local
 
 NLI_MODEL = "cross-encoder/nli-deberta-v3-small"
 SUPPORT_T = 0.5
@@ -88,7 +88,8 @@ def score_claims(claims: list[str], chunks: list[tuple[str, str]]) -> ClaimRepor
         return ClaimReport([ClaimScore(c, 0.0, 0.0, None) for c in claims])
     model, labels = get_nli()
     pairs = [(ch_text, claim) for claim in claims for _, ch_text in chunks]
-    logits = np.asarray(model.predict(pairs, apply_softmax=False, show_progress_bar=False), dtype=np.float64)
+    with TORCH_LOCK:
+        logits = np.asarray(model.predict(pairs, apply_softmax=False, show_progress_bar=False), dtype=np.float64)
     probs = np.exp(logits - logits.max(axis=1, keepdims=True))
     probs /= probs.sum(axis=1, keepdims=True)
     probs = probs.reshape(len(claims), len(chunks), -1)
@@ -128,5 +129,5 @@ class ClaimCheckNode(Node):
         chunks = [(e.chunk.id, e.chunk.text) for e in ev.evidence] if ev is not None else []
         claims = await self._claims(ctx.inp("draft", ""))
         # NLI is CPU-bound; run it off the event loop so parallel siblings keep moving.
-        report = await asyncio.to_thread(score_claims, claims, chunks)
+        report = await run_local(score_claims, claims, chunks)
         m.record(report, **report.signals())

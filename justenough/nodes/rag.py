@@ -22,7 +22,6 @@ Signals: ``top1_score`` (cosine of best dense hit), ``mean_topk_score``,
 
 from __future__ import annotations
 
-import asyncio
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -36,7 +35,7 @@ from rank_bm25 import BM25Okapi
 from justenough.core.config import REPO_ROOT
 from justenough.core.types import NodeSpec
 from justenough.nodes.base import Node, NodeContext
-from justenough.nodes.embed import Embedder, get_embedder
+from justenough.nodes.embed import Embedder, get_embedder, run_local
 
 KB_ROOT = REPO_ROOT / "data" / "kb"
 CHUNK_WORDS = 300
@@ -165,7 +164,7 @@ def get_index(kb: str) -> HybridIndex:
     return HybridIndex(load_kb(kb), get_embedder())
 
 
-PRESET_KB = {"customer_support": "support", "support": "support", "clinical": "health", "fintech": "fintech"}
+PRESET_KB = {"customer_support": "support", "support": "support", "clinical": "health", "fintech": "fintech", "general_kb": "wiki"}
 
 
 class RagNode(Node):
@@ -179,7 +178,7 @@ class RagNode(Node):
         kb = ctx.params.get("kb") or PRESET_KB.get(ctx.request.preset, self.default_kb)
         idx = get_index(kb)
         query = ctx.inp("query") or ctx.request.text
-        res = await asyncio.to_thread(
+        res = await run_local(
             idx.search, query, int(ctx.params.get("k", 5)), bool(ctx.params.get("trusted_only"))
         )
         m.record(res, **res.signals)
