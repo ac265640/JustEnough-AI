@@ -19,6 +19,7 @@ type Final = {
   rows: { system: string; success: number; success_ci: [number, number]; cost_per_1k: number; lat_mean_s: number; lat_p95_s: number }[];
   slices?: Record<string, Record<string, number>>;
   ablations?: { name: string; success: number; cost_per_1k: number; lat_mean_s: number; note: string }[];
+  justenough?: { accepted_share: number; error_among_accepted: number | null };
 };
 
 const MIXC: Record<string, string> = { T1: "#9be7ff", T1d: "#9be7ff", T1db: "#9be7ff", T2: "#6ff0c0", T3: "#c9b6ff", T4: "#c9b6ff", T5: "#c9b6ff", T7: "#ffb84d", T8: "#ff7a6b", T11: "#ff7a6b" };
@@ -66,7 +67,7 @@ export function Arena() {
   const pts: Pt[] = fin?.rows.map((r) => ({ name: r.system, success: r.success * 100, cost: r.cost_per_1k, lat: r.lat_mean_s }))
     ?? sim?.rows.map((r) => ({ name: r.policy, success: r.success * 100, cost: r.cost_per_1k, lat: lat.get(r.policy) })) ?? [];
   const je = pts.find((r) => r.name.startsWith("JustEnough"));
-  const max = pts.find((r) => r.name.startsWith("Max"));
+  const max = pts.find((r) => /^(fixed-)?max(?!-local)/i.test(r.name));
   const v10 = ctl?.validity.find((v) => v.alpha === 0.1);
   const fused = rel?.scorers?.[0];
   const source = fin ? "live test run" : `offline replay of ${sim?.rows[0]?.n ?? 279} recorded calibration questions`;
@@ -78,7 +79,8 @@ export function Arena() {
           <div><span>Answered correctly</span><b className="num"><CountUp value={je.success} format={f1} /></b><em>{max ? `the maximum pipeline: ${max.success.toFixed(1)}%` : source}</em></div>
           <div><span>Cost per 1,000 requests</span><b className="num"><CountUp value={je.cost} format={fUsd} /></b><em>{max ? `the maximum pipeline: $${max.cost.toFixed(2)}` : "at published paid rates"}</em></div>
           {max && <div className="is-mint"><span>Cheaper than the maximum pipeline</span><b className="num"><Under color="amber"><CountUp value={(1 - je.cost / max.cost) * 100} format={fX} /></Under></b><em>with more answers right, not fewer</em></div>}
-          {v10?.heldout_risk_accepted != null && <div><span>Wrong among certified, α 10%</span><b className="num"><CountUp value={v10.heldout_risk_accepted * 100} format={f1} /></b><em>held-out questions{fused ? ` · scorer AUC ${fused.auc.toFixed(3)}` : ""}</em></div>}
+          {fin?.justenough?.error_among_accepted != null ? <div><span>Wrong among certified, α 10%</span><b className="num"><CountUp value={fin.justenough.error_among_accepted * 100} format={f1} /></b><em>{Math.round(fin.justenough.accepted_share * 100)}% of test answers certified · target ≤ 10%</em></div>
+          : v10?.heldout_risk_accepted != null && <div><span>Wrong among certified, α 10%</span><b className="num"><CountUp value={v10.heldout_risk_accepted * 100} format={f1} /></b><em>held-out questions{fused ? ` · scorer AUC ${fused.auc.toFixed(3)}` : ""}</em></div>}
         </div>
       )}
       <p className="ar-src small muted">Source: {source}. Equivalent cost uses each provider's published paid rate, so free tiers do not flatter the numbers.</p>
@@ -89,7 +91,7 @@ export function Arena() {
           <div className="ar-pz">
             <Pareto pts={pts} />
             <aside>
-              <h4>What JustEnough chose</h4>
+              <h4>What JustEnough chose{fin ? " (calibration replay, 279 questions)" : ""}</h4>
               {sim?.mix ? <Mix mix={sim.mix} /> : <p className="small muted">Route mix appears after <code>make bench</code>.</p>}
               <div className="ar-sticky paper paper--note">
                 <Tape className="ar-sticky__tape" />

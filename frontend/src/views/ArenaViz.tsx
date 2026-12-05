@@ -10,7 +10,8 @@ export type Pt = { name: string; success: number; cost: number; lat?: number };
 function explain(name: string): string {
   const n = name.toLowerCase();
   if (n.startsWith("justenough")) return "Plans a route per request, gates the answer and repairs it at the margin.";
-  if (n.startsWith("max")) return "Every request takes retrieval, GPT-OSS 120B and a verifier: the safe, expensive default.";
+  if (/^(fixed-)?max-local/.test(n)) return "The maximum pipeline using only models on the laptop.";
+  if (/^(fixed-)?max/.test(n)) return "Every request takes retrieval, GPT-OSS 120B and a verifier: the safe, expensive default.";
   if (n.startsWith("oracle")) return "Not a system: the cheapest route that was right, picked with hindsight. The ceiling.";
   if (n.startsWith("heuristic")) return "Keyword rules: tools for maths, retrieval for docs, the small model otherwise.";
   if (n.includes("fixed-s")) return "Always Qwen3 1.7B on the laptop.";
@@ -30,7 +31,7 @@ export function Pareto({ pts }: { pts: Pt[] }) {
   const X = (c: number) => pad.l + (c / xMax) * (W - pad.l - pad.r);
   const Y = (s: number) => pad.t + (1 - (s - 40) / 60) * (H - pad.t - pad.b);
   const je = pts.find((p) => p.name.startsWith("JustEnough"));
-  const mx = pts.find((p) => p.name.startsWith("Max"));
+  const mx = pts.find((p) => /^(fixed-)?max(?!-local)/i.test(p.name));
   useEffect(() => {
     if (!ref.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
@@ -63,7 +64,7 @@ export function Pareto({ pts }: { pts: Pt[] }) {
               {ours && <><path d={roughEllipse(13)} transform={`translate(${X(p.cost) - 36},${Y(p.success) - 30}) scale(0.72,0.6)`} className="pz-scrawl" pathLength={1} />
                 <text x={X(p.cost) - 44} y={Y(p.success) + 44} textAnchor="end" className="pz-hand">that's us ↗</text></>}
               <circle cx={X(p.cost)} cy={Y(p.success)} r={ours ? 8 : 6} className={`pz-pt ${ours ? "ours" : ""} ${orc ? "orc" : ""}`} />
-              {(ours || orc || p.name.startsWith("Max") || on) && <text x={X(p.cost) + (p.cost > xMax * 0.7 ? -14 : 14)} y={Y(p.success) - 10} textAnchor={p.cost > xMax * 0.7 ? "end" : "start"} className={`pz-l ${ours ? "ours" : ""}`}>{short(p.name)}</text>}
+              {(ours || orc || p === mx || on) && <text x={X(p.cost) + (p.cost > xMax * 0.7 ? -14 : 14)} y={Y(p.success) - 10} textAnchor={p.cost > xMax * 0.7 ? "end" : "start"} className={`pz-l ${ours ? "ours" : ""}`}>{short(p.name)}</text>}
             </g>
           );
         })}

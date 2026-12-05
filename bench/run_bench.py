@@ -76,7 +76,12 @@ async def live_run(items: list[dict[str, Any]], concurrency: int) -> pd.DataFram
             x = j["x_justenough"]
             ans = j["choices"][0]["message"]["content"]
             rows.append({"item_id": it["id"], "slice": it["slice"], "success": (not x["abstained"]) and grade(it, ans), "answer": ans,
-                         "cost_usd": x["cost_usd"], "shadow_cost_usd": x.get("shadow_cost_usd", 0.0), "latency_ms": x["latency_ms"],
+                         "cost_usd": x["cost_usd"], "shadow_cost_usd": x.get("shadow_cost_usd", 0.0),
+                         # Replayed latency, like the baselines: each node's recorded duration (a cache hit keeps the
+                         # original call's time). Summed over every node that ran, so parallel branches count twice:
+                         # an upper bound on the critical path, never flattering. Wall time is kept separately.
+                         "latency_ms": sum(float(n.get("ms") or 0.0) for n in x.get("nodes") or []) or x["latency_ms"],
+                         "wall_ms": x["latency_ms"],
                          "route": x["route"], "accepted": x["accepted"], "abstained": x["abstained"], "p_correct": x["p_correct"],
                          "replans": len(x["replans"]), "error": None})
 

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { GATE, HEADLINE, ORACLE, PROVIDERS, ROUTES } from "./data";
+import { GATE, HEADLINE, ORACLE, PROVIDERS, ROUTES, TEST } from "./data";
 import { Count, Magnet, ReadAlong, Rotating, Split, onSpot, reduced } from "./bits";
 import { Aurora } from "./Aurora";
 import { Circled, Clip, Doodle, HandNote, Hi, Stamp, Tape, Under, roughEllipse } from "../bits/Scribble";
@@ -72,11 +72,12 @@ export function Hero() {
           <HandNote arrow="left" tilt={-4} className="hero__note">it's live, go break it</HandNote>
         </div>
         <div className="hero__stats">
-          <div><b><Circled seed={7}><Count to={HEADLINE.cheaper} format={(v) => `${Math.round(v)}%`} /></Circled></b><span>cheaper than the maximum pipeline</span></div>
-          <div><b><Count to={HEADLINE.success} format={(v) => `${v.toFixed(1)}%`} /></b><span>correct, vs 76.0% for the maximum</span></div>
-          <div><b><Count to={HEADLINE.local} format={(v) => `${Math.round(v)}`} /><i>/279</i></b><span>questions answered without a cloud model</span></div>
+          <div><b><Circled seed={7}><Count to={TEST.cheaper} format={(v) => `${Math.round(v)}%`} /></Circled></b><span>cheaper than the maximum pipeline</span></div>
+          <div><b><Count to={TEST.success} format={(v) => `${v.toFixed(1)}%`} /></b><span>correct, vs {TEST.maxSuccess}% for the maximum</span></div>
+          <div><b><Count to={TEST.local} format={(v) => `${Math.round(v)}`} /><i>/{TEST.n}</i></b><span>questions answered without a cloud model</span></div>
           <div><b><Count to={0} format={() => "$0"} /><Doodle kind="check" color="mint" className="hero__check" /></b><span>actual bill: free tiers and local models</span></div>
         </div>
+        <p className="hero__src hand-font">final benchmark: {TEST.n} held-out test questions, live through the gateway</p>
       </div>
       <a className="hero__scroll" href="#problem" aria-label="Scroll to the problem"><span /></a>
     </section>

@@ -17,6 +17,17 @@ export const ROUTES: Route[] = [
 ];
 export const ORACLE = { success: 93.5, cost: 0.0449 };
 
+/** Final benchmark: 150 held-out test questions, live through the gateway (runs/bench/final.json). */
+export const TEST = {
+  n: 150,
+  success: 87.3,
+  maxSuccess: 77.3,
+  cost: 0.5273,
+  maxCost: 1.6402,
+  cheaper: Math.round((1 - 0.5273 / 1.6402) * 100), // 68
+  local: 68, // routes T1, T1d, T1db, T2: 7 + 5 + 16 + 40
+};
+
 export const HEADLINE = {
   success: 77.8,
   cost: 0.39,

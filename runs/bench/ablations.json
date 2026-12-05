@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Full (planner + gate + repair)",
+    "n": 141,
+    "success": 0.8297872340425532,
+    "accepted": 0.3120567375886525,
+    "cost_per_1k": 0.42091042553191493,
+    "lat_mean_s": 33.14073194297868,
+    "note": "the system as shipped, replayed"
+  },
+  {
+    "name": "No repair (tier-only escalation)",
+    "n": 141,
+    "success": 0.8439716312056738,
+    "accepted": 0.3333333333333333,
+    "cost_per_1k": 0.44253432624113476,
+    "lat_mean_s": 35.42345141135433,
+    "note": "value of diagnosis-driven repair"
+  },
+  {
+    "name": "No planner (pure cascade from small)",
+    "n": 141,
+    "success": 0.5319148936170213,
+    "accepted": 0.09929078014184398,
+    "cost_per_1k": 0.028757517730496455,
+    "lat_mean_s": 6.382263709453575,
+    "note": "value of graph-level planning"
+  },
+  {
+    "name": "No controller (pure router)",
+    "n": 141,
+    "success": 0.8014184397163121,
+    "accepted": 1.0,
+    "cost_per_1k": 0.32542042553191486,
+    "lat_mean_s": 31.611618450673596,
+    "note": "value of the gate and repair loop"
+  },
+  {
+    "name": "Cheapest-first oracle (ceiling)",
+    "n": 141,
+    "success": 0.9432624113475178,
+    "accepted": 1.0,
+    "cost_per_1k": 0.01852624113475177,
+    "lat_mean_s": 3.1632840824253603,
+    "note": "upper bound over the labelled routes"
+  }
+]

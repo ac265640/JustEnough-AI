@@ -23,7 +23,7 @@ providers:
     kind: openai_compat
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     api_key_env: GEMINI_API_KEY
-    extra_api_key_envs: [GOOGLE_API_KEY, GOOGLE_API_KEY_SECONDARY]
+    extra_api_key_envs: [GOOGLE_API_KEY, GOOGLE_API_KEY_SECONDARY, GOOGLE_API_KEY_3]
     timeout_s: 60
     retries: 6                  # free Gemma endpoints return 503 "high demand" on most bursts
     max_concurrency: 4
@@ -42,6 +42,7 @@ providers:
     kind: openai_compat
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
+    extra_api_key_envs: [GROQ_API_KEY_2]
     timeout_s: 30
     retries: 3
     max_concurrency: 2

@@ -26,6 +26,52 @@ Every number in this README comes from a stored run under `runs/` or `data/oracl
 See [`runs/bench/final.md`](runs/bench/final.md). The table is written by `make bench`.
 
 <!-- FINAL_BENCH -->
+150-item stratified subset of the held-out test split (`JE_TEST_SUBSET=150`), sent through the
+gateway's `/v1/chat/completions` under the `balanced` policy with learning frozen. Baselines ran
+on the same runtime. 95% confidence intervals by bootstrap over items. Cost is equivalent cost
+per 1,000 requests at paid rates (the real bill was $0).
+
+| System | Success (95% CI) | $ / 1k | Mean latency (s) | p95 (s) |
+|---|---:|---:|---:|---:|
+| **JustEnough (`balanced`)** | **87.3% (82.0 to 92.7)** | 0.5273 | 2.90 | 22.76 |
+| Fixed-Max (retrieval + gpt-oss-120b + verifier) | 77.3% (71.3 to 83.3) | 1.6402 | 12.31 | 44.85 |
+| Heuristic router | 75.3% (68.0 to 82.0) | 0.0488 | 7.39 | 22.98 |
+| Fixed-L (gpt-oss-120b) | 70.0% (62.7 to 77.3) | 0.1008 | 8.37 | 35.93 |
+| Fixed-M (Gemma 4 26B) | 60.0% (52.0 to 67.3) | 0.0637 | 9.47 | 22.89 |
+| Fixed-Max-Local (local models only) | 58.0% (50.0 to 66.0) | 0.0000 | 23.45 | 85.85 |
+| Fixed-S (qwen3 1.7B) | 48.7% (40.7 to 56.7) | 0.0112 | 2.30 | 22.49 |
+
+* JustEnough is **10 points more accurate than the maximum pipeline at 32% of its cost** (the
+  95% intervals overlap only between 82.0% and 83.3%). Against the hand-written heuristic
+  router it is 12 points more accurate but about 11 times more expensive: the heuristic is the
+  cheap option, JustEnough the accurate one.
+* The gate certified 28.0% of answers at α = 0.10; 7.1% of those were wrong (target ≤ 10%).
+  Mean repairs per request: 0.09. Route mix: T7 56, T2 40, T8 24, T1db 16, T1 7, T1d 5, T4 2.
+* JustEnough's latency is the sum of every node's recorded service time, so parallel branches
+  count twice: an upper bound on the critical path the baselines report, never a flattering one.
+* Two live runs over the same items gave 86.0% and 87.3%: calls not already in the response cache
+  were made live, and sampling differs. The table is the second run.
+
+**Ablations** (controller replayed on the test oracle rows; 141 of the 150 items have every route labelled):
+
+| Variant | Success | Certified | $ / 1k |
+|---|---:|---:|---:|
+| Full (planner + gate + repair) | 83.0% | 31.2% | 0.4209 |
+| No repair (tier-only escalation) | 84.4% | 33.3% | 0.4425 |
+| No planner (cascade from the small model) | 53.2% | 9.9% | 0.0288 |
+| No controller (planner's route, no gate) | 80.1% | n/a | 0.3254 |
+| Cheapest correct route (oracle ceiling) | 94.3% | n/a | 0.0185 |
+
+Planning is what carries the result (53.2% without it). On this split, diagnosis-driven repair did
+not beat plain tier escalation (83.0% vs 84.4%, within noise); we report it as measured.
+
+**Who labelled what.** Test-split oracle labels for T7 and T8 (the gpt-oss-120b routes) hit
+Groq's per-minute token limit. Of the 370 T7/T8 rows on the full test split, 88 were labelled by
+gpt-oss-120b on Groq; the 130 missing rows
+inside the evaluated subset were labelled by **Gemma 4 31B** on the Gemini API instead (122
+answered, 8 hit the deadline and count as failures). The list is in `data/oracle/labeller_test_gemma.json`.
+These labels feed only the ablations above. In the live runs, failover was on as in production:
+when Groq rate-limited, the L role fell back to Gemma 4 31B (9 of 150 Fixed-L and Fixed-Max rows).
 
 ### Optimizer against fixed pipelines (offline replay of stored outcomes, cal split)
 

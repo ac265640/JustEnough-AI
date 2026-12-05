@@ -1,0 +1,168 @@
+# JustEnough AI: runtime configuration.
+# Model roles are referenced by name everywhere in the code; swapping a model
+# is a change to this file only. Secrets are never stored here: each cloud
+# provider names the environment variable that holds its key (see .env.example).
+
+default_preset: balanced
+pricing_file: configs/pricing.yaml
+database_url: sqlite+aiosqlite:///runs/justenough.db
+log_level: INFO
+log_json: true
+
+providers:
+  # Every provider below is used on its free tier; the real bill is $0.
+  # Cost is still metered at each model's published paid price ("equivalent
+  # cost", configs/pricing.yaml) so the cost/quality trade-off stays meaningful.
+  ollama:
+    kind: ollama
+    base_url: http://127.0.0.1:11434
+    timeout_s: 180
+    max_concurrency: 1          # one local model at a time on a fanless Air
+    supports_logprobs: true     # verified by `make smoke`; falls back to missing signal
+  gemini:                       # free tier on two Google projects; calls rotate across both keys
+    kind: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    extra_api_key_envs: [GOOGLE_API_KEY, GOOGLE_API_KEY_SECONDARY, GOOGLE_API_KEY_3]
+    timeout_s: 60
+    retries: 6                  # free Gemma endpoints return 503 "high demand" on most bursts
+    max_concurrency: 4
+    min_interval_s: 1.0         # per model, shared by both keys (~30 RPM each)
+    supports_logprobs: false
+  cohere:                       # trial key: 1,000 calls/month, 20 RPM; verifier only
+    kind: openai_compat
+    base_url: https://api.cohere.ai/compatibility/v1
+    api_key_env: COHERE_API_KEY
+    timeout_s: 30
+    retries: 2
+    max_concurrency: 2
+    min_interval_s: 3.1
+    supports_logprobs: false
+  groq:                         # free plan: 1,000 requests/day and 8,000 tokens/minute per model
+    kind: openai_compat
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    extra_api_key_envs: [GROQ_API_KEY_2]
+    timeout_s: 30
+    retries: 3
+    max_concurrency: 2
+    min_interval_s: 3.0         # ~20 calls/min stays under the tokens-per-minute cap; 429s back off
+    supports_logprobs: false
+
+# Each cloud role is a chain across free providers: a spent quota or an outage
+# moves to the next role, and every chain ends on a local model. Roles whose
+# provider has no key are skipped. OpenAI is deliberately absent: it has no
+# free tier.
+roles:
+  S:                            # 1.7B local, kept warm: the ~100 ms tier
+    provider: ollama
+    model: qwen3:1.7b
+    max_tokens: 384
+    keep_alive: 2h
+    thinking: false
+  M_local:                      # privacy mode (local_only) stand-in for M
+    provider: ollama
+    model: qwen3:4b-instruct
+    max_tokens: 512
+    keep_alive: 10m
+    thinking: false
+  M:                            # Gemma 4 26B MoE (4B active): bulk of RAG and moderate reasoning
+    provider: gemini
+    model: gemma-4-26b-a4b-it
+    max_tokens: 1024            # Gemma 4 spends hidden thinking tokens before answering
+    timeout_s: 60
+    supports_reasoning_effort: false   # T5 differs by its larger thinking budget (max_tokens)
+    fallbacks: [M_groq, M_local]
+  M_groq:
+    provider: groq
+    model: openai/gpt-oss-20b
+    max_tokens: 1024
+    reasoning_effort: low
+    timeout_s: 15
+  L:                            # LABELLING ONLY: Groq quota spent, L labelled by its first fallback
+    provider: gemini
+    model: gemma-4-31b-it
+    max_tokens: 1536
+    timeout_s: 60
+    supports_reasoning_effort: false
+  L_gemma:                      # Gemma 4 31B dense on the Gemini free tier
+    provider: gemini
+    model: gemma-4-31b-it
+    max_tokens: 1536
+    timeout_s: 60
+    supports_reasoning_effort: false
+  L_gemini:                     # 20 requests/day per key on the free tier: last cloud resort
+    provider: gemini
+    model: gemini-4-hydrogen
+    max_tokens: 1024
+    reasoning_effort: low
+    timeout_s: 20
+  verifier:                     # Cohere Command A: a different family from M (Gemma) and L (gpt-oss)
+    provider: cohere
+    model: command-a-03-2025
+    max_tokens: 400
+    timeout_s: 20
+    fallbacks: [verifier_local]
+  verifier_local:               # different family again (Llama); also the privacy-mode verifier
+    provider: ollama
+    model: llama3.2:3b
+    max_tokens: 256
+    keep_alive: 10m
+  vlm:                          # images and documents: Gemma 4 is multimodal
+    provider: gemini
+    model: gemma-4-26b-a4b-it
+    max_tokens: 1500            # thinking tokens come before the extracted fields
+    timeout_s: 60
+    supports_reasoning_effort: false
+    fallbacks: [vlm_gemini, vlm_gemma]
+  vlm_gemini:                   # Flash-Lite's free daily quota runs out quickly
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    max_tokens: 768
+    timeout_s: 40
+  vlm_gemma:
+    provider: gemini
+    model: gemma-4-31b-it
+    max_tokens: 1500
+    timeout_s: 60
+    supports_reasoning_effort: false
+
+# Inference Policy presets. Hard constraints: max_cost_usd, max_latency_ms,
+# privacy. Soft trade-off weights: lambda_cost (per USD), lambda_latency (per s).
+presets:
+  economy:
+    alpha: 0.15
+    max_cost_usd: 0.002
+    max_latency_ms: 6000
+    lambda_cost: 200.0
+    lambda_latency: 0.05
+    value_scale: 0.8
+    allow_direct_stream: true
+  balanced:
+    alpha: 0.08
+    max_cost_usd: 0.01
+    max_latency_ms: 8000
+    lambda_cost: 50.0
+    lambda_latency: 0.05
+  strict:
+    alpha: 0.03
+    max_cost_usd: 0.05
+    max_latency_ms: 20000
+    lambda_cost: 10.0
+    lambda_latency: 0.01
+    value_scale: 2.0
+    allow_abstain: true
+  speed:
+    alpha: 0.10
+    max_cost_usd: 0.01
+    max_latency_ms: 2500
+    lambda_cost: 20.0
+    lambda_latency: 0.5
+    allow_direct_stream: true
+  private:
+    alpha: 0.10
+    max_cost_usd: 0.0
+    max_latency_ms: 20000
+    privacy: local_only
+    lambda_cost: 50.0
+    lambda_latency: 0.02
