@@ -7,6 +7,7 @@ import { Reveal } from "../bits/Reveal";
 import { Segmented } from "../bits/Segmented";
 import { RouteMap, ROUTE_NAME, type Phase } from "../bits/RouteMap";
 import { Dag } from "../Dag";
+import { HandNote } from "../bits/Scribble";
 import recorded from "../landing/live_examples.json";
 
 const fmtUsd = (v: number) => usd(v);
@@ -242,6 +243,7 @@ export function CommandCenter() {
             <span className={!demo && !res ? "is-on" : "is-done"}>1 Pick a scenario</span>
             <span className={demo && !res && !busy ? "is-on" : res || busy ? "is-done" : ""}>2 Run it</span>
             <span className={busy || res ? "is-on" : ""}>3 Watch the five steps</span>
+            {!demo && !res && !busy && <HandNote arrow="left" tilt={-2} className="hand--inline">three steps, that's all</HandNote>}
           </div>
           <div className="composer">
             <textarea aria-label="Question" value={q} onChange={(e) => { setQ(e.target.value); setDemo(null); }}

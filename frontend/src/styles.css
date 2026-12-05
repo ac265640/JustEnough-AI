@@ -473,3 +473,12 @@ tr.rejected td { color: var(--ink-3); }
   .ledger > div { grid-template-columns: 40px minmax(0, 1fr) 64px; }
   .ledger > div > :last-child { display: none; }
 }
+
+/* hand-drawn accents */
+.gx__ctl { position: relative; }
+.gx__stamp { position: absolute; right: 4px; top: -6px; }
+.hand.hand--inline { position: static; margin-left: 4px; font-size: 22px; }
+.cc-guide { align-items: center; }
+.stamp.gx__stamp { position: absolute; right: -4px; top: 4px; }
+.gx__stamp .stamp__in { font-size: 12px; padding: 5px 10px 3px; }
+.cc-guide .hand .hand__t { border: 0; background: none; padding: 0; font: inherit; color: inherit; border-radius: 0; }

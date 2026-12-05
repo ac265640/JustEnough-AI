@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { GATE, HEADLINE, ORACLE, PROVIDERS, ROUTES } from "./data";
 import { Count, Magnet, ReadAlong, Rotating, Split, onSpot, reduced } from "./bits";
 import { Aurora } from "./Aurora";
+import { HandNote, Stamp } from "../bits/Scribble";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -68,6 +69,7 @@ export function Hero() {
         <div className="hero__cta">
           <Magnet><a className="btn btn--mint" href="/app.html#command">Try the live console <Arrow /></a></Magnet>
           <Magnet strength={0.18}><a className="btn btn--ghost" href="#problem">See the problem</a></Magnet>
+          <HandNote arrow="left" tilt={-4} className="hero__note">it's live, go break it</HandNote>
         </div>
         <div className="hero__stats">
           <div><b><Count to={HEADLINE.cheaper} format={(v) => `${Math.round(v)}%`} /></b><span>cheaper than the maximum pipeline</span></div>
@@ -119,6 +121,7 @@ export function Guarantee() {
         <p className="guar__src">Offline replay: gate fitted on 141 calibration questions, measured on 141 held-out questions, δ = 0.1.</p>
       </div>
       <div className="guar__card" onPointerMove={onSpot}>
+        <Stamp key={g.alpha} tone={g.certified ? "mint" : "coral"} className="guar__stamp">{g.certified ? "certified" : "refused"}</Stamp>
         <svg viewBox="0 0 320 190" className="guar__dial" aria-hidden="true">
           <defs><linearGradient id="dialG" x1="0" x2="1"><stop offset="0" stopColor="#ff7a6b" /><stop offset=".55" stopColor="#ffb84d" /><stop offset="1" stopColor="#6ff0c0" /></linearGradient></defs>
           <path d="M30 160 A130 130 0 0 1 290 160" fill="none" stroke="#1b2428" strokeWidth="18" strokeLinecap="round" />
@@ -171,6 +174,7 @@ export function Proof() {
       </div>
       <div className="proof__grid">
         <div className="proof__plot card" onPointerMove={onSpot}>
+          <HandNote arrow="down-right" tilt={-5} className="proof__note" style={{ right: `${100 - (X(je.cost) / W) * 100 + 2}%`, bottom: `${100 - (Y(je.success) / H) * 100 + 4}%` }}>more right, ~half the bill</HandNote>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Success against cost per 1,000 requests for eight routes; JustEnough sits above and left of the maximum pipeline.">
             {[40, 50, 60, 70, 80, 90, 100].map((s) => (
               <g key={s}><line x1={pad.l} x2={W - pad.r} y1={Y(s)} y2={Y(s)} className="grid" /><text x={pad.l - 10} y={Y(s) + 4} textAnchor="end" className="ax">{s}%</text></g>

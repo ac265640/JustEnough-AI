@@ -1,0 +1,25 @@
+/* Hand-drawn accents. Caveat (OFL) is the hand; the ink is the site's mint, amber and coral. */
+.hand { position: absolute; z-index: 4; pointer-events: none; display: flex; align-items: flex-start; gap: 2px; font: 600 clamp(20px, 1.7vw, 26px)/1.05 "Caveat", "Bradley Hand", cursive; color: #ffd98a; transform: rotate(var(--tilt)); }
+.hand--down, .hand--up { flex-direction: column; align-items: center; }
+.hand--up { flex-direction: column-reverse; }
+.hand--down-left { flex-direction: column; align-items: flex-start; }
+.hand--down-right { flex-direction: column; align-items: flex-end; }
+.hand--left { flex-direction: row-reverse; align-items: center; }
+.hand--right { align-items: center; }
+.hand__t { white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity 0.5s 0.1s, transform 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1); text-shadow: 0 2px 14px rgb(5 7 10 / 0.9); }
+.hand__a { width: 64px; height: auto; flex: none; overflow: visible; }
+.hand--left .hand__a, .hand--right .hand__a { width: 72px; }
+.hand--down-left .hand__a, .hand--down-right .hand__a { width: 78px; }
+.hand__a path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s 0.45s cubic-bezier(0.65, 0, 0.35, 1); }
+.hand__a .hand__head { transition-delay: 1.05s; transition-duration: 0.25s; }
+.hand.is-drawn .hand__t { opacity: 1; transform: none; }
+.hand.is-drawn .hand__a path { stroke-dashoffset: 0; }
+
+.stamp { position: relative; display: inline-grid; place-items: center; transform: rotate(-8deg); animation: stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.stamp__in { padding: 6px 14px 4px; border: 3px solid currentColor; border-radius: 8px; outline: 1.5px solid currentColor; outline-offset: 3px; font: 800 15px/1 "JetBrains Mono", monospace; letter-spacing: 0.18em; text-transform: uppercase; filter: url(#stampInk); opacity: 0.88; mix-blend-mode: screen; }
+.stamp--mint { color: #6ff0c0; }
+.stamp--coral { color: #ff7a6b; }
+@keyframes stamp { 0% { transform: rotate(-8deg) scale(2.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-8deg) scale(1); } }
+
+@media (max-width: 900px) { .hand { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } .hand__t, .hand__a path { transition: none; } }

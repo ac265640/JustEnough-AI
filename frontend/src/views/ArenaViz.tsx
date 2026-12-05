@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { pct } from "../api";
+import { Stamp } from "../bits/Scribble";
 
 // Interactive charts for the Benchmark Arena. Data comes straight from the run reports.
 
@@ -93,6 +94,7 @@ export function GateExplorer({ validity, curve, gates }: { validity: V[]; curve:
         <input type="range" min={0} max={validity.length - 1} step={1} value={i} onChange={(e) => setI(+e.target.value)} aria-label="Target error alpha"
           style={{ ["--fill" as string]: `${(i / (validity.length - 1)) * 100}%` }} />
         <div className="gx__ticks">{validity.map((x, k) => <button key={x.alpha} className={k === i ? "is-on" : ""} onClick={() => setI(k)}>{x.alpha}</button>)}</div>
+        <Stamp key={v.alpha} tone={v.certified ? "mint" : "coral"} className="gx__stamp">{v.certified ? "certified" : "refused"}</Stamp>
         <div className="gx__nums">
           <div><span>Threshold τ</span><b className="num">{v.certified ? v.tau.toFixed(3) : "—"}</b></div>
           <div><span>Measured error, held out</span><b className={`num ${ok ? (v.heldout_risk_accepted! <= v.alpha ? "mint" : "bad") : ""}`}>{ok ? pct(v.heldout_risk_accepted!, 1) : "—"}</b></div>

@@ -3,6 +3,7 @@ import { getJSON, ms, usd } from "../api";
 import { CountUp } from "../bits/CountUp";
 import { Reveal } from "../bits/Reveal";
 import { ROUTE_NAME } from "../bits/RouteMap";
+import { HandNote } from "../bits/Scribble";
 
 const fInt = (v: number) => `${Math.round(v)}`;
 
@@ -33,10 +34,11 @@ function DriftReplay({ d }: { d: Drift }) {
   const A = d.rows.without_learning, B = d.rows.with_learning, N = Math.min(A.length, B.length);
   const [k, setK] = useState(N);
   const [playing, setPlaying] = useState(false);
+  const [played, setPlayed] = useState(false);
   const timer = useRef<number>();
   const play = () => {
     clearInterval(timer.current);
-    setK(0); setPlaying(true);
+    setK(0); setPlaying(true); setPlayed(true);
     let i = 0;
     timer.current = window.setInterval(() => {
       i += 1; setK(i);
@@ -67,6 +69,7 @@ function DriftReplay({ d }: { d: Drift }) {
     <div className="dr">
       <div className="dr-ctl">
         <button className="btn" onClick={play} disabled={playing}>{playing ? "Replaying…" : k >= N ? "▶ Replay the stream" : "▶ Play"}</button>
+        {!played && <HandNote arrow="left" tilt={-3} className="hand--inline">press it, watch the tiles turn mint</HandNote>}
         <input type="range" min={0} max={N} value={k} onChange={(e) => { clearInterval(timer.current); setPlaying(false); setK(+e.target.value); }} aria-label="Requests shown" style={{ ["--fill" as string]: `${(k / N) * 100}%` }} />
         <span className="num small muted">request {k} of {N}</span>
       </div>
