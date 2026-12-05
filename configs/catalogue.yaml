@@ -1,6 +1,7 @@
 measured_on: '2026-12-05'
 machine: Apple M4 MacBook Air, 16 GB (fanless), on AC power
-method: python -m justenough.cli.priors; first run per node discarded as warm-up
+method: 'local and tool nodes: python -m justenough.cli.priors (first run discarded);
+  cloud LLM nodes: python -m bench.priors_from_oracle'
 nodes:
   calc:
     p50_ms: 0.0
@@ -45,25 +46,27 @@ nodes:
     runs: 12
     failures: 0
   llm_M:
-    p50_ms: 1225.3
-    p95_ms: 4709.9
-    mean_cost_usd: 0.00011
+    p50_ms: 7285.5
+    p95_ms: 22495.2
+    mean_cost_usd: 5.824e-05
     mean_shadow_cost_usd: 0.0
-    runs: 5
+    runs: 642
     failures: 0
+    source: oracle T3 rows, train + cal
   llm_L:
-    p50_ms: 5992.9
-    p95_ms: 49300.6
-    mean_cost_usd: 0.001026
+    p50_ms: 531.6
+    p95_ms: 852.2
+    mean_cost_usd: 9.664e-05
     mean_shadow_cost_usd: 0.0
-    runs: 5
+    runs: 434
     failures: 0
+    source: oracle T7 rows, train + cal
   verifier:
-    p50_ms: 4912.5
-    p95_ms: 7884.2
-    mean_cost_usd: 0.0
+    p50_ms: 3097.7
+    p95_ms: 6042.6
+    mean_cost_usd: 0.000943
     mean_shadow_cost_usd: 0.0
-    runs: 5
+    runs: 10
     failures: 0
   claim_check:
     p50_ms: 121.7

@@ -1,0 +1,156 @@
+{
+  "validity": [
+    {
+      "alpha": 0.05,
+      "tau": 1.0,
+      "certified": false,
+      "n_accepted_fit": 0,
+      "errors_fit": 0,
+      "heldout_n": 141,
+      "heldout_coverage": 0.0,
+      "heldout_risk_accepted": NaN,
+      "heldout_success_overall": 0.8297872340425532,
+      "heldout_accepted_correct": 0.0,
+      "heldout_cost_per_1k": 0.43277921985815604,
+      "heldout_lat_mean_s": 1.4999465304394854,
+      "heldout_mean_steps": 0.04964539007092199
+    },
+    {
+      "alpha": 0.1,
+      "tau": 0.9,
+      "certified": true,
+      "n_accepted_fit": 52,
+      "errors_fit": 2,
+      "heldout_n": 141,
+      "heldout_coverage": 0.36879432624113473,
+      "heldout_risk_accepted": 0.038461538461538464,
+      "heldout_success_overall": 0.8297872340425532,
+      "heldout_accepted_correct": 0.3546099290780142,
+      "heldout_cost_per_1k": 0.43277921985815604,
+      "heldout_lat_mean_s": 1.4999465304394854,
+      "heldout_mean_steps": 0.04964539007092199
+    },
+    {
+      "alpha": 0.2,
+      "tau": 0.625,
+      "certified": true,
+      "n_accepted_fit": 121,
+      "errors_fit": 18,
+      "heldout_n": 141,
+      "heldout_coverage": 0.9219858156028369,
+      "heldout_risk_accepted": 0.13846153846153847,
+      "heldout_success_overall": 0.8297872340425532,
+      "heldout_accepted_correct": 0.7943262411347518,
+      "heldout_cost_per_1k": 0.43277921985815604,
+      "heldout_lat_mean_s": 1.4999465304394854,
+      "heldout_mean_steps": 0.04964539007092199
+    }
+  ],
+  "compare": [
+    {
+      "alpha": 0.05,
+      "repair": {
+        "n": 141,
+        "coverage": 0.0,
+        "risk_accepted": NaN,
+        "success_overall": 0.8297872340425532,
+        "accepted_correct": 0.0,
+        "cost_per_1k": 0.43277921985815604,
+        "lat_mean_s": 1.4999465304394854,
+        "mean_steps": 0.04964539007092199
+      },
+      "tier_only": {
+        "n": 141,
+        "coverage": 0.0,
+        "risk_accepted": NaN,
+        "success_overall": 0.8581560283687943,
+        "accepted_correct": 0.0,
+        "cost_per_1k": 0.47100936170212765,
+        "lat_mean_s": 3.253223919914509,
+        "mean_steps": 0.3333333333333333
+      }
+    },
+    {
+      "alpha": 0.1,
+      "repair": {
+        "n": 141,
+        "coverage": 0.36879432624113473,
+        "risk_accepted": 0.038461538461538464,
+        "success_overall": 0.8297872340425532,
+        "accepted_correct": 0.3546099290780142,
+        "cost_per_1k": 0.43277921985815604,
+        "lat_mean_s": 1.4999465304394854,
+        "mean_steps": 0.04964539007092199
+      },
+      "tier_only": {
+        "n": 141,
+        "coverage": 0.3900709219858156,
+        "risk_accepted": 0.03636363636363636,
+        "success_overall": 0.8581560283687943,
+        "accepted_correct": 0.375886524822695,
+        "cost_per_1k": 0.46814198581560285,
+        "lat_mean_s": 2.7545378191416408,
+        "mean_steps": 0.20567375886524822
+      }
+    },
+    {
+      "alpha": 0.2,
+      "repair": {
+        "n": 141,
+        "coverage": 0.9219858156028369,
+        "risk_accepted": 0.13846153846153847,
+        "success_overall": 0.8297872340425532,
+        "accepted_correct": 0.7943262411347518,
+        "cost_per_1k": 0.43277921985815604,
+        "lat_mean_s": 1.4999465304394854,
+        "mean_steps": 0.04964539007092199
+      },
+      "tier_only": {
+        "n": 141,
+        "coverage": 0.9290780141843972,
+        "risk_accepted": 0.1297709923664122,
+        "success_overall": 0.8297872340425532,
+        "accepted_correct": 0.8085106382978723,
+        "cost_per_1k": 0.4495799999999999,
+        "lat_mean_s": 2.0314142322763247,
+        "mean_steps": 0.0851063829787234
+      }
+    }
+  ],
+  "single": {
+    "n": 141,
+    "coverage": 1.0,
+    "risk_accepted": 0.19858156028368795,
+    "success_overall": 0.8014184397163121,
+    "accepted_correct": 0.8014184397163121,
+    "cost_per_1k": 0.3558825531914893,
+    "lat_mean_s": 1.2963908738223937,
+    "mean_steps": 0.0
+  },
+  "gates": {
+    "0.05": {
+      "delta": 0.1,
+      "tau": 1.0,
+      "n_accepted": 0,
+      "n_errors": 0,
+      "p_value": 1.0,
+      "certified": false
+    },
+    "0.1": {
+      "delta": 0.1,
+      "tau": 1.0,
+      "n_accepted": 0,
+      "n_errors": 0,
+      "p_value": 1.0,
+      "certified": false
+    },
+    "0.2": {
+      "delta": 0.1,
+      "tau": 0.625,
+      "n_accepted": 251,
+      "n_errors": 36,
+      "p_value": 0.012883480484058454,
+      "certified": true
+    }
+  }
+}

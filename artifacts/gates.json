@@ -1,0 +1,26 @@
+{
+  "0.05": {
+    "delta": 0.1,
+    "tau": 1.0,
+    "n_accepted": 0,
+    "n_errors": 0,
+    "p_value": 1.0,
+    "certified": false
+  },
+  "0.1": {
+    "delta": 0.1,
+    "tau": 1.0,
+    "n_accepted": 0,
+    "n_errors": 0,
+    "p_value": 1.0,
+    "certified": false
+  },
+  "0.2": {
+    "delta": 0.1,
+    "tau": 0.625,
+    "n_accepted": 251,
+    "n_errors": 36,
+    "p_value": 0.012883480484058454,
+    "certified": true
+  }
+}

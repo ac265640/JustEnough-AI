@@ -18,7 +18,11 @@ Procedure
   sequence. Thresholds so strict that fewer than n_min answers pass, where
   n_min is the smallest count at which even zero errors could reject H0
   ((1 - alpha)^n_min <= delta; 22 for alpha = 0.1), carry no evidence and
-  are skipped rather than tested. If nothing is rejected, the gate accepts nothing (tau = 1.0
+  are skipped rather than tested. The skip floor is never below N_FLOOR (30):
+  on a handful of answers a single unlucky error ends the sequence early, so
+  a looser alpha could certify less than a stricter one. The skip depends
+  only on how many answers pass, never on their labels, so the fixed
+  sequence stays valid. If nothing is rejected, the gate accepts nothing (tau = 1.0
   plus abstain / escalate), which is the honest answer when calibration data
   are too few to certify alpha.
 
@@ -67,9 +71,12 @@ def min_accepted(alpha: float, delta: float) -> int:
     return int(np.ceil(np.log(delta) / np.log(1.0 - alpha)))
 
 
+N_FLOOR = 30
+
+
 def ltt_select(stats: Sequence[tuple[float, int, int]], alpha: float, delta: float = 0.1) -> GateFit:
     """Fixed-sequence LTT over ``(tau, n_accepted, n_errors)`` ordered strictest first."""
-    n_min = min_accepted(alpha, delta)
+    n_min = max(min_accepted(alpha, delta), N_FLOOR)
     best: GateFit | None = None
     path = []
     for tau, n, k in stats:

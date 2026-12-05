@@ -68,6 +68,8 @@ def main() -> None:
         "Fixed-M (T3)": lambda it: "T3",
         "Fixed-M-think (T5)": lambda it: "T5",
         "RAG-M (T4 / T3)": lambda it: "T4" if it.get("kb") else "T3",
+        "Fixed-L (T7)": lambda it: "T7",
+        "Max: RAG-L + verify (T8 / T7)": lambda it: "T8" if it.get("kb") else "T7",
         "Heuristic router": heuristic_template,
         "JustEnough optimizer": lambda it: chosen[it["id"]],
     }
