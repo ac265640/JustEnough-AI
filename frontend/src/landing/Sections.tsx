@@ -158,9 +158,9 @@ export function Guarantee() {
 
 export function Proof() {
   const root = useRef<HTMLElement>(null);
-  // Pareto plot: x = cost per 1k ($0 to $0.75), y = success (40% to 100%)
+  // Pareto plot: x = cost per 1k ($0 to $1.75), y = success (40% to 100%)
   const W = 640, H = 420, pad = { l: 56, r: 24, t: 24, b: 48 };
-  const X = (c: number) => pad.l + (c / 0.75) * (W - pad.l - pad.r);
+  const X = (c: number) => pad.l + (c / 1.75) * (W - pad.l - pad.r);
   const Y = (s: number) => pad.t + (1 - (s - 40) / 60) * (H - pad.t - pad.b);
   useLayoutEffect(() => {
     if (reduced()) return;
@@ -177,28 +177,28 @@ export function Proof() {
   return (
     <section className="proof" id="proof" ref={root}>
       <div className="proof__head">
-        <Split className="sec-title">More correct than the maximum pipeline, at 56% of its cost.</Split>
-        <p className="lead">The same 279 calibration questions, replayed through every fixed route and through JustEnough. Costs are equivalent costs at each provider's paid rate; <Under color="amber">the actual bill was $0.</Under></p>
+        <Split className="sec-title">More correct than the maximum pipeline, at {100 - TEST.cheaper}% of its cost.</Split>
+        <p className="lead">The same {TEST.n} held-out test questions, run live through every fixed route and through the JustEnough gateway. Costs are equivalent costs at each provider's paid rate; <Under color="amber">the actual bill was $0.</Under></p>
       </div>
       <div className="proof__grid">
         <div className="proof__plot card" onPointerMove={onSpot}>
-          <HandNote arrow="down-right" tilt={-5} className="proof__note" style={{ right: `${100 - (X(je.cost) / W) * 100 + 2}%`, bottom: `${100 - (Y(je.success) / H) * 100 + 4}%` }}>more right, ~half the bill</HandNote>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Success against cost per 1,000 requests for eight routes; JustEnough sits above and left of the maximum pipeline.">
+          <HandNote arrow="down-left" tilt={-4} className="proof__note" style={{ left: `${(X(je.cost) / W) * 100 + 3}%`, bottom: `${100 - (Y(je.success) / H) * 100 + 4}%` }}>more right, a third of the bill</HandNote>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Success against cost per 1,000 requests for seven systems; JustEnough sits above and left of the maximum pipeline.">
             {[40, 50, 60, 70, 80, 90, 100].map((s) => (
               <g key={s}><line x1={pad.l} x2={W - pad.r} y1={Y(s)} y2={Y(s)} className="grid" /><text x={pad.l - 10} y={Y(s) + 4} textAnchor="end" className="ax">{s}%</text></g>
             ))}
-            {[0, 0.25, 0.5, 0.75].map((c) => <text key={c} x={X(c)} y={H - 18} textAnchor="middle" className="ax">${c.toFixed(2)}</text>)}
+            {[0, 0.5, 1, 1.5].map((c) => <text key={c} x={X(c)} y={H - 18} textAnchor="middle" className="ax">${c.toFixed(2)}</text>)}
             <text x={W - pad.r} y={H - 2} textAnchor="end" className="ax">cost per 1,000 requests →</text>
             <line x1={X(0)} x2={W - pad.r} y1={Y(ORACLE.success)} y2={Y(ORACLE.success)} className="oracle" />
-            <text x={X(0.75) - 4} y={Y(ORACLE.success) - 8} textAnchor="end" className="ax">oracle ceiling, {ORACLE.success}%</text>
+            <text x={X(1.75) - 4} y={Y(ORACLE.success) - 8} textAnchor="end" className="ax">oracle ceiling, {ORACLE.success}%</text>
             <path d={`M${X(max.cost)},${Y(max.success)} L${X(je.cost) + 12},${Y(max.success)}`} className="pt-gap" strokeDasharray="400" />
-            <text x={(X(max.cost) + X(je.cost)) / 2} y={Y(max.success) + 20} textAnchor="middle" className="gap-t">−44% cost</text>
+            <text x={(X(max.cost) + X(je.cost)) / 2} y={Y(max.success) + 20} textAnchor="middle" className="gap-t">−{TEST.cheaper}% cost</text>
             {ROUTES.map((r) => (
               <g key={r.short}>
                 {r.ours && <circle cx={X(r.cost)} cy={Y(r.success)} r="20" className="pt-ring" />}
                 {r.ours && <path d={roughEllipse(11)} transform={`translate(${X(r.cost) - 34},${Y(r.success) - 26}) scale(0.68,0.52)`} className="pt-scrawl" pathLength={1} />}
                 <circle cx={X(r.cost)} cy={Y(r.success)} r={r.ours ? 8 : 5.5} className={`pt ${r.ours ? "ours" : ""}`} />
-                <text x={X(r.cost) + (r.cost > 0.6 ? -12 : 12)} y={Y(r.success) + (r.short === "Fixed-M" ? 16 : r.short === "Fixed-M think" ? -8 : -10)} textAnchor={r.cost > 0.6 ? "end" : "start"} className={`pt-l ${r.ours ? "ours" : ""}`}>{r.short}</text>
+                <text x={X(r.cost) + (r.cost > 1.2 ? -12 : 12)} y={Y(r.success) + (r.short === "Max-Local" ? 18 : -10)} textAnchor={r.cost > 1.2 ? "end" : "start"} className={`pt-l ${r.ours ? "ours" : ""}`}>{r.short}</text>
               </g>
             ))}
           </svg>
@@ -214,7 +214,7 @@ export function Proof() {
               <span className="num">{r.latency.toFixed(2)} s</span>
             </div>
           ))}
-          <p className="small">Mean latency in the replay. Confidence scorer: AUC {HEADLINE.auc}, calibration error {HEADLINE.ece}.</p>
+          <p className="small">Mean latency, live on the test run. Confidence scorer: AUC {HEADLINE.auc}, calibration error {HEADLINE.ece}.</p>
         </div>
       </div>
     </section>

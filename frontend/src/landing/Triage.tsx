@@ -14,7 +14,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * The problem and the fix, as one pinned scene scrubbed by the scroll.
- * 279 dots are the 279 replayed questions. First they all pour into the maximum pipeline;
+ * 150 dots are the 150 held-out test questions. First they all pour into the maximum pipeline;
  * then each takes the colour of what it actually needed; then they leave for the route the
  * optimizer chose, and the lanes become a bar chart of the real route mix.
  */
@@ -107,11 +107,11 @@ export function Triage() {
       ctx.globalAlpha = 1;
 
       // the HTML counters follow the same progress
-      const cost = lerp(0, HEADLINE.maxCost, s1) + (0.3926 - HEADLINE.maxCost) * ease(s3);
+      const cost = lerp(0, HEADLINE.maxCost, s1) + (HEADLINE.cost - HEADLINE.maxCost) * ease(s3);
       const succ = lerp(0, HEADLINE.maxSuccess, s1) + (HEADLINE.success - HEADLINE.maxSuccess) * ease(s3);
       if (costEl.current) costEl.current.textContent = `$${cost.toFixed(2)}`;
       if (succEl.current) succEl.current.textContent = `${succ.toFixed(1)}%`;
-      if (capEl.current) capEl.current.textContent = s3 > 0.5 ? "JustEnough, route by route" : s1 > 0.2 ? "Every request on the maximum pipeline" : "279 questions waiting";
+      if (capEl.current) capEl.current.textContent = s3 > 0.5 ? "JustEnough, route by route" : s1 > 0.2 ? "Every request on the maximum pipeline" : `${HEADLINE.n} questions waiting`;
       const active = p < 0.36 ? 0 : p < 0.6 ? 1 : 2;
       steps.forEach((s, j) => s.classList.toggle("is-on", j === active));
     };
@@ -142,15 +142,15 @@ export function Triage() {
           </div>
           <div className="tri__step">
             <h2>But most questions are <span className="hi hi-amber">not hard.</span></h2>
-            <p>Each dot now takes the colour of the route the planner chose for it. Arithmetic, a date, a record lookup, a short fact: almost half of these 279 questions need nothing from the cloud.</p>
+            <p>Each dot now takes the colour of the route the planner chose for it. Arithmetic, a date, a record lookup, a short fact: almost half of these {HEADLINE.n} questions need nothing from the cloud.</p>
           </div>
           <div className="tri__step">
             <h2>JustEnough gives each one <em>just enough</em>.</h2>
-            <p>The planner sends every request to the cheapest route likely to clear your error target. <span className="hi hi-mint">134 of the 279 never left the laptop</span>, and accuracy went up, not down.</p>
+            <p>The planner sends every request to the cheapest route likely to clear your error target. <span className="hi hi-mint">{HEADLINE.local} of the {HEADLINE.n} never left the laptop</span>, and accuracy went up, not down.</p>
           </div>
         </div>
         <div className="tri__meter" aria-live="off">
-          <span className="tri__cap" ref={capEl}>279 questions waiting</span>
+          <span className="tri__cap" ref={capEl}>{HEADLINE.n} questions waiting</span>
           <div className="tri__nums">
             <div><span className="tri__big num" ref={costEl}>$0.00</span><small>per 1,000 requests</small></div>
             <div><span className="tri__big num mint" ref={succEl}>0.0%</span><small>answered correctly</small></div>

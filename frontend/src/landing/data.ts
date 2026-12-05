@@ -1,21 +1,21 @@
 // Every number here comes from a real run in this repository.
-// Sources: runs/optimizer_sim_balanced.md (offline replay, cal split, n = 279),
+// Sources: runs/bench/final.json (150 held-out test questions, live through the gateway),
 // runs/controller_replay.md (LTT gate fitted on cal-A n = 141, measured on cal-B n = 141),
 // runs/reliability_report.md (confidence scorer on 2,163 cal rows).
 
 export type Route = { name: string; short: string; success: number; cost: number; latency: number; ours?: boolean; ceiling?: boolean };
 
 export const ROUTES: Route[] = [
-  { name: "JustEnough optimizer", short: "JustEnough", success: 77.8, cost: 0.3926, latency: 1.39, ours: true },
-  { name: "Max: retrieval + GPT-OSS 120B + verifier", short: "Max pipeline", success: 76.0, cost: 0.7009, latency: 1.74 },
-  { name: "Heuristic router", short: "Heuristic", success: 71.0, cost: 0.0417, latency: 6.28 },
-  { name: "Retrieval + Gemma 26B", short: "RAG-M", success: 67.0, cost: 0.0594, latency: 8.66 },
-  { name: "GPT-OSS 120B alone", short: "Fixed-L", success: 64.9, cost: 0.096, latency: 0.54 },
-  { name: "Gemma 26B with thinking", short: "Fixed-M think", success: 57.7, cost: 0.0668, latency: 9.95 },
-  { name: "Gemma 26B alone", short: "Fixed-M", success: 55.2, cost: 0.058, latency: 8.74 },
-  { name: "Qwen3 1.7B on the laptop", short: "Fixed-S", success: 43.0, cost: 0, latency: 1.03 },
+  { name: "JustEnough (balanced policy)", short: "JustEnough", success: 87.3, cost: 0.5273, latency: 2.90, ours: true },
+  { name: "Max: retrieval + GPT-OSS 120B + verifier", short: "Max pipeline", success: 77.3, cost: 1.6402, latency: 12.31 },
+  { name: "Heuristic router", short: "Heuristic", success: 75.3, cost: 0.0488, latency: 7.39 },
+  { name: "GPT-OSS 120B alone", short: "Fixed-L", success: 70.0, cost: 0.1008, latency: 8.37 },
+  { name: "Gemma 4 26B alone", short: "Fixed-M", success: 60.0, cost: 0.0637, latency: 9.47 },
+  { name: "Max pipeline, local models only", short: "Max-Local", success: 58.0, cost: 0, latency: 23.45 },
+  { name: "Qwen3 1.7B on the laptop", short: "Fixed-S", success: 48.7, cost: 0.0112, latency: 2.30 },
 ];
-export const ORACLE = { success: 93.5, cost: 0.0449 };
+/** Cheapest correct route per item: the ceiling, on the 141 test items with every route labelled. */
+export const ORACLE = { success: 94.3, cost: 0.0185 };
 
 /** Final benchmark: 150 held-out test questions, live through the gateway (runs/bench/final.json). */
 export const TEST = {
@@ -29,26 +29,27 @@ export const TEST = {
 };
 
 export const HEADLINE = {
-  success: 77.8,
-  cost: 0.39,
-  maxCost: 0.70,
-  maxSuccess: 76.0,
-  cheaper: Math.round((1 - 0.3926 / 0.7009) * 100), // 44
-  n: 279,
-  local: 134,
+  success: TEST.success,
+  cost: TEST.cost,
+  maxCost: TEST.maxCost,
+  maxSuccess: TEST.maxSuccess,
+  cheaper: TEST.cheaper,
+  n: TEST.n,
+  local: TEST.local,
   plannerP50ms: 0.09,
   auc: 0.867,
   ece: 0.034,
 };
 
-// Where the optimizer sent the 279 replayed questions.
+// Where JustEnough sent the 150 test questions (runs/bench/final.json route mix).
 export const MIX = [
-  { id: "T1", label: "Calculator", sub: "exact arithmetic", n: 17, tier: "tool", color: "#6ff0c0" },
-  { id: "T1d", label: "Date and unit tool", sub: "calendar maths", n: 10, tier: "tool", color: "#6ff0c0" },
-  { id: "T1db", label: "Database lookup", sub: "typed API call", n: 31, tier: "tool", color: "#6ff0c0" },
-  { id: "T2", label: "Qwen3 1.7B", sub: "on the laptop", n: 76, tier: "local", color: "#9be7ff" },
-  { id: "T7", label: "GPT-OSS 120B", sub: "strong cloud model", n: 109, tier: "cloud", color: "#ffb84d" },
-  { id: "T8", label: "Retrieval + 120B + verifier", sub: "the full pipeline", n: 36, tier: "cloud", color: "#ff8a6b" },
+  { id: "T1", label: "Calculator", sub: "exact arithmetic", n: 7, tier: "tool", color: "#6ff0c0" },
+  { id: "T1d", label: "Date and unit tool", sub: "calendar maths", n: 5, tier: "tool", color: "#6ff0c0" },
+  { id: "T1db", label: "Database lookup", sub: "typed API call", n: 16, tier: "tool", color: "#6ff0c0" },
+  { id: "T2", label: "Qwen3 1.7B", sub: "on the laptop", n: 40, tier: "local", color: "#9be7ff" },
+  { id: "T4", label: "Retrieval + Gemma 26B", sub: "mid-size cloud model", n: 2, tier: "cloud", color: "#c9b6ff" },
+  { id: "T7", label: "GPT-OSS 120B", sub: "strong cloud model", n: 56, tier: "cloud", color: "#ffb84d" },
+  { id: "T8", label: "Retrieval + 120B + verifier", sub: "the full pipeline", n: 24, tier: "cloud", color: "#ff8a6b" },
 ] as const;
 
 // LTT gate: requested error alpha -> threshold, held-out error among accepted, coverage.
