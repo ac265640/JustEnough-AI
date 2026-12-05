@@ -32,6 +32,9 @@ class ProviderConfig(BaseModel):
     kind: str  # "ollama" | "openai_compat"
     base_url: str
     api_key_env: str | None = None
+    # More keys for the same provider (separate free-tier projects): calls
+    # rotate across them per model, and a key that hits its quota is skipped.
+    extra_api_key_envs: list[str] = Field(default_factory=list)
     timeout_s: float = 60.0
     retries: int = 1
     max_concurrency: int = 4
@@ -41,6 +44,14 @@ class ProviderConfig(BaseModel):
 
     def api_key(self) -> str | None:
         return os.environ.get(self.api_key_env) if self.api_key_env else None
+
+    def api_keys(self) -> list[str]:
+        envs = ([self.api_key_env] if self.api_key_env else []) + self.extra_api_key_envs
+        out: list[str] = []
+        for env in envs:
+            if (k := os.environ.get(env)) and k not in out:
+                out.append(k)
+        return out
 
     @property
     def local(self) -> bool:
@@ -89,7 +100,7 @@ class Settings(BaseModel):
             prov = self.providers.get(role.provider)
             if prov is None:
                 continue
-            if prov.local or prov.api_key():
+            if prov.local or prov.api_keys():
                 out.append(name)
         return out
 

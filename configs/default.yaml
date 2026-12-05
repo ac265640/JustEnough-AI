@@ -19,7 +19,26 @@ providers:
     timeout_s: 180
     max_concurrency: 1          # one local model at a time on a fanless Air
     supports_logprobs: true     # verified by `make smoke`; falls back to missing signal
-  mistral:                      # free "Experiment" plan: ~1 request/s per model, large token budget
+  gemini:                       # free tier on two Google projects; calls rotate across both keys
+    kind: openai_compat
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    extra_api_key_envs: [GOOGLE_API_KEY, GOOGLE_API_KEY_SECONDARY]
+    timeout_s: 60
+    retries: 6                  # free Gemma endpoints return 503 "high demand" on most bursts
+    max_concurrency: 4
+    min_interval_s: 1.0         # per model, shared by both keys (~30 RPM each)
+    supports_logprobs: false
+  cohere:                       # trial key: 1,000 calls/month, 20 RPM; verifier only
+    kind: openai_compat
+    base_url: https://api.cohere.ai/compatibility/v1
+    api_key_env: COHERE_API_KEY
+    timeout_s: 30
+    retries: 2
+    max_concurrency: 2
+    min_interval_s: 3.1
+    supports_logprobs: false
+  mistral:                      # optional free "Experiment" plan; used only if MISTRAL_API_KEY is set
     kind: openai_compat
     base_url: https://api.mistral.ai/v1
     api_key_env: MISTRAL_API_KEY
@@ -28,26 +47,20 @@ providers:
     max_concurrency: 4
     min_interval_s: 1.1
     supports_logprobs: false
-  groq:                         # free plan: per-model RPM/RPD caps; failover tier
+  groq:                         # optional free plan; used only if GROQ_API_KEY is set
     kind: openai_compat
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
     timeout_s: 30
     retries: 1
     max_concurrency: 4
-    min_interval_s: 2.1         # 30 RPM ceiling
-    supports_logprobs: false
-  gemini:                       # free tier: Gemma is generous, Gemini models are not
-    kind: openai_compat
-    base_url: https://generativelanguage.googleapis.com/v1beta/openai
-    api_key_env: GEMINI_API_KEY
-    timeout_s: 45
-    retries: 2                  # 503 "high demand" spikes are common on new models
-    max_concurrency: 4
+    min_interval_s: 2.1
     supports_logprobs: false
 
-# Each cloud role is a chain across free providers: a daily-quota 429 or an
-# outage moves to the next role, and every chain ends on the local models.
+# Each cloud role is a chain across free providers: a spent quota or an outage
+# moves to the next role, and every chain ends on a local model. Roles whose
+# provider has no key are skipped. OpenAI is deliberately absent: it has no
+# free tier.
 roles:
   S:                            # 1.7B local, kept warm: the ~100 ms tier
     provider: ollama
@@ -61,67 +74,73 @@ roles:
     max_tokens: 512
     keep_alive: 10m
     thinking: false
-  M:                            # bulk of RAG and moderate reasoning
+  M:                            # Gemma 4 26B MoE (4B active): bulk of RAG and moderate reasoning
+    provider: gemini
+    model: gemma-4-26b-a4b-it
+    max_tokens: 1024            # Gemma 4 spends hidden thinking tokens before answering
+    timeout_s: 60
+    supports_reasoning_effort: false   # T5 differs by its larger thinking budget (max_tokens)
+    fallbacks: [M_mistral, M_groq, M_local]
+  M_mistral:
     provider: mistral
     model: mistral-small-latest
     max_tokens: 768
-    timeout_s: 30               # thinking requests (T5) run longer
+    timeout_s: 20
     supports_reasoning_effort: false
-    think_model: magistral-small-latest   # T5 "medium + thinking" uses Mistral's reasoning model
-    fallbacks: [M_groq, M_local]
   M_groq:
     provider: groq
     model: openai/gpt-oss-20b
-    max_tokens: 1024            # includes hidden reasoning tokens
+    max_tokens: 1024
     reasoning_effort: low
     timeout_s: 15
-  L:                            # hardest and highest-risk requests
+  L:                            # Gemma 4 31B dense: hardest and highest-risk requests
+    provider: gemini
+    model: gemma-4-31b-it
+    max_tokens: 1536
+    timeout_s: 60
+    supports_reasoning_effort: false
+    fallbacks: [L_mistral, L_groq, L_gemini, M]
+  L_mistral:
     provider: mistral
     model: mistral-large-latest
     max_tokens: 1024
     timeout_s: 30
     supports_reasoning_effort: false
-    fallbacks: [L_groq, L_gemini, M]
   L_groq:
     provider: groq
     model: openai/gpt-oss-120b
-    max_tokens: 1536            # includes hidden reasoning tokens
+    max_tokens: 1536
     reasoning_effort: low
     timeout_s: 20
-  L_gemini:                     # 20 requests/day on the free tier: last cloud resort
+  L_gemini:                     # 20 requests/day per key on the free tier: last cloud resort
     provider: gemini
     model: gemini-4-hydrogen
     max_tokens: 1024
     reasoning_effort: low
-    timeout_s: 15
-  verifier:                     # Gemma: a different model family from M and L
-    provider: gemini
-    model: gemma-4-26b-a4b-it   # open-weights MoE, free of charge on the Gemini API
-    max_tokens: 1024            # Gemma 4 spends hidden thinking tokens before the verdict
-    timeout_s: 15
-    fallbacks: [verifier_groq, verifier_local]
-  verifier_groq:                # OpenAI open-weights: still not Mistral
-    provider: groq
-    model: openai/gpt-oss-20b
-    max_tokens: 1024
-    reasoning_effort: low
-    timeout_s: 15
+    timeout_s: 20
+  verifier:                     # Cohere Command A: a different model family from M and L (Gemma)
+    provider: cohere
+    model: command-a-03-2025
+    max_tokens: 400
+    timeout_s: 20
+    fallbacks: [verifier_local]
   verifier_local:               # different family again (Llama); also the privacy-mode verifier
     provider: ollama
     model: llama3.2:3b
     max_tokens: 256
     keep_alive: 10m
   vlm:                          # images and documents
-    provider: mistral
-    model: mistral-small-latest # vision-capable
-    max_tokens: 768
-    supports_reasoning_effort: false
-    timeout_s: 25
-    fallbacks: [vlm_gemini]
-  vlm_gemini:
     provider: gemini
     model: gemini-3.5-flash-lite
     max_tokens: 768
+    timeout_s: 40
+    fallbacks: [vlm_gemma]
+  vlm_gemma:                    # Gemma 4 is multimodal
+    provider: gemini
+    model: gemma-4-31b-it
+    max_tokens: 1024
+    timeout_s: 60
+    supports_reasoning_effort: false
 
 # Inference Policy presets. Hard constraints: max_cost_usd, max_latency_ms,
 # privacy. Soft trade-off weights: lambda_cost (per USD), lambda_latency (per s).

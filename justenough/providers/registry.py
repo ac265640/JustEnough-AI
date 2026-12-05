@@ -38,6 +38,7 @@ def build_provider(name: str, cfg: ProviderConfig) -> LLMProvider:
             name,
             base_url=cfg.base_url,
             api_key=cfg.api_key(),
+            api_keys=cfg.api_keys(),
             timeout_s=cfg.timeout_s,
             retries=cfg.retries,
             max_concurrency=cfg.max_concurrency,

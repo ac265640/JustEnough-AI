@@ -30,16 +30,26 @@ models:
     output_per_mtok: 7.50
     verified_on: "2026-12-05"
     source: https://aistudio.google.com/docs/pricing
+  # Gemma has no paid tier on the Gemini API (it is free there). Its
+  # equivalent cost is the market rate for the same open weights on a paid
+  # host (OpenRouter), so the planner still sees M and L as priced tiers.
   gemini/gemma-4-26b-a4b-it:
-    input_per_mtok: 0.0       # pricing page lists Gemma as free of charge, no paid tier
-    output_per_mtok: 0.0
+    input_per_mtok: 0.04
+    output_per_mtok: 0.15
     verified_on: "2026-12-05"
-    source: https://aistudio.google.com/docs/pricing
+    source: https://openrouter.ai/google/gemma-4-26b-a4b-it-20260403
   gemini/gemma-4-31b-it:
-    input_per_mtok: 0.0
-    output_per_mtok: 0.0
+    input_per_mtok: 0.10
+    output_per_mtok: 0.34
     verified_on: "2026-12-05"
-    source: https://aistudio.google.com/docs/pricing
+    source: https://openrouter.ai/google/gemma-4-31b-it
+
+  # Cohere (trial key in use: 1,000 calls/month; paid rate for equivalent cost).
+  cohere/command-a-03-2025:
+    input_per_mtok: 2.50
+    output_per_mtok: 10.00
+    verified_on: "2026-12-05"
+    source: https://www.developersdigest.tech/models/command-a
 
   # Mistral (free Experiment plan in use; paid rates for equivalent cost).
   mistral/mistral-large-latest:

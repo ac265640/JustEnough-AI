@@ -11,14 +11,11 @@ number in this repository comes from real runs stored under `runs/` and
 | S (small) | `qwen3:1.7b` | local, Ollama | Apache-2.0 |
 | M_local | `qwen3:4b-instruct` | local, Ollama | Apache-2.0 |
 | verifier_local | `llama3.2:3b` | local, Ollama | Llama 3.2 Community Licence |
-| M (mid) | `mistral-small-latest` | Mistral API, free Experiment plan | Mistral terms |
-| M fallback | `openai/gpt-oss-20b` | Groq API, free plan | Apache-2.0 weights; Groq terms |
-| L (large) | `mistral-large-latest` | Mistral API, free Experiment plan | Mistral terms |
-| L fallbacks | `openai/gpt-oss-120b`, then `gemini-4-hydrogen` | Groq API / Gemini API, free tiers | Apache-2.0 weights; Gemini API terms |
-| verifier | `gemma-4-26b-a4b-it` | Gemini API, free tier | Gemma terms |
-| verifier fallback | `openai/gpt-oss-20b` | Groq API, free plan | Apache-2.0 weights |
-| vlm | `mistral-small-latest` (vision) | Mistral API, free Experiment plan | Mistral terms |
-| vlm fallback | `gemini-3.5-flash-lite` | Gemini API, free tier | Gemini API terms |
+| M (mid) | `gemma-4-26b-a4b-it` | Gemini API, free tier (two Google projects, keys rotated) | Gemma terms |
+| L (large) | `gemma-4-31b-it` | Gemini API, free tier (keys rotated) | Gemma terms |
+| verifier | `command-a-03-2025` (Cohere family, not Gemma) | Cohere API, trial key (1,000 calls/month) | Cohere terms |
+| vlm | `gemini-3.5-flash-lite`, then `gemma-4-31b-it` | Gemini API, free tier | Gemini API terms; Gemma terms |
+| optional fallbacks | `mistral-small/large-latest`, `openai/gpt-oss-20b/120b`, `gemini-4-hydrogen` | Mistral free plan, Groq free plan, Gemini free tier, used only when their keys are set and have quota | provider terms |
 | embeddings | `sentence-transformers/all-MiniLM-L6-v2` | local | Apache-2.0 |
 | NLI claim check | `cross-encoder/nli-deberta-v3-small` | local | Apache-2.0 |
 
@@ -29,8 +26,11 @@ sourced). That keeps the cost/quality trade-off measurable without a bill.
 Local calls carry a disclosed shadow cost of $0.00002 per wall-clock second,
 reported separately.
 
-Free tiers have rate limits (Mistral about 1 request/s per model; Groq and
-Gemini per-day caps). Calls are paced per model (`min_interval_s`), a
+Free tiers have rate limits (Gemma about 30 requests/minute and roughly
+1,500/day per project, often answering 503 "high demand"; Cohere trial
+1,000 calls/month). OpenAI is not used: it has no free tier. Gemma has no
+paid tier on the Gemini API, so its equivalent cost is the OpenRouter market
+rate for the same open weights. Calls are paced per model (`min_interval_s`), a
 daily-quota 429 fails over along each role's chain, and every chain ends on a
 local model. Benchmark labelling turns failover off, so each label records
 exactly the model it names; rows lost to a provider error are recorded as
@@ -41,10 +41,11 @@ deterministic (`bench/graders.py`).
 
 ## APIs
 
-* Mistral API (`api.mistral.ai/v1`), free Experiment plan.
-* Groq API (`api.groq.com/openai/v1`), free plan.
 * Google Gemini API, through its OpenAI-compatible endpoint
   (`generativelanguage.googleapis.com/v1beta/openai`), free tier.
+* Cohere API, OpenAI-compatible endpoint (`api.cohere.ai/compatibility/v1`), trial key.
+* Optional, only when a key is configured: Mistral API (`api.mistral.ai/v1`)
+  free Experiment plan; Groq API (`api.groq.com/openai/v1`) free plan.
 * Ollama's local HTTP API (`/api/chat`).
 
 No other external service is called at runtime.

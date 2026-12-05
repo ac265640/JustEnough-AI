@@ -7,6 +7,7 @@ keeps a single, auditable code path for metering and error typing.
 
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import Any
 
@@ -26,6 +27,7 @@ class OpenAICompatProvider(BaseProvider):
         *,
         base_url: str,
         api_key: str | None,
+        api_keys: list[str] | None = None,
         timeout_s: float = 60.0,
         retries: int = 1,
         max_concurrency: int = 8,
@@ -39,11 +41,27 @@ class OpenAICompatProvider(BaseProvider):
         )
         self.base_url = base_url.rstrip("/")
         self.supports_logprobs = supports_logprobs
-        self._has_key = bool(api_key)
+        self._keys = list(api_keys or ([api_key] if api_key else []))
+        self._has_key = bool(self._keys)
+        self._next: dict[str, int] = {}  # per-model round-robin position
+        self._spent: dict[tuple[str, int], float] = {}  # (model, key index) -> quota retry time
         headers = {"Content-Type": "application/json", **(extra_headers or {})}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
         self._client = client or httpx.AsyncClient(base_url=self.base_url, timeout=timeout_s, headers=headers)
+
+    SPENT_DAILY_S = 3600.0  # a key whose daily quota is spent is skipped for an hour
+    SPENT_RATE_S = 20.0  # a key that hit a per-minute limit is skipped briefly
+
+    def _pick_key(self, model: str) -> int | None:
+        """Round-robin across keys for this model, skipping spent ones."""
+        now = time.monotonic()
+        n = len(self._keys)
+        start = self._next.get(model, 0)
+        for i in range(n):
+            idx = (start + i) % n
+            if self._spent.get((model, idx), 0.0) <= now:
+                self._next[model] = idx + 1
+                return idx
+        return None
 
     @staticmethod
     def _messages(messages: list[Msg]) -> list[dict[str, Any]]:
@@ -88,17 +106,33 @@ class OpenAICompatProvider(BaseProvider):
         if reasoning_effort:
             payload["reasoning_effort"] = reasoning_effort
 
-        t0 = time.perf_counter()
-        try:
-            resp = await self._client.post("/chat/completions", json=payload)
-        except httpx.ConnectError as exc:
-            raise ProviderUnavailable(self.name, f"cannot reach {self.base_url}") from exc
-        except httpx.TransportError as exc:
-            raise ProviderError(self.name, f"transport error: {exc}", transient=True) from exc
-        wall_ms = (time.perf_counter() - t0) * 1000.0
-
-        if resp.status_code == 429 and ("per day" in resp.text or "PerDay" in resp.text):
-            raise ProviderUnavailable(self.name, "daily quota exhausted (HTTP 429)", status=429)
+        while True:
+            idx = self._pick_key(model)
+            if idx is None:
+                wait = min(t for (m, _), t in self._spent.items() if m == model) - time.monotonic()
+                if wait > self.SPENT_RATE_S:
+                    raise ProviderUnavailable(self.name, f"every key's daily quota is spent for {model} (HTTP 429)", status=429)
+                await asyncio.sleep(max(wait, 0.0))  # every key is only rate-limited: wait for the first to free up
+                continue
+            t0 = time.perf_counter()
+            try:
+                resp = await self._client.post(
+                    "/chat/completions", json=payload, headers={"Authorization": f"Bearer {self._keys[idx]}"}
+                )
+            except httpx.ConnectError as exc:
+                raise ProviderUnavailable(self.name, f"cannot reach {self.base_url}") from exc
+            except httpx.TransportError as exc:
+                raise ProviderError(self.name, f"transport error: {exc}", transient=True) from exc
+            wall_ms = (time.perf_counter() - t0) * 1000.0
+            if resp.status_code != 429:
+                break
+            daily = "per day" in resp.text or "PerDay" in resp.text or "exceeded your current quota" in resp.text
+            if len(self._keys) == 1:
+                if daily:
+                    raise ProviderUnavailable(self.name, "daily quota exhausted (HTTP 429)", status=429)
+                break  # per-minute limit on the only key: let the retry loop back off
+            self._spent[(model, idx)] = time.monotonic() + (self.SPENT_DAILY_S if daily else self.SPENT_RATE_S)
+            # another key may still have quota: try it at once
         if resp.status_code in (401, 403):
             raise ProviderUnavailable(self.name, f"auth failed (HTTP {resp.status_code})", status=resp.status_code)
         if resp.status_code != 200:
@@ -145,7 +179,7 @@ class OpenAICompatProvider(BaseProvider):
         if not self._has_key:
             return False
         try:
-            r = await self._client.get("/models", timeout=5.0)
+            r = await self._client.get("/models", timeout=5.0, headers={"Authorization": f"Bearer {self._keys[0]}"})
             return r.status_code == 200
         except httpx.HTTPError:
             return False

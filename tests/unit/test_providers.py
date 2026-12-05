@@ -152,3 +152,32 @@ async def test_reasoning_chunks_keep_only_answer_text() -> None:
     p = OpenAICompatProvider("cloud", base_url=CLOUD, api_key="k")
     res = await p.generate([Msg("user", "hi")], model="m")
     assert res.text == "42"
+
+
+@respx.mock
+async def test_keys_rotate_and_spent_key_is_skipped() -> None:
+    seen: list[str] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        key = request.headers["authorization"].removeprefix("Bearer ")
+        seen.append(key)
+        if key == "k1":
+            return httpx.Response(429, text="You exceeded your current quota")
+        return httpx.Response(200, json={"choices": [{"message": {"content": key}}], "usage": {}})
+
+    respx.post(f"{CLOUD}/chat/completions").mock(side_effect=reply)
+    p = OpenAICompatProvider("cloud", base_url=CLOUD, api_key=None, api_keys=["k1", "k2"])
+    first = await p.generate([Msg("user", "hi")], model="m")
+    second = await p.generate([Msg("user", "hi")], model="m")
+    assert (first.text, second.text) == ("k2", "k2")
+    assert seen == ["k1", "k2", "k2"]  # k1 tried once, then skipped while its quota is spent
+    other = await p.generate([Msg("user", "hi")], model="other")  # quotas are per model
+    assert other.text == "k2" and seen[-2:] == ["k1", "k2"]
+
+
+@respx.mock
+async def test_all_keys_spent_is_unavailable() -> None:
+    respx.post(f"{CLOUD}/chat/completions").mock(return_value=httpx.Response(429, text="quota per day"))
+    p = OpenAICompatProvider("cloud", base_url=CLOUD, api_key=None, api_keys=["a", "b"])
+    with pytest.raises(ProviderUnavailable):
+        await p.generate([Msg("user", "hi")], model="m")
