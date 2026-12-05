@@ -6,8 +6,8 @@
   "accepted": false,
   "p": 0.7649,
   "tau": 0.9,
-  "latency_ms": 1310.3,
-  "shadow_cost_usd": 2.61e-05,
+  "latency_ms": 1377.3,
+  "shadow_cost_usd": 2.74e-05,
   "cost_usd": 0.0,
   "replans": 0,
   "nodes": [
@@ -15,19 +15,19 @@
     "node": "tool",
     "type": "tool",
     "model": null,
-    "ms": 0.1,
+    "ms": 0.5,
     "status": "ok"
    },
    {
     "node": "phrase",
     "type": "llm",
     "model": "qwen3:1.7b",
-    "ms": 1304.1,
+    "ms": 1371.1,
     "status": "ok"
    }
   ],
   "answer": "To calculate 18% GST on 4,500 rupees:\n\n$$\n\\text{GST amount} = 4500 \\times \\frac{18}{100} = 810\n$$\n\nThe GST amount is **810** rupees.",
-  "trace": "tr_2ce04d1877f84b2696cf"
+  "trace": "tr_54de4d937caf475aabbf"
  },
  {
   "q": "What is the capital of Australia?",
@@ -36,8 +36,8 @@
   "accepted": true,
   "p": 0.9242,
   "tau": 0.9,
-  "latency_ms": 197.5,
-  "shadow_cost_usd": 3.7e-06,
+  "latency_ms": 253.7,
+  "shadow_cost_usd": 4.9e-06,
   "cost_usd": 0.0,
   "replans": 0,
   "nodes": [
@@ -45,79 +45,65 @@
     "node": "gen",
     "type": "llm",
     "model": "qwen3:1.7b",
-    "ms": 185.8,
+    "ms": 244.6,
     "status": "ok"
    }
   ],
   "answer": "The capital of Australia is Canberra.",
-  "trace": "tr_83d18a961c0b487baf4f"
+  "trace": "tr_89d158471ce248da9832"
  },
  {
-  "q": "What is the status of order ORD-10023?",
+  "q": "What is the status of order ORD-50042?",
   "domain": null,
   "route": "T1db",
   "accepted": false,
-  "p": 0.0,
+  "p": 0.8993,
   "tau": 0.9,
-  "latency_ms": 8012.8,
-  "shadow_cost_usd": 0.0,
-  "cost_usd": 2.53e-05,
-  "replans": 1,
+  "latency_ms": 331.1,
+  "shadow_cost_usd": 6.3e-06,
+  "cost_usd": 0.0,
+  "replans": 0,
   "nodes": [
    {
     "node": "tool",
     "type": "tool",
     "model": null,
-    "ms": 1.6,
-    "status": "error"
-   },
-   {
-    "node": "phrase",
-    "type": "llm",
-    "model": "gemma-4-26b-a4b-it",
-    "ms": 5487.3,
+    "ms": 2.6,
     "status": "ok"
    },
    {
     "node": "phrase",
     "type": "llm",
-    "model": null,
-    "ms": 0.0,
-    "status": "budget_skip"
-   },
-   {
-    "node": "phrase~llm_M_local",
-    "type": "llm",
-    "model": "qwen3:4b-instruct",
-    "ms": 2511.6,
-    "status": "cancelled"
+    "model": "qwen3:1.7b",
+    "ms": 316.4,
+    "status": "ok"
    }
   ],
-  "answer": "",
-  "trace": "tr_14e8d7afa0fc484193e3"
+  "answer": "The status of order ORD-50042 is \"processing\".",
+  "trace": "tr_ae6914e003bc41beb22f"
  },
  {
   "q": "How many days are there between 3 March 2026 and 19 April 2026?",
   "domain": null,
   "route": "T7",
   "accepted": false,
-  "p": 0.0,
+  "p": 0.7649,
   "tau": 0.9,
-  "latency_ms": 8013.3,
+  "latency_ms": 710.8,
   "shadow_cost_usd": 0.0,
-  "cost_usd": 0.0,
+  "cost_usd": 0.0001865,
   "replans": 0,
   "nodes": [
    {
     "node": "gen",
     "type": "llm",
     "model": "openai/gpt-oss-120b",
-    "ms": 8002.9,
-    "status": "cancelled"
+    "ms": 699.3,
+    "status": "ok"
    }
   ],
-  "answer": "",
-  "trace": "tr_9e7cbf87142143b994d6"
+  "answer": "There are **47 days** between 3\u202fMarch\u202f2026 and 19\u202fApril\u202f2026.",
+  "trace": "tr_2727cbe95de747b09fdb"
  },
  {
   "q": "How long is the standard warranty on Kestrel appliances?",
@@ -126,8 +112,8 @@
   "accepted": false,
   "p": 0.2308,
   "tau": 0.9,
-  "latency_ms": 2301.7,
-  "shadow_cost_usd": 4.57e-05,
+  "latency_ms": 741.8,
+  "shadow_cost_usd": 1.46e-05,
   "cost_usd": 0.0,
   "replans": 0,
   "nodes": [
@@ -135,45 +121,73 @@
     "node": "gen",
     "type": "llm",
     "model": "qwen3:1.7b",
-    "ms": 2285.6,
+    "ms": 729.9,
     "status": "ok"
    }
   ],
   "answer": "The standard warranty on Kestrel appliances is typically 1 year for the manufacturer's warranty, with additional warranty periods for specific components such as the refrigerator and freezer units.",
-  "trace": "tr_9c3e46c5403e40449ef8"
+  "trace": "tr_d98452d707774ee09c71"
  },
  {
   "q": "If I return a 12,000 rupee blender within the return window, how much is refunded after the restocking fee?",
   "domain": "customer_support",
-  "route": "T7",
+  "route": "T8",
   "accepted": false,
-  "p": 0.0,
+  "p": 0.7649,
   "tau": 0.9,
-  "latency_ms": 8013.6,
+  "latency_ms": 5616.0,
   "shadow_cost_usd": 0.0,
-  "cost_usd": 0.0,
-  "replans": 0,
+  "cost_usd": 0.0003632,
+  "replans": 1,
   "nodes": [
    {
     "node": "gen",
     "type": "llm",
     "model": "openai/gpt-oss-120b",
-    "ms": 8003.2,
-    "status": "cancelled"
+    "ms": 2042.8,
+    "status": "ok"
+   },
+   {
+    "node": "retrieve",
+    "type": "retrieval",
+    "model": null,
+    "ms": 13.5,
+    "status": "ok"
+   },
+   {
+    "node": "gen",
+    "type": "llm",
+    "model": "openai/gpt-oss-120b",
+    "ms": 3159.1,
+    "status": "ok"
+   },
+   {
+    "node": "verify",
+    "type": "verifier",
+    "model": null,
+    "ms": 0.0,
+    "status": "budget_skip"
+   },
+   {
+    "node": "claims",
+    "type": "claim_check",
+    "model": "cross-encoder/nli-deberta-v3-small",
+    "ms": 387.5,
+    "status": "ok"
    }
   ],
-  "answer": "",
-  "trace": "tr_100dc5adfcaf4837a8c4"
+  "answer": "The official Returns and Refunds policy states that **small appliances such as blenders are exempt from any restocking fee**\u30102\u3011. Since the blender is being returned within the standard return window (30\u202fdays for regular customers, 45\u202fdays for Kestrel\u202fPlus members)\u30101\u3011, the full purchase price is refunded.\n\n**Refund amount:**\u202f\u20b912,000 (the entire purchase price).",
+  "trace": "tr_128c239d3edb4322a9bd"
  },
  {
   "q": "What is the maximum daily dose of paracetamol for an adult?",
   "domain": "clinical",
   "route": "T2",
   "accepted": false,
-  "p": 0.5246,
+  "p": 0.5185,
   "tau": 0.9,
-  "latency_ms": 1169.1,
-  "shadow_cost_usd": 2.31e-05,
+  "latency_ms": 1054.4,
+  "shadow_cost_usd": 2.1e-05,
   "cost_usd": 0.0,
   "replans": 0,
   "nodes": [
@@ -181,12 +195,12 @@
     "node": "gen",
     "type": "llm",
     "model": "qwen3:1.7b",
-    "ms": 1157.4,
+    "ms": 1048.5,
     "status": "ok"
    }
   ],
-  "answer": "The maximum daily dose of paracetamol for an adult is typically 4 grams (4000 mg) in a single dose, but this may vary depending on the formulation and the specific product. It is important to follow the instructions prov",
-  "trace": "tr_96ab0714a057438dac2f"
+  "answer": "The maximum daily dose of paracetamol for an adult is typically 4 grams (4000 mg) in a single dose, but this may vary depending on the formulation and the specific product. It is important to follow the instructions on the label or as prescribed by a healthcare professional.",
+  "trace": "tr_e25d7476a2c14d25bf05"
  },
  {
   "q": "Explain why the sky appears red at sunset in two sentences.",
@@ -195,8 +209,8 @@
   "accepted": false,
   "p": 0.6709,
   "tau": 0.9,
-  "latency_ms": 1229.2,
-  "shadow_cost_usd": 2.43e-05,
+  "latency_ms": 989.0,
+  "shadow_cost_usd": 1.96e-05,
   "cost_usd": 0.0,
   "replans": 0,
   "nodes": [
@@ -204,34 +218,34 @@
     "node": "gen",
     "type": "llm",
     "model": "qwen3:1.7b",
-    "ms": 1217.3,
+    "ms": 980.1,
     "status": "ok"
    }
   ],
-  "answer": "The sky appears red at sunset because the sunlight, which is white, interacts with the atmosphere. During this interaction, shorter wavelengths of light (blue and violet) are scattered more efficiently by the atmosphere,",
-  "trace": "tr_a64b386e6f264b1684fe"
+  "answer": "The sky appears red at sunset because the sunlight, which is white, interacts with the atmosphere. During this interaction, shorter wavelengths of light (blue and violet) are scattered more efficiently by the atmosphere, leaving the longer wavelengths (red and orange) to dominate, especially during the later hours of sunset.",
+  "trace": "tr_bf31f5579c8c406483f4"
  },
  {
   "q": "A train leaves at 9:40 and arrives at 13:15. How long is the journey in minutes?",
   "domain": null,
   "route": "T7",
   "accepted": false,
-  "p": 0.0,
+  "p": 0.7649,
   "tau": 0.9,
-  "latency_ms": 8014.3,
+  "latency_ms": 605.6,
   "shadow_cost_usd": 0.0,
-  "cost_usd": 0.0,
+  "cost_usd": 9.41e-05,
   "replans": 0,
   "nodes": [
    {
     "node": "gen",
     "type": "llm",
     "model": "openai/gpt-oss-120b",
-    "ms": 8002.7,
-    "status": "cancelled"
+    "ms": 597.1,
+    "status": "ok"
    }
   ],
-  "answer": "",
-  "trace": "tr_7433ff127fa64e88b00b"
+  "answer": "The journey lasts **215 minutes**.",
+  "trace": "tr_935b56ad43c8477fb8b2"
  }
 ]

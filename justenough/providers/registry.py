@@ -9,6 +9,7 @@ provider's ``GenResult``.
 from __future__ import annotations
 
 import dataclasses
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -19,6 +20,8 @@ from justenough.core.types import GenResult, Msg
 from justenough.providers.base import LLMProvider, strip_thought
 from justenough.providers.ollama import OllamaProvider
 from justenough.providers.openai_compat import OpenAICompatProvider
+
+FAILOVER_RESERVE_S = 3.5  # time left for the next role in a chain (Groq's pacing alone can take 3 s)
 
 log = get_logger(__name__)
 
@@ -108,6 +111,8 @@ class ModelRouter:
     async def call(self, role: str, messages: list[Msg], **overrides: Any) -> GenResult:
         """Call exactly one role. Errors propagate (typed)."""
         r = self.role(role)
+        retries = overrides.pop("retries", None)
+        cap_s = overrides.pop("cap_s", None)
         kwargs: dict[str, Any] = {
             "model": r.cfg.model,
             "max_tokens": r.cfg.max_tokens,
@@ -134,10 +139,13 @@ class ModelRouter:
                 return hit  # type: ignore[no-any-return]
             if self.cache_only:
                 raise ProviderUnavailable(r.provider.name, "not recorded (cache-only snapshot)")
-        if r.cfg.timeout_s is None:
+        if retries is not None:
+            kwargs["retries"] = retries
+        timeout = min((t for t in (r.cfg.timeout_s, cap_s) if t is not None), default=None)
+        if timeout is None:
             res = await r.provider.generate(messages, **kwargs)
         else:  # the role's cap applies per attempt, not to queueing or pacing
-            res = await r.provider.generate(messages, **kwargs, attempt_timeout_s=r.cfg.timeout_s)
+            res = await r.provider.generate(messages, **kwargs, attempt_timeout_s=timeout)
         if key is not None:
             self.response_cache.put(key, res)
         return res
@@ -156,20 +164,31 @@ class ModelRouter:
         return [n for n in out if allow_cloud or self.role(n).local]
 
     async def call_with_failover(
-        self, role: str, messages: list[Msg], *, allow_cloud: bool = True, **overrides: Any
+        self, role: str, messages: list[Msg], *, allow_cloud: bool = True, budget_ms: float | None = None, **overrides: Any
     ) -> tuple[str, GenResult]:
         """Try the role, then its fallbacks, on provider errors.
 
         Returns the role that actually served the call so the trace records it.
         ``max_tokens`` overrides carry over; model-specific overrides do not.
+
+        ``budget_ms`` is the time the request has left. A role with a fallback is
+        then cut off early enough (``FAILOVER_RESERVE_S`` before the deadline)
+        for the fallback to answer, instead of the whole request timing out on
+        a slow first choice.
         """
+        end = time.monotonic() + budget_ms / 1000.0 if budget_ms is not None and budget_ms != float("inf") else None
         chain = self.chain(role, allow_cloud=allow_cloud)
         if not chain:
             raise ProviderUnavailable(role, "no role in the fallback chain satisfies the privacy policy")
         last: ProviderError | None = None
-        for name in chain:
+        for i, name in enumerate(chain):
             try:
-                return name, await self.call(name, messages, **overrides)
+                # Every role but the last retries a transient error once, then hands over to the next.
+                extra: dict[str, Any] = {"retries": 1} if i < len(chain) - 1 else {}
+                if end is not None and i < len(chain) - 1:
+                    # under a deadline the next role is the retry: a second attempt on a slow model would eat its time
+                    extra.update(cap_s=max(1.0, end - time.monotonic() - FAILOVER_RESERVE_S), retries=0)
+                return name, await self.call(name, messages, **overrides, **extra)
             except ProviderError as exc:
                 log.warning("role_failover", role=name, next=chain[chain.index(name) + 1 :][:1], error=str(exc)[:160])
                 last = exc

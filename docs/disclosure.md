@@ -14,7 +14,7 @@ number in this repository comes from real runs stored under `runs/` and
 | M (mid) | `gemma-4-26b-a4b-it` | Gemini API, free tier (two Google projects, keys rotated) | Gemma terms |
 | L (large) | `gemma-4-31b-it` | Gemini API, free tier (keys rotated) | Gemma terms |
 | verifier | `command-a-03-2025` (Cohere family, not Gemma) | Cohere API, trial key (1,000 calls/month) | Cohere terms |
-| vlm | `gemini-3.5-flash-lite`, then `gemma-4-31b-it` | Gemini API, free tier | Gemini API terms; Gemma terms |
+| vlm | `gemini-3.5-flash-lite`, then `gemma-4-26b-a4b-it`, then `gemma-4-31b-it` (the final benchmark ran with Gemma 4 26B first) | Gemini API, free tier | Gemini API terms; Gemma terms |
 | optional fallbacks | `openai/gpt-oss-20b/120b`, `gemini-4-hydrogen` | Groq free plan, Gemini free tier, used only when their keys are set and have quota | Apache-2.0 weights; Gemini API terms |
 | embeddings | `sentence-transformers/all-MiniLM-L6-v2` | local | Apache-2.0 |
 | NLI claim check | `cross-encoder/nli-deberta-v3-small` | local | Apache-2.0 |

@@ -107,3 +107,13 @@ async def test_thinking_request_goes_to_think_model_without_effort_param() -> No
     await router.call("M", [Msg("user", "q")])
     await router.call("M", [Msg("user", "q")], reasoning_effort="medium")
     assert [(c["model"], c["reasoning_effort"]) for c in cloud.calls] == [("small", None), ("thinker", None)]
+
+
+async def test_failover_limits_retries_and_caps_time_under_a_deadline() -> None:
+    router, cloud, local = _router(True)
+    await router.call_with_failover("L", [Msg("user", "q")])
+    assert [c.get("retries") for c in cloud.calls] == [1, 1]  # roles with a fallback retry once at most
+    assert "retries" not in local.calls[0]  # the last role keeps the provider's own retry count
+    router, cloud, _ = _router(True)
+    await router.call_with_failover("L", [Msg("user", "q")], budget_ms=8000)
+    assert all(c["retries"] == 0 and c["attempt_timeout_s"] <= 4.5 for c in cloud.calls)

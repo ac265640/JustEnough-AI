@@ -94,8 +94,13 @@ class BaseProvider(ABC):
         keep_alive: str | None = None,
         reasoning_effort: str | None = None,
         attempt_timeout_s: float | None = None,
+        retries: int | None = None,
     ) -> GenResult:
         """Generate with retries.
+
+        ``retries`` lowers the provider's retry count for one call: a role with a
+        fallback retries once and then fails over instead of spending the
+        request's deadline on a busy endpoint.
 
         ``attempt_timeout_s`` (a role's tighter cap) bounds each HTTP attempt
         only; time spent queued behind the concurrency limit or free-tier
@@ -126,7 +131,7 @@ class BaseProvider(ABC):
                 cause: BaseException = exc
             except ProviderError as exc:
                 err, cause = exc, exc
-            if not err.transient or attempt >= self.retries:
+            if not err.transient or attempt >= (self.retries if retries is None else min(retries, self.retries)):
                 raise err from cause
             attempt += 1
             delay = 0.25 * (2**attempt) * (0.5 + random.random())

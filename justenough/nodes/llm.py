@@ -59,7 +59,9 @@ def build_messages(ctx: NodeContext, mode: str) -> list[Msg]:
     system = (ctx.request.system or SYSTEM[mode]) if mode == "direct" else SYSTEM[mode]
     msgs = [Msg("system", system)]
     msgs.extend(ctx.request.history)
-    msgs.append(Msg("user", "\n\n".join(parts), images=ctx.request.images if mode == "direct" else []))
+    # Raw pixels go only to a direct answer with no VLM extraction upstream: once the VLM has read the
+    # image, the generator works from its fields, so a text-only model (the local tiers) can answer.
+    msgs.append(Msg("user", "\n\n".join(parts), images=ctx.request.images if mode == "direct" and not vision else []))
     return msgs
 
 
@@ -115,7 +117,7 @@ class LLMNode(Node):
         if mode == "extract":
             overrides["json_mode"] = True
         served, gen = await self.router.call_with_failover(
-            self.role, build_messages(ctx, mode), allow_cloud=ctx.policy.allow_cloud, **overrides
+            self.role, build_messages(ctx, mode), allow_cloud=ctx.policy.allow_cloud, budget_ms=ctx.budget_ms, **overrides
         )
         m.local = self.router.role(served).local
         m.record_gen(gen)

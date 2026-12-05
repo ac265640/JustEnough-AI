@@ -56,6 +56,11 @@ per 1,000 requests at paid rates (the real bill was $0).
   certified answer cache (route T0). `bench/run_bench.py` turns both off (`learner.enabled = False`,
   `cache_enabled = False`), so the table above measures the planner, gate and repair alone. Neither
   addition has been benchmarked; set `JE_CACHE=0` to run the gateway without the answer cache.
+* Two reliability changes also came after the run, for the live demo: a role with a fallback now
+  retries a busy endpoint once and, when the request has a deadline, is cut off early enough for
+  its fallback to answer; and the VLM role tries Gemini Flash-Lite before Gemma 4 (about 4 s
+  against 22 s on the sample invoice). These change which model serves some calls, not the
+  numbers above.
 
 **Ablations** (controller replayed on the test oracle rows; 141 of the 150 items have every route labelled):
 
@@ -201,7 +206,7 @@ request ─► privacy classifier ─► need estimator ─► optimizer ─► 
 | L | `openai/gpt-oss-120b` | Groq free plan |
 | verifier | `command-a-03-2025` (Cohere family, unlike M and L) | Cohere trial key |
 | verifier_local | `llama3.2:3b` | local, Ollama |
-| VLM | `gemma-4-26b-a4b-it` (multimodal) | Gemini API free tier |
+| VLM | `gemini-3.5-flash-lite`, then Gemma 4 26B and 31B (the benchmark ran Gemma 4 26B first) | Gemini API free tier |
 | embeddings / NLI | `all-MiniLM-L6-v2` / `nli-deberta-v3-small` | local, CPU |
 
 Every cloud role is a failover chain across free providers that ends on a local model (for

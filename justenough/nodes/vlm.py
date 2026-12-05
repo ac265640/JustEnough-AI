@@ -71,7 +71,8 @@ class VLMNode(Node):
         if not ctx.request.images:
             raise ValueError("vlm node needs at least one image")
         msg = Msg("user", PROMPT.format(question=ctx.request.text), images=ctx.request.images)
-        _, gen = await self.router.call_with_failover(self.role, [msg], allow_cloud=ctx.policy.allow_cloud, json_mode=True, max_tokens=900)
+        _, gen = await self.router.call_with_failover(self.role, [msg], allow_cloud=ctx.policy.allow_cloud, json_mode=True,
+                                                    budget_ms=ctx.budget_ms)
         try:
             raw = re.search(r"\{.*\}", gen.text, re.S)
             obj = json.loads(raw.group(0)) if raw else {}

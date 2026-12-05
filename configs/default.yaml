@@ -109,18 +109,18 @@ roles:
     model: llama3.2:3b
     max_tokens: 256
     keep_alive: 10m
-  vlm:                          # images and documents: Gemma 4 is multimodal
+  vlm:                          # images and documents. Flash-Lite reads the sample invoice in ~3 s;
+    provider: gemini            # Gemma 4 thinks first and took ~22 s, past every preset's deadline.
+    model: gemini-3.5-flash-lite   # (The final benchmark ran with Gemma 4 26B first; see README.)
+    max_tokens: 900
+    timeout_s: 15
+    fallbacks: [vlm_gemma26, vlm_gemma]   # a spent Flash-Lite quota (429) fails over at once
+  vlm_gemma26:
     provider: gemini
     model: gemma-4-26b-a4b-it
     max_tokens: 1500            # thinking tokens come before the extracted fields
     timeout_s: 60
     supports_reasoning_effort: false
-    fallbacks: [vlm_gemini, vlm_gemma]
-  vlm_gemini:                   # Flash-Lite's free daily quota runs out quickly
-    provider: gemini
-    model: gemini-3.5-flash-lite
-    max_tokens: 768
-    timeout_s: 40
   vlm_gemma:
     provider: gemini
     model: gemma-4-31b-it

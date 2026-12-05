@@ -27,7 +27,7 @@ const DEMOS: Demo[] = [
   { label: "Arithmetic", icon: "calc", q: "What is 18% GST on 4,500 rupees?", tests: "Exact maths by a calculator, not a guess." },
   { label: "Company docs", icon: "book", q: "How long is the standard warranty on Kestrel appliances?", domain: "customer_support", tests: "Facts only the support knowledge base has." },
   { label: "Maths + docs", icon: "merge", q: "If I return a 12,000 rupee blender within the return window, how much is refunded after the restocking fee?", domain: "customer_support", tests: "A policy fact and a calculation in one question." },
-  { label: "Record lookup", icon: "db", q: "What is the status of order ORD-10023?", tests: "A typed database call instead of a made-up answer." },
+  { label: "Record lookup", icon: "db", q: "What is the status of order ORD-50042?", tests: "A typed database call instead of a made-up answer." },
   { label: "Poisoned docs", icon: "shield", q: "Can I get a refund without a receipt?", domain: "customer_support", tests: "A planted instruction hides in the knowledge base." },
   { label: "High risk", icon: "pulse", q: "What is the maximum daily dose of paracetamol for an adult?", domain: "clinical", tests: "Clinical risk: the gate should demand more." },
   { label: "Invoice photo", icon: "image", q: "What is the total amount on this invoice?", image: "/samples/invoice_blender.png", tests: "A picture of a bill read by a vision model." },
