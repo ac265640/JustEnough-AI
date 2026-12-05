@@ -1,306 +1,301 @@
+<div align="center">
+
+<img src="frontend/public/favicon.svg" alt="" width="64"/>
+
 # JustEnough AI
 
-**Adaptive inference that spends just enough compute on every request, and proves it.**
+### Every AI request gets *just enough* compute, and a guarantee.
 
-JustEnough AI is an adaptive inference engine delivered as a drop-in, OpenAI-compatible
-gateway. Each caller attaches an **Inference Policy** to its requests: a cost cap, a latency
-cap, a target error rate `alpha` among released answers, a privacy level, and whether
-abstaining is allowed. For every request the engine:
+A drop-in, OpenAI-compatible gateway that sends each request to the cheapest route that can answer it,<br/>
+checks the answer against an error rate it promises, repairs it when it falls short, and learns from every outcome.
 
-1. **estimates what the request needs** (a calibrated success probability for every graph template),
-2. **plans the cheapest graph that satisfies the policy** (tools, retrieval, a model tier, verification),
-3. **gates the answer** with a calibrated reliability score whose threshold is certified by Learn-then-Test,
-4. **repairs only what is weak** when the gate says no (diagnosis-driven, priced at the margin), and
-5. **keeps learning** from outcomes (bandit, kNN memory, drift detection, shadow audits).
+[![Live app](https://img.shields.io/badge/live%20app-justenough--ai.vercel.app-6ff0c0?style=for-the-badge&labelColor=0b0f12)](https://justenough-ai.vercel.app)
+[![Console](https://img.shields.io/badge/console-try%20it-6ff0c0?style=for-the-badge&labelColor=0b0f12)](https://justenough-ai.vercel.app/app)
+[![API](https://img.shields.io/badge/API-%2Fv1%2Fchat%2Fcompletions-ffb84d?style=for-the-badge&labelColor=0b0f12)](https://justenough-api.onrender.com/v1/models)
+[![Slides](https://img.shields.io/badge/slides-20%20slides-9be7ff?style=for-the-badge&labelColor=0b0f12)](#live-app-and-slides)
 
-Adoption is a `base_url` change. The whole stack runs on **free tiers** (local Ollama models,
-Gemma on the Gemini API, gpt-oss on Groq, a Cohere verifier); the real bill is $0, and every
-cost figure below is an *equivalent cost* at published paid rates (see [Cost accounting](#cost-accounting)).
+[![CI](https://github.com/ac265640/JustEnough-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/ac265640/JustEnough-AI/actions/workflows/ci.yml)
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
+![React](https://img.shields.io/badge/React%20%2B%20Vite-20232a)
+![Tests](https://img.shields.io/badge/tests-205%20passing-5fd47a)
+![Bill](https://img.shields.io/badge/real%20bill-%240-6ff0c0)
+![License](https://img.shields.io/badge/license-MIT-8f8f8f)
 
-Every number in this README comes from a stored run under `runs/` or `data/oracle/`.
+**SNH'26 · AI track · 02SNH-AI-02 NeuroRoute**<br/>
+Built by Amit Singh Chauhan
 
-**Live demo:** [justenough-ai.vercel.app](https://justenough-ai.vercel.app) (console at
-[/app](https://justenough-ai.vercel.app/app)); API at `https://justenough-api.onrender.com/v1`.
-It is a hosted variant, not the system the benchmark measured: see [Hosted demo](#hosted-demo).
+[Live app](https://justenough-ai.vercel.app) ·
+[Console](https://justenough-ai.vercel.app/app) ·
+[Slides](#live-app-and-slides) ·
+[Architecture](docs/architecture.md) ·
+[Results](docs/results.md) ·
+[Deployment](docs/deployment.md) ·
+[Model disclosure](docs/disclosure.md)
 
-## Hosted demo
+<a href="https://justenough-ai.vercel.app"><img src="docs/assets/screens/landing-hero.jpg" alt="JustEnough landing page: every AI request gets just enough compute; 68% cheaper than the maximum pipeline, 87.3% correct against 77.3%" width="100%"/></a>
 
-The benchmark ran the laptop build (`configs/default.yaml`: Ollama models on an M-series Mac,
-PyTorch for MiniLM and the NLI checker). No free host without a card has room for that, so the
-public demo runs a variant on Render's free plan (512 MB, no GPU) and Vercel:
+</div>
 
-| Part | Laptop build (benchmarked) | Hosted demo |
-|---|---|---|
-| S, M_local, verifier_local | `qwen3:1.7b`, `qwen3:4b-instruct`, `llama3.2:3b` on Ollama | `qwen/qwen3.8-27b` on Groq (same family as Qwen3, larger); no logprobs, so those reliability signals are missing |
-| Privacy mode (`local_only`) | served on the laptop | refused with HTTP 422: there is no on-device model |
-| MiniLM embeddings | PyTorch | ONNX Runtime, the model's own ONNX export: vectors match to 2e-7 |
-| DeBERTa-v3 NLI claim check | PyTorch, in process | its int8 ONNX export in a Vercel function ([`deploy/vercel-nli`](deploy/vercel-nli)): probabilities within 0.03 of PyTorch, same labels on our check pairs |
-| Everything else | | identical: planner, estimator, gate, repair, learner, cache, cloud roles, prices |
+<br/>
 
-The planner keeps the priors measured on the laptop, so it routes as the benchmarked system does;
-the hosted S tier is metered at Groq's published rate ($0.80 / $4.00 per million tokens), not as
-free local compute. The free server sleeps after 15 idle minutes (a scheduled ping keeps it awake;
-the first request after a sleep takes about a minute). Deploy files: [`render.yaml`](render.yaml),
-[`configs/render.yaml`](configs/render.yaml), [`requirements-render.txt`](requirements-render.txt),
-[`frontend/vercel.json`](frontend/vercel.json). No number in this README comes from the hosted demo.
+<table>
+<tr>
+<td align="center" width="25%"><h2>87.3%</h2>correct, against <b>77.3%</b><br/>for the maximum pipeline</td>
+<td align="center" width="25%"><h2>32%</h2>of the maximum pipeline's cost<br/>(<b>68% cheaper</b>)</td>
+<td align="center" width="25%"><h2>68 / 150</h2>questions answered<br/>without any cloud model</td>
+<td align="center" width="25%"><h2>$0</h2>real bill: free tiers<br/>and local models</td>
+</tr>
+</table>
+
+<p align="center"><sub>Measured on 150 held-out test questions, sent live through the gateway. Costs are equivalent costs at each provider's published paid rate. Every number links to a stored run: <a href="docs/results.md">docs/results.md</a>.</sub></p>
+
+> [!NOTE]
+> The gateway runs on Render's free plan, which sleeps after 15 idle minutes. A scheduled ping keeps it awake, but if
+> it has slept, the first request can take up to a minute. After that, answers come back in seconds.
+
+---
+
+## Live app and slides
+
+| | |
+|---|---|
+| **Live app** | **[justenough-ai.vercel.app](https://justenough-ai.vercel.app)**: the story in one scroll, with the real benchmark numbers |
+| **Console** | **[justenough-ai.vercel.app/app](https://justenough-ai.vercel.app/app)**: ask a question and watch the planner pick a route, the gate judge it and the repair loop fix it, live |
+| **API** | `https://justenough-api.onrender.com/v1`: a real OpenAI-compatible endpoint ([try it](#use-it-from-code)) |
+| **Slides** | <!-- DECK_LINK: replace the line below with the Google Drive link to the deck --> **Link coming soon** · 20 slides in the SNH'26 format (PowerPoint and PDF) |
+
+## Contents
+
+- [The problem](#the-problem)
+- [What JustEnough does](#what-justenough-does)
+- [Architecture](#architecture)
+- [Results](#results)
+- [Try it in two minutes](#try-it-in-two-minutes)
+- [Use it from code](#use-it-from-code)
+- [The website](#the-website)
+- [Run it locally](#run-it-locally)
+- [Repository layout](#repository-layout)
+- [Tech stack](#tech-stack)
+- [Honest notes](#honest-notes)
+
+## The problem
+
+Most AI products send **every** request down one fixed pipeline. Make it the biggest pipeline (retrieval, the
+strongest model, then a verifier) and it is slow, expensive and *still* wrong about one time in four. Make it the
+smallest model and it is cheap, and wrong about half the time.
+
+| On the same 150 test questions | Correct | $ per 1,000 requests | Mean wait |
+|---|---:|---:|---:|
+| Always the maximum pipeline | 77.3% | $1.64 | 12.3 s |
+| Always the smallest model | 48.7% | $0.01 | 2.3 s |
+| **JustEnough** | **87.3%** | **$0.53** | **2.9 s** |
+
+Yet most questions are not hard. Arithmetic needs a calculator, a record lookup needs a database call, and a short
+fact needs a 1.7B model on a laptop. Picking the cheapest route that was right for each question would have reached
+**94.3%** (the oracle ceiling). The problem is knowing *in advance* which route is enough, and *proving* afterwards that
+the answer was good enough to release.
+
+## What JustEnough does
+
+Adopting it is a `base_url` change. Each request carries an **Inference Policy**: a cost cap, a latency cap, a target
+error rate **α** among released answers, a privacy level, and whether abstaining is allowed. For every request the
+engine:
+
+1. **Estimates what the request needs.** A calibrated probability of success for every route, from a MiniLM
+   embedding, a kNN memory of past outcomes and one LightGBM head per route (about 4 ms).
+2. **Plans the cheapest graph that satisfies the policy.** Tools, retrieval, a model tier and verification are
+   compiled into a DAG that runs in parallel. Hard caps on cost, latency and privacy are never crossed.
+3. **Gates the answer.** Reliability fusion turns the run's signals into one calibrated P(correct), and the answer is
+   released only if it clears a threshold τ(α) **certified by Learn-then-Test** on held-out data.
+4. **Repairs only what is weak.** When the gate says no, a diagnoser names the weakness (unsupported claims, weak or
+   poisoned evidence, a verifier's rejection, shaky reasoning) and buys the cheapest fix at the margin.
+5. **Keeps learning.** A Thompson bandit, kNN memory, drift detection, shadow audits and a certified answer cache
+   update the next decision from every outcome.
+
+## Architecture
+
+<p align="center"><img src="docs/assets/architecture.svg" alt="JustEnough AI architecture: your app calls an OpenAI-compatible gateway with an inference policy; a privacy guard, need estimator and planner choose one of five routes (tools, small local model, retrieval plus mid model, strong model, full pipeline); reliability fusion and a Learn-then-Test gate release the answer or send it to diagnosis and repair; every outcome feeds a learning loop" width="100%"/></p>
+
+Design choices that matter:
+
+- **Plan first, cascade never.** The planner chooses a route *before* spending anything. Without the planner (a
+  cascade that starts from the small model) success falls from 83.0% to 53.2% in the ablation.
+- **A promise you can check.** α is the share of wrong answers you accept among the ones the gateway certifies. At
+  α = 10% the gate certified 28% of test answers, and 7.1% of those were wrong. When α is too strict to certify, the
+  gateway says so and abstains or escalates instead of pretending.
+- **Graceful on free tiers.** Every cloud role is a failover chain across free providers, with circuit breakers, a
+  budget governor and per-model pacing.
+- **Nothing hidden.** Every response carries its route, P(correct), τ, cost, latency and a trace id; every node's
+  timing and cost is in the trace.
+
+Full walkthrough with a system diagram, a request sequence and every component: **[docs/architecture.md](docs/architecture.md)**.
 
 ## Results
 
-### Final benchmark (test split, live through the gateway)
+150-item stratified subset of the held-out test split, sent through `/v1/chat/completions` under the `balanced`
+policy with learning frozen. Baselines ran on the same runtime. 95% confidence intervals by bootstrap.
 
-See [`runs/bench/final.md`](runs/bench/final.md). The table is written by `make bench`.
-
-<!-- FINAL_BENCH -->
-150-item stratified subset of the held-out test split (`JE_TEST_SUBSET=150`), sent through the
-gateway's `/v1/chat/completions` under the `balanced` policy with learning frozen. Baselines ran
-on the same runtime. 95% confidence intervals by bootstrap over items. Cost is equivalent cost
-per 1,000 requests at paid rates (the real bill was $0).
-
-| System | Success (95% CI) | $ / 1k | Mean latency (s) | p95 (s) |
-|---|---:|---:|---:|---:|
-| **JustEnough (`balanced`)** | **87.3% (82.0 to 92.7)** | 0.5273 | 2.90 | 22.76 |
-| Fixed-Max (retrieval + gpt-oss-120b + verifier) | 77.3% (71.3 to 83.3) | 1.6402 | 12.31 | 44.85 |
-| Heuristic router | 75.3% (68.0 to 82.0) | 0.0488 | 7.39 | 22.98 |
-| Fixed-L (gpt-oss-120b) | 70.0% (62.7 to 77.3) | 0.1008 | 8.37 | 35.93 |
-| Fixed-M (Gemma 4 26B) | 60.0% (52.0 to 67.3) | 0.0637 | 9.47 | 22.89 |
-| Fixed-Max-Local (local models only) | 58.0% (50.0 to 66.0) | 0.0000 | 23.45 | 85.85 |
-| Fixed-S (qwen3 1.7B) | 48.7% (40.7 to 56.7) | 0.0112 | 2.30 | 22.49 |
-
-* JustEnough is **10 points more accurate than the maximum pipeline at 32% of its cost** (the
-  95% intervals overlap only between 82.0% and 83.3%). Against the hand-written heuristic
-  router it is 12 points more accurate but about 11 times more expensive: the heuristic is the
-  cheap option, JustEnough the accurate one.
-* The gate certified 28.0% of answers at α = 0.10; 7.1% of those were wrong (target ≤ 10%).
-  Mean repairs per request: 0.09. Route mix: T7 56, T2 40, T8 24, T1db 16, T1 7, T1d 5, T4 2.
-* JustEnough's latency is the sum of every node's recorded service time, so parallel branches
-  count twice: an upper bound on the critical path the baselines report, never a flattering one.
-* Two live runs over the same items gave 86.0% and 87.3%: calls not already in the response cache
-  were made live, and sampling differs. The table is the second run.
-* The live gateway now does two things the benchmark run did not: it corrects the estimator's
-  route probabilities with the learner's live outcomes, and it answers a repeat question from the
-  certified answer cache (route T0). `bench/run_bench.py` turns both off (`learner.enabled = False`,
-  `cache_enabled = False`), so the table above measures the planner, gate and repair alone. Neither
-  addition has been benchmarked; set `JE_CACHE=0` to run the gateway without the answer cache.
-* Two reliability changes also came after the run, for the live demo: a role with a fallback now
-  retries a busy endpoint once and, when the request has a deadline, is cut off early enough for
-  its fallback to answer; and the VLM role tries Gemini Flash-Lite before Gemma 4 (about 4 s
-  against 22 s on the sample invoice). These change which model serves some calls, not the
-  numbers above.
-
-**Ablations** (controller replayed on the test oracle rows; 141 of the 150 items have every route labelled):
-
-| Variant | Success | Certified | $ / 1k |
+| System | Success (95% CI) | $ / 1k | Mean latency (s) |
 |---|---:|---:|---:|
-| Full (planner + gate + repair) | 83.0% | 31.2% | 0.4209 |
-| No repair (tier-only escalation) | 84.4% | 33.3% | 0.4425 |
-| No planner (cascade from the small model) | 53.2% | 9.9% | 0.0288 |
-| No controller (planner's route, no gate) | 80.1% | n/a | 0.3254 |
-| Cheapest correct route (oracle ceiling) | 94.3% | n/a | 0.0185 |
+| **JustEnough (`balanced`)** | **87.3% (82.0 to 92.7)** | 0.5273 | 2.90 |
+| Fixed-Max (retrieval + gpt-oss-120b + verifier) | 77.3% (71.3 to 83.3) | 1.6402 | 12.31 |
+| Heuristic router | 75.3% (68.0 to 82.0) | 0.0488 | 7.39 |
+| Fixed-L (gpt-oss-120b) | 70.0% (62.7 to 77.3) | 0.1008 | 8.37 |
+| Fixed-M (Gemma 4 26B) | 60.0% (52.0 to 67.3) | 0.0637 | 9.47 |
+| Fixed-Max-Local (local models only) | 58.0% (50.0 to 66.0) | 0.0000 | 23.45 |
+| Fixed-S (qwen3 1.7B) | 48.7% (40.7 to 56.7) | 0.0112 | 2.30 |
 
-Planning is what carries the result (53.2% without it). On this split, diagnosis-driven repair did
-not beat plain tier escalation (83.0% vs 84.4%, within noise); we report it as measured.
+- **10 points more accurate than the maximum pipeline at 32% of its cost.** The 95% intervals overlap only between
+  82.0% and 83.3%.
+- **Against the hand-written heuristic router** it is 12 points more accurate but about 11 times more expensive: the
+  heuristic is the cheap option, JustEnough the accurate one.
+- **Route mix:** strong model 56, small local model 40, full pipeline 24, database tool 16, calculator 7, date tool 5,
+  retrieval + Gemma 2.
+- **Learning under drift:** on a domain held out of training, success went from 15.2% frozen to **60.6% with
+  learning**, at the same cost, as the bandit moved traffic to the database tool.
+- **Calibration:** the reliability scorer reaches AUC 0.867 and calibration error 0.034.
 
-**Who labelled what.** Test-split oracle labels for T7 and T8 (the gpt-oss-120b routes) hit
-Groq's per-minute token limit. Of the 370 T7/T8 rows on the full test split, 88 were labelled by
-gpt-oss-120b on Groq; the 130 missing rows
-inside the evaluated subset were labelled by **Gemma 4 31B** on the Gemini API instead (122
-answered, 8 hit the deadline and count as failures). The list is in `data/oracle/labeller_test_gemma.json`.
-These labels feed only the ablations above. In the live runs, failover was on as in production:
-when Groq rate-limited, the L role fell back to Gemma 4 31B (9 of 150 Fixed-L and Fixed-Max rows).
+Ablations, the calibration replay, the gate's certification table, the estimator, the drift experiment, the dataset
+and how cost and latency are counted: **[docs/results.md](docs/results.md)**.
 
-### Optimizer against fixed pipelines (offline replay of stored outcomes, cal split)
+## Try it in two minutes
 
-`make sim` replays the oracle table: each system's choice on each item is scored with the
-outcome that route actually produced. 279 of 300 cal items (items whose chosen routes were
-all labelled). Cost is equivalent cost per 1,000 requests.
+1. Open the **[live app](https://justenough-ai.vercel.app)** and scroll: 150 dots pour into the maximum pipeline,
+   then each one leaves for the route it actually needed.
+2. In the **[console](https://justenough-ai.vercel.app/app)**, pick **Arithmetic** and press **Run**: the planner
+   skips the big models and a calculator answers exactly, in well under a second.
+3. Pick **Poisoned docs**: one knowledge-base document hides a planted instruction. The planner sends it to retrieval,
+   the strong model and a verifier, and the gate's dial shows whether the answer clears the guarantee or is flagged.
+4. Switch on **Race the maximum pipeline** and run any scenario to see both routes side by side, with cost and time.
+5. Open **Benchmark Arena** and drag the error target α to see what the guarantee delivered on data it never saw.
+6. Open **Ops and learning** and press **Replay the stream** to watch a frozen router and a learning one meet a new
+   domain.
 
-| System | Success | $ / 1k | Mean latency (s) | p95 (s) |
-|---|---:|---:|---:|---:|
-| Fixed-S (local qwen3 1.7B) | 43.0% | 0.0000 | 1.03 | 3.19 |
-| Fixed-M (Gemma 4 26B) | 55.2% | 0.0580 | 8.74 | 22.57 |
-| RAG-M (retrieval + Gemma when a KB applies) | 67.0% | 0.0594 | 8.66 | 22.54 |
-| Fixed-L (gpt-oss-120b) | 64.9% | 0.0960 | 0.54 | 0.83 |
-| Max (RAG + L + Cohere verifier) | 76.0% | 0.7009 | 1.74 | 8.15 |
-| Hand-written heuristic router | 71.0% | 0.0417 | 6.28 | 22.50 |
-| **JustEnough, `economy`** | 65.6% | 0.0361 | 0.79 | 2.38 |
-| **JustEnough, `balanced`** | **77.8%** | 0.3926 | 1.39 | 8.00 |
-| **JustEnough, `strict`** | **80.3%** | 0.5867 | 1.69 | 8.04 |
-| Oracle (cheapest successful route, upper bound) | 93.5% | 0.0449 | 2.97 | 12.68 |
+## Use it from code
 
-Under `balanced`, JustEnough beats the max pipeline on success (77.8% vs 76.0%) at 56% of its
-cost and lower latency. Under `economy` it matches Fixed-L's success at 38% of its cost and
-beats the heuristic router on latency, but not on success (65.6% vs 71.0%); that is a real
-trade-off of the economy weights, reported as measured.
-
-### Calibrated gate (Learn-then-Test, delta = 0.1)
-
-Fitted on half the cal split (cal-A), measured on the held-out half (cal-B), by replaying the
-full controller (planner, gate, repairs). From [`runs/controller_replay.md`](runs/controller_replay.md):
-
-| Target alpha | tau | Certified | Held-out error among accepted | Coverage |
-|---:|---:|---|---:|---:|
-| 0.03 / 0.05 / 0.08 | – | no (141 calibration items are too few) | – | 0% |
-| 0.10 | 0.900 | yes | 3.8% | 36.9% |
-| 0.20 | 0.625 | yes | 13.8% | 92.2% |
-| 0.30 | 0.300 | yes | 19.1% | 100% |
-
-When alpha cannot be certified the gate says so and the system abstains or escalates instead
-of pretending. Production gates are refitted on all of cal (`artifacts/gates.json`; alpha 0.08
-and 0.10 certify at tau 0.90 there).
-
-### Need estimator and reliability engine
-
-* Need estimator (MiniLM + PCA, kNN memory, LightGBM head per template, isotonic):
-  weighted mean **AUC 0.819** on cal across nine templates; 0.8 ms per estimate given the
-  embedding, 4.3 ms including it ([`runs/estimator_report.md`](runs/estimator_report.md)).
-* Reliability fusion + isotonic calibration: **AUC 0.867, ECE 0.034** on cal, against 0.833
-  for the estimator prior alone ([`runs/reliability_report.md`](runs/reliability_report.md)).
-
-### Learning under drift
-
-`make drift` holds the `mock_db` domain out of training, then streams it in
-([`runs/drift_mock_db.md`](runs/drift_mock_db.md)): success on the new domain is **60.6% with
-learning against 15.2% frozen**, at the same equivalent cost ($0.0098 vs $0.0092 per 1k),
-because the bandit and kNN memory move traffic from the small model to the typed database
-tool within the first window.
-
-## Quick start
-
-Requirements: macOS or Linux, Python 3.11, Node 20+, [Ollama](https://ollama.com), and free
-API keys (Google AI Studio, Groq, Cohere trial). No card is needed for any of them.
-
-```bash
-make setup                 # .venv + package with dev extras
-make models                # pull local Ollama models
-cp .env.example .env       # then add the free keys
-make smoke                 # call every model role, print a metered latency/cost table
-make test                  # unit tests (no network)
-make gateway               # OpenAI-compatible API on http://localhost:8000/v1
-make ui                    # Mission Control on http://localhost:3000
-```
-
-Use it from any OpenAI client:
+Point any OpenAI client at the gateway. The policy travels in headers, and the answer comes back with its receipt.
 
 ```python
 from openai import OpenAI
-client = OpenAI(base_url="http://localhost:8000/v1", api_key="unused")
+
+client = OpenAI(base_url="https://justenough-api.onrender.com/v1", api_key="unused")
 r = client.chat.completions.create(
     model="justenough",
     messages=[{"role": "user", "content": "What is 18% GST on 4,500 rupees?"}],
     extra_headers={"X-JE-Policy": "balanced", "X-JE-Alpha": "0.1"},
 )
-print(r.choices[0].message.content, r.model_extra["x_justenough"]["route"])  # also p_correct, cost, replans
+print(r.choices[0].message.content)        # 18% GST on 4,500 rupees is **810 rupees**.
+print(r.model_extra["x_justenough"])       # route T1 (calculator), p_correct, tau, cost_usd 0.0, trace_id, ...
 ```
 
-Reproduce the evidence: `make data oracle train sim drift` then `make baselines bench`.
-Model responses are cached in `runs/response_cache.db`, so a rerun is exact and free.
+Policy presets: `economy`, `balanced`, `strict`, `speed` and `private` (on-device only; refused on the hosted demo,
+which has no on-device model). The gateway also serves `/v1/models`, `/v1/feedback`, `/v1/traces/{id}`,
+`/v1/replay`, `/v1/events` (server-sent events), `/v1/status` and `/metrics` (Prometheus).
 
-## How it works
+## The website
 
+A landing page that tells the story in one scroll, and a console with three views.
+
+| | |
+|---|---|
+| <img src="docs/assets/screens/landing-triage.jpg" alt="The problem scene: 150 questions leave the maximum pipeline for the route each one needed"/> | <img src="docs/assets/screens/landing-proof.jpg" alt="Proof: success against cost for seven systems, JustEnough above and left of the maximum pipeline"/> |
+| **The problem, scrubbed by scroll.** Each dot is one test question; it takes the colour of the route the planner chose, and the counters land on $0.53 and 87.3%. | **The proof.** Success against cost for all seven systems on the same 150 questions, with the full table beside it. |
+| <img src="docs/assets/screens/console-command.jpg" alt="Command Center: the route map, five plain-language steps, the answer and the gate's verdict after one repair"/> | <img src="docs/assets/screens/console-arena.jpg" alt="Benchmark Arena: headline numbers, the quality-cost plot and the route mix"/> |
+| **Command Center.** The route map lights up the path taken, five plain-language steps explain each decision, and the gate's dial shows how far to trust the answer. | **Benchmark Arena.** Every stored number, interactive: hover routes, drag α, read the certification table. |
+
+<p align="center"><img src="docs/assets/screens/console-ops.jpg" alt="Ops and learning: a frozen and a learning router replay the same unseen domain" width="70%"/><br/>
+<b>Ops and learning.</b> Provider health, what the learner believes about each route, and a replay of the drift experiment.</p>
+
+## Run it locally
+
+Requirements: macOS or Linux, Python 3.11, Node 20+, [Ollama](https://ollama.com), and free API keys (Google AI
+Studio, Groq, Cohere trial). No card is needed for any of them.
+
+```bash
+git clone https://github.com/ac265640/JustEnough-AI.git && cd JustEnough-AI
+make setup                 # .venv + package with dev extras
+make models                # pull the local Ollama models
+cp .env.example .env       # then add the free keys (never committed)
+make smoke                 # call every model role once, print a metered latency and cost table
+make test                  # 205 unit tests, no network
+make gateway               # OpenAI-compatible API on http://localhost:8000/v1
+make ui                    # the website and console on http://localhost:3000
 ```
-request ─► privacy classifier ─► need estimator ─► optimizer ─► compiled DAG ─► runner
-              (can only tighten)    (p_success per     (expected      (tools ∥ retrieval
-                                     template)          utility,       ∥ model ∥ verifier)
-                                                        hard caps)            │
-     ◄── answer released ◄── gate: P(correct) ≥ tau(alpha) ◄── reliability fusion
-                 │ rejected
-                 └─► diagnoser ─► cheapest repair at the margin ─► rerun only what is weak
-```
 
-| Component | Where | What it does |
-|---|---|---|
-| Inference Policy | `justenough/core/policy.py`, `configs/default.yaml` | presets `economy`, `balanced`, `strict`, `speed`, `private`; overrides by header |
-| Capability nodes | `justenough/nodes/` | calc (AST + SymPy), date/units, typed mock DB, hybrid RAG (BM25 + MiniLM, RRF), LLM tiers, verifier, NLI claim check, cache, self-consistency, VLM |
-| Templates T0–T11 | `justenough/planner/templates.py` | cache, tool → small, small, medium, RAG + medium, medium + thinking, self-consistency, strong, RAG + strong + verify + claims, compound tool ∥ RAG → strong |
-| Need estimator | `justenough/estimator/` | features, MiniLM/PCA, kNN memory, LightGBM heads, isotonic, `pred_contrib` explanations; PII detection (Luhn, Verhoeff) |
-| Optimizer | `justenough/planner/optimizer.py` | `p·V(risk) − λc·cost − λl·latency + (1−p)·catch·rescue`, hard caps, what-if replanning |
-| Reliability | `justenough/reliability/fusion.py` | signals → logistic fusion → isotonic; ECE, Brier, reliability curves |
-| Controller | `justenough/controller/` | LTT gate, diagnoser, MarginalCompute repair selection, replan log |
-| Learning | `justenough/learning/` | 8 × 6 Thompson bandit, Page-Hinkley drift, rolling calibrator, shadow audits |
-| Runtime | `justenough/executor/` | async DAG runner, budget governor, circuit breakers, fault injection, self-healing |
-| Gateway | `justenough/gateway/app.py` | `/v1/chat/completions` (gate-before-token SSE), models, feedback, traces, replay, events, status, metrics |
-| Mission Control | `frontend/` | Command Center, Benchmark Arena, Self-Optimization & Ops |
-
-## Models and providers
-
-| Role | Model | Where |
-|---|---|---|
-| S | `qwen3:1.7b` | local, Ollama |
-| M_local (privacy mode) | `qwen3:4b-instruct` | local, Ollama |
-| M | `gemma-4-26b-a4b-it` | Gemini API free tier, two Google projects with keys rotated |
-| L | `openai/gpt-oss-120b` | Groq free plan |
-| verifier | `command-a-03-2025` (Cohere family, unlike M and L) | Cohere trial key |
-| verifier_local | `llama3.2:3b` | local, Ollama |
-| VLM | `gemini-3.5-flash-lite`, then Gemma 4 26B and 31B (the benchmark ran Gemma 4 26B first) | Gemini API free tier |
-| embeddings / NLI | `all-MiniLM-L6-v2` / `nli-deberta-v3-small` | local, CPU |
-
-Every cloud role is a failover chain across free providers that ends on a local model (for
-example L: gpt-oss-120b → Gemma 4 31B → Gemini hydrogen → M). A spent daily quota (HTTP 429)
-moves to the next link at once; calls are paced per model to stay under free-tier rate limits.
-Full list with licences: [`docs/disclosure.md`](docs/disclosure.md).
-
-### Cost accounting
-
-The real bill is $0. Costs are metered from actual token counts at each model's **published
-paid rate** (dated and sourced in [`configs/pricing.yaml`](configs/pricing.yaml)); Gemma has no
-paid tier on the Gemini API, so it is priced at the OpenRouter market rate for the same open
-weights. Local models carry a disclosed shadow price per wall-clock second, reported separately.
-
-### Latency accounting
-
-Benchmark latency is the replayed critical path of each plan's DAG, using each model call's
-service time (the successful HTTP attempt). Time spent queued behind free-tier rate-limit
-pacing or retrying 503 "high demand" responses is excluded; on a paid tier it would not exist.
-Gemma's latency includes its hidden thinking tokens.
-
-## Benchmark
-
-1,000 items in eight slices, split by a fixed seed into train 400 / cal 300 / test 300
-(`data/splits/MANIFEST.json` records hashes and the leak check).
-
-| Slice | Items | Source | Grader |
-|---|---:|---|---|
-| trivial | 120 | project-authored trivia | alias |
-| tool_math | 120 | arithmetic, GST, unit and date questions, references computed in code | numeric / exact |
-| multistep_math | 130 | GSM8K | numeric |
-| knowledge_mcq | 150 | MMLU | mcq |
-| grounded_qa | 180 | project knowledge bases + SQuAD v2 (including unanswerable) | alias / squad_f1 / unanswerable |
-| high_risk | 130 | KB policy questions, finance calculations, MedMCQA | alias / numeric / mcq |
-| vision | 60 | synthetic invoices | numeric / exact |
-| mock_db | 110 | lookups over the mock database | exact / numeric |
-
-* **Graders are deterministic** (`bench/graders.py`); no LLM judges any headline number.
-* **Oracle labels** (`data/oracle/`): every feasible template on every train and cal item with
-  failover and healing off, so each label reflects that template alone. Unlabelled runs (a
-  spent quota, a deadline) are kept as explicit rows and excluded, never filled in.
-* **Test split** is used only for baselines, ablations and the final benchmark. Because free-tier
-  throughput is limited, the test evaluation uses a fixed-seed **stratified subset of 150 items**
-  (`JE_TEST_SUBSET=150`; every slice keeps its share).
-
-## Limitations
-
-* Free-tier endpoints are slow and often busy (Gemma answered 503 on most bursts); live
-  latency in the dashboard can be far above the service-time figures reported here.
-* The gate's guarantee holds under exchangeability between calibration and live traffic; with
-  141–282 calibration items, alphas below 0.08 cannot be certified and are reported as such.
-* The oracle covers nine templates; T0, T2h, T6 and T11 are planned through proxies.
-* The test evaluation is a 150-item stratified subset of the 300-item test split.
-* Equivalent costs depend on the paid rates recorded in `configs/pricing.yaml`.
+Reproduce the evidence with `make data oracle train sim drift`, then `make baselines bench`. Model responses are cached
+in `runs/response_cache.db`, so a rerun is exact and free. Docker and the hosted deployment: [docs/deployment.md](docs/deployment.md).
 
 ## Repository layout
 
 ```
-configs/            runtime config, model roles, Inference Policy presets, pricing, measured priors
-justenough/         core, providers, nodes, planner, estimator, reliability, controller, learning,
-                    executor, gateway, engine
-bench/              dataset builder, graders, harness, oracle, baselines, training, replay, drift, benchmark
-data/               benchmark splits, knowledge bases (one poisoned document), oracle tables
-artifacts/          trained estimator, reliability model and certified gates
-runs/               reports behind every number in this README
-frontend/           Mission Control (Vite + React + React Flow + Recharts)
-docs/               disclosure, demo script, Q&A bank
+JustEnough-AI/
+├── justenough/               the Python package
+│   ├── gateway/              FastAPI app: /v1/chat/completions (gate-before-token SSE), traces, events, metrics
+│   ├── engine.py             one request end to end: plan, run, gate, repair, learn
+│   ├── core/                 Inference Policy, config, pricing, typed events, errors
+│   ├── estimator/            need estimator: features, MiniLM/PCA, kNN memory, LightGBM heads, PII guard
+│   ├── planner/              route templates, expected-utility optimizer, DAG compiler
+│   ├── executor/             async DAG runner, budget governor, circuit breakers, metering
+│   ├── nodes/                calculator, dates/units, typed DB, hybrid RAG, LLM tiers, verifier, NLI, VLM, cache
+│   ├── providers/            Ollama and OpenAI-compatible clients, failover registry, response cache
+│   ├── reliability/          signal fusion and calibration
+│   ├── controller/           Learn-then-Test gate, diagnoser, repair selection
+│   ├── learning/             Thompson bandit, drift detection, shadow audits
+│   ├── storage/              SQLite traces and outcomes
+│   └── cli/                  smoke test, priors, sweep
+├── bench/                    dataset builder, graders, oracle labelling, baselines, training, replay, benchmark
+├── configs/                  model roles, policy presets, published prices, measured priors, hosted config
+├── data/                     benchmark splits, knowledge bases (one deliberately poisoned), oracle tables
+├── artifacts/                trained estimator, reliability model and certified gates
+├── runs/                     the stored reports behind every number in this README
+├── frontend/                 landing page and console (Vite, React, React Flow, GSAP)
+├── tests/                    unit tests (no network) and live integration tests
+├── deploy/
+│   ├── render/               hosted gateway: slim requirements and the build step
+│   ├── vercel-nli/           the NLI claim checker as a Vercel Python function
+│   └── docker/               Dockerfile and Compose for a local stack
+├── docs/                     architecture, results, deployment, model disclosure, demo script, Q&A
+├── .github/workflows/        CI (lint, types, tests, frontend build) and the keep-warm ping
+├── render.yaml               Render Blueprint for the gateway
+├── Makefile                  setup, data, oracle, train, sim, drift, bench, gateway, ui, test
+├── .env.example              every configuration variable, documented
+└── pyproject.toml
 ```
 
-## License
+Secrets live only in a local `.env` and in each host's secret settings; `.gitignore` keeps them, local databases,
+logs and build output out of the repository.
 
-MIT
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Engine | Python 3.11, LightGBM, scikit-learn, sentence-transformers (MiniLM), DeBERTa-v3 NLI, SymPy, Pint, NumPy |
+| Gateway | FastAPI, Uvicorn, server-sent events, SQLAlchemy + SQLite, Prometheus metrics, structlog |
+| Models | Qwen3 1.7B / 4B and Llama 3.2 3B on Ollama, Gemma 4 26B / 31B on the Gemini API, GPT-OSS 120B on Groq, Cohere Command A |
+| Website | Vite, React, TypeScript, React Flow, GSAP |
+| Hosting | Render (gateway), Vercel (website and the NLI function, ONNX Runtime), GitHub Actions (CI, keep-warm) |
+
+## Honest notes
+
+- **The hosted demo is not the benchmarked build.** The benchmark ran on a laptop with local Ollama models. The free
+  host has 512 MB and no GPU, so the hosted small models are replaced by Qwen3.8 27B on Groq, MiniLM and the NLI
+  checker run as ONNX exports, and private mode is refused. Every difference is listed in
+  [docs/deployment.md](docs/deployment.md).
+- **Some test labels came from a different model.** Groq's rate limit stopped part of the oracle labelling for the
+  strong-model routes; those rows were labelled by Gemma 4 31B instead. They feed only the ablations
+  ([details](docs/results.md#who-labelled-what)).
+- **Repair did not beat plain escalation on this split** (83.0% against 84.4% in the ablation, within noise). We
+  report it as measured.
+- **Two features came after the benchmark run:** the learner's live correction of route probabilities and the
+  certified answer cache. The benchmark turned both off, so the table measures the planner, gate and repair alone.
+- **The guarantee assumes calibration data looks like live traffic**, and with 141 to 282 calibration items, α below
+  0.08 cannot be certified; the gate reports that instead of pretending.
+- **Costs are equivalents.** The real bill was $0; each call is priced at its provider's published paid rate
+  ([`configs/pricing.yaml`](configs/pricing.yaml)).
+
+---
+
+<div align="center">
+Built for SNH'26 · AI track · 02SNH-AI-02 NeuroRoute · MIT licence
+</div>

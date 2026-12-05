@@ -16,10 +16,10 @@ const fX = (v: number) => `${v.toFixed(0)}%`;
 type SimRow = { policy: string; success: number; cost_per_1k: number; lat_mean_s: number; lat_p95_s: number; n: number };
 type Curve = { mean_p: number; frac_correct: number; n: number };
 type Final = {
-  rows: { system: string; success: number; success_ci: [number, number]; cost_per_1k: number; lat_mean_s: number; lat_p95_s: number }[];
+  rows: { system: string; n?: number; success: number; success_ci: [number, number]; cost_per_1k: number; lat_mean_s: number; lat_p95_s: number }[];
   slices?: Record<string, Record<string, number>>;
   ablations?: { name: string; success: number; cost_per_1k: number; lat_mean_s: number; note: string }[];
-  justenough?: { accepted_share: number; error_among_accepted: number | null };
+  justenough?: { accepted_share: number; error_among_accepted: number | null; route_mix?: Record<string, number> };
 };
 
 const MIXC: Record<string, string> = { T1: "#9be7ff", T1d: "#9be7ff", T1db: "#9be7ff", T2: "#6ff0c0", T3: "#c9b6ff", T4: "#c9b6ff", T5: "#c9b6ff", T7: "#ffb84d", T8: "#ff7a6b", T11: "#ff7a6b" };
@@ -91,8 +91,8 @@ export function Arena() {
           <div className="ar-pz">
             <Pareto pts={pts} />
             <aside>
-              <h4>What JustEnough chose{fin ? " (calibration replay, 279 questions)" : ""}</h4>
-              {sim?.mix ? <Mix mix={sim.mix} /> : <p className="small muted">Route mix appears after <code>make bench</code>.</p>}
+              <h4>What JustEnough chose{fin?.justenough?.route_mix ? ` (live test run, ${fin.rows[0]?.n ?? 150} questions)` : sim?.mix ? " (calibration replay)" : ""}</h4>
+              {fin?.justenough?.route_mix ? <Mix mix={fin.justenough.route_mix} /> : sim?.mix ? <Mix mix={sim.mix} /> : <p className="small muted">Route mix appears after <code>make bench</code>.</p>}
               <div className="ar-sticky paper paper--note">
                 <Tape className="ar-sticky__tape" />
                 <h4 className="hand-font">why it beats “always the best model”</h4>

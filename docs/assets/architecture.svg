@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" role="img" aria-labelledby="t d">
+  <title id="t">JustEnough AI: how one request is answered</title>
+  <desc id="d">A request enters an OpenAI-compatible gateway with an inference policy, passes a privacy guard, a need estimator and a planner, runs on the cheapest route that can clear the policy, is scored by reliability fusion and a Learn-then-Test gate, is repaired only where weak, and every outcome feeds a learning loop.</desc>
+  <defs>
+    <style>
+      .bg { fill: #080b0e; }
+      .card { fill: #10161a; stroke: #24313a; stroke-width: 1.5; }
+      .card-hi { fill: #0f1a17; stroke: #2f6b57; stroke-width: 1.5; }
+      .panel { fill: #0c1215; stroke: #24313a; stroke-width: 1.5; }
+      .h { font: 700 21px 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #eef3f5; }
+      .h2 { font: 700 17px 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #eef3f5; }
+      .s { font: 400 14px 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #9aa9b1; }
+      .sm { font: 400 12.5px 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #7d8c94; }
+      .m { font: 500 12.5px 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; fill: #9aa9b1; }
+      .mb { font: 700 13px 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+      .kick { font: 700 12px 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 2px; fill: #6ff0c0; }
+      .title { font: 800 38px 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #f4f8f9; letter-spacing: -0.5px; }
+      .big { font: 800 34px 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .num { font: 700 13px 'SF Mono', Menlo, Consolas, monospace; fill: #080b0e; }
+      .arrow { fill: none; stroke: #4b5d67; stroke-width: 2; }
+      .flow { fill: none; stroke: #6ff0c0; stroke-width: 2.2; stroke-dasharray: 7 9; animation: dash 1.4s linear infinite; }
+      .flow-amber { fill: none; stroke: #ffb84d; stroke-width: 2.2; stroke-dasharray: 7 9; animation: dash 1.4s linear infinite; }
+      .flow-sky { fill: none; stroke: #9be7ff; stroke-width: 2; stroke-dasharray: 3 8; animation: dash 2s linear infinite; }
+      .track { fill: #1a232a; }
+      .chip { fill: #141c21; stroke: #2a3841; stroke-width: 1; }
+      @keyframes dash { to { stroke-dashoffset: -32; } }
+      @keyframes pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .flow, .flow-amber, .flow-sky, .pulse { animation: none; } }
+    </style>
+    <marker id="a-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6ff0c0"/></marker>
+    <marker id="a-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ffb84d"/></marker>
+    <marker id="a-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9be7ff"/></marker>
+    <radialGradient id="glow" cx="78%" cy="0%" r="70%"><stop offset="0" stop-color="#6ff0c0" stop-opacity=".13"/><stop offset="1" stop-color="#6ff0c0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow2" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#ffb84d" stop-opacity=".07"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0 H0 V32" fill="none" stroke="#ffffff" stroke-opacity=".028"/></pattern>
+  </defs>
+
+  <!-- ground -->
+  <rect class="bg" width="1600" height="1080" rx="24"/>
+  <rect width="1600" height="1080" rx="24" fill="url(#grid)"/>
+  <rect width="1600" height="1080" rx="24" fill="url(#glow)"/>
+  <rect width="1600" height="1080" rx="24" fill="url(#glow2)"/>
+
+  <!-- header -->
+  <text x="48" y="62" class="kick">JUSTENOUGH AI · ARCHITECTURE</text>
+  <text x="48" y="106" class="title">Every request gets just enough compute, and a guarantee.</text>
+  <g transform="translate(1188 48)">
+    <rect width="364" height="62" rx="12" class="chip"/>
+    <line x1="20" y1="22" x2="52" y2="22" class="flow"/><text x="62" y="26" class="sm">request path</text>
+    <line x1="190" y1="22" x2="222" y2="22" class="flow-amber"/><text x="232" y="26" class="sm">repair loop</text>
+    <line x1="20" y1="44" x2="52" y2="44" class="flow-sky"/><text x="62" y="48" class="sm">learning from outcomes</text>
+  </g>
+
+  <!-- ROW 1: entry and planning -->
+  <!-- app -->
+  <g transform="translate(48 150)">
+    <rect width="190" height="128" rx="16" class="card"/>
+    <text x="20" y="38" class="h2">Your app</text>
+    <text x="20" y="62" class="s">any OpenAI client</text>
+    <rect x="20" y="80" width="150" height="30" rx="8" class="chip"/>
+    <text x="32" y="100" class="m">base_url → /v1</text>
+  </g>
+  <!-- gateway -->
+  <g transform="translate(278 150)">
+    <rect width="268" height="128" rx="16" class="card-hi"/>
+    <text x="20" y="38" class="h2">OpenAI-compatible gateway</text>
+    <text x="20" y="62" class="s">+ an Inference Policy per request</text>
+    <g class="m">
+      <rect x="20" y="78" width="54" height="30" rx="8" class="chip"/><text x="31" y="98">$ cap</text>
+      <rect x="80" y="78" width="54" height="30" rx="8" class="chip"/><text x="90" y="98">ms cap</text>
+      <rect x="140" y="78" width="44" height="30" rx="8" class="chip"/><text x="151" y="98" fill="#6ff0c0">α</text>
+      <rect x="190" y="78" width="60" height="30" rx="8" class="chip"/><text x="199" y="98">privacy</text>
+    </g>
+  </g>
+  <!-- privacy -->
+  <g transform="translate(586 150)">
+    <rect width="206" height="128" rx="16" class="card"/>
+    <circle cx="30" cy="32" r="13" fill="#6ff0c0"/><text x="25.5" y="37" class="num">1</text>
+    <text x="52" y="38" class="h2">Privacy guard</text>
+    <text x="20" y="66" class="s">PII detection (Luhn,</text>
+    <text x="20" y="86" class="s">Verhoeff); can only</text>
+    <text x="20" y="106" class="s">tighten the policy</text>
+  </g>
+  <!-- estimator -->
+  <g transform="translate(832 150)">
+    <rect width="266" height="128" rx="16" class="card"/>
+    <circle cx="30" cy="32" r="13" fill="#6ff0c0"/><text x="25.5" y="37" class="num">2</text>
+    <text x="52" y="38" class="h2">Need estimator</text>
+    <text x="20" y="66" class="s">P(success) for every route</text>
+    <text x="20" y="90" class="m">MiniLM · kNN memory</text>
+    <text x="20" y="110" class="m">LightGBM · isotonic</text>
+  </g>
+  <!-- planner -->
+  <g transform="translate(1138 150)">
+    <rect width="414" height="128" rx="16" class="card"/>
+    <circle cx="30" cy="32" r="13" fill="#6ff0c0"/><text x="25.5" y="37" class="num">3</text>
+    <text x="52" y="38" class="h2">Planner: the cheapest graph that fits</text>
+    <rect x="20" y="56" width="374" height="30" rx="8" class="chip"/>
+    <text x="32" y="76" class="m">p·V(risk) − λc·cost − λl·latency + rescue</text>
+    <text x="20" y="112" class="s">hard caps on cost, latency and privacy</text>
+  </g>
+
+  <!-- row 1 arrows -->
+  <path d="M238 214 H272" class="flow" marker-end="url(#a-mint)"/>
+  <path d="M546 214 H580" class="flow" marker-end="url(#a-mint)"/>
+  <path d="M792 214 H826" class="flow" marker-end="url(#a-mint)"/>
+  <path d="M1098 214 H1132" class="flow" marker-end="url(#a-mint)"/>
+  <!-- planner down into routes -->
+  <path d="M1250 278 V300 Q1250 310 1240 310 H540 Q530 310 530 320 V334" class="flow" marker-end="url(#a-mint)"/>
+
+  <!-- ROW 2: routes panel -->
+  <g transform="translate(48 340)">
+    <rect width="900" height="444" rx="18" class="panel"/>
+    <circle cx="34" cy="38" r="13" fill="#6ff0c0"/><text x="29.5" y="43" class="num">4</text>
+    <text x="58" y="44" class="h">Run the compiled route</text>
+    <text x="300" y="44" class="s">tools ∥ retrieval ∥ model ∥ verifier, as an async DAG</text>
+    <text x="640" y="80" class="sm">cost per call</text>
+    <text x="752" y="80" class="sm">test traffic (150)</text>
+
+    <!-- route rows: y = 96, 164, 232, 300, 368 ; height 60 -->
+    <!-- 1 tools -->
+    <g transform="translate(20 96)">
+      <rect width="860" height="60" rx="12" class="card"/>
+      <rect x="0" y="0" width="5" height="60" rx="2" fill="#6ff0c0"/>
+      <text x="22" y="26" class="h2">Tools</text>
+      <text x="22" y="47" class="sm">calculator · dates and units · typed database API</text>
+      <text x="400" y="26" class="m">on device</text>
+      <text x="400" y="46" class="m">exact answers</text>
+      <text x="620" y="36" class="mb" fill="#6ff0c0">$0</text>
+      <rect x="732" y="24" width="100" height="10" rx="5" class="track"/>
+      <rect x="732" y="24" width="18.7" height="10" rx="5" fill="#6ff0c0"/>
+      <text x="840" y="34" class="m" text-anchor="end" dx="12">28</text>
+    </g>
+    <!-- 2 small local -->
+    <g transform="translate(20 164)">
+      <rect width="860" height="60" rx="12" class="card"/>
+      <rect x="0" y="0" width="5" height="60" rx="2" fill="#9be7ff"/>
+      <text x="22" y="26" class="h2">Small model</text>
+      <text x="22" y="47" class="sm">Qwen3 1.7B</text>
+      <text x="400" y="26" class="m">Ollama, on the laptop</text>
+      <text x="400" y="46" class="m">never leaves the device</text>
+      <text x="620" y="36" class="mb" fill="#9be7ff">$0</text>
+      <rect x="732" y="24" width="100" height="10" rx="5" class="track"/>
+      <rect x="732" y="24" width="26.7" height="10" rx="5" fill="#9be7ff"/>
+      <text x="840" y="34" class="m" text-anchor="end" dx="12">40</text>
+    </g>
+    <!-- 3 rag + mid -->
+    <g transform="translate(20 232)">
+      <rect width="860" height="60" rx="12" class="card"/>
+      <rect x="0" y="0" width="5" height="60" rx="2" fill="#c9b6ff"/>
+      <text x="22" y="26" class="h2">Retrieval + mid model</text>
+      <text x="22" y="47" class="sm">BM25 + MiniLM hybrid search · Gemma 4 26B</text>
+      <text x="400" y="26" class="m">Gemini API</text>
+      <text x="400" y="46" class="m">free tier</text>
+      <text x="620" y="36" class="mb" fill="#c9b6ff">$</text>
+      <rect x="732" y="24" width="100" height="10" rx="5" class="track"/>
+      <rect x="732" y="24" width="4" height="10" rx="2" fill="#c9b6ff"/>
+      <text x="840" y="34" class="m" text-anchor="end" dx="12">2</text>
+    </g>
+    <!-- 4 strong -->
+    <g transform="translate(20 300)">
+      <rect width="860" height="60" rx="12" class="card"/>
+      <rect x="0" y="0" width="5" height="60" rx="2" fill="#ffb84d"/>
+      <text x="22" y="26" class="h2">Strong model</text>
+      <text x="22" y="47" class="sm">GPT-OSS 120B</text>
+      <text x="400" y="26" class="m">Groq</text>
+      <text x="400" y="46" class="m">free tier, failover chain</text>
+      <text x="620" y="36" class="mb" fill="#ffb84d">$$</text>
+      <rect x="732" y="24" width="100" height="10" rx="5" class="track"/>
+      <rect x="732" y="24" width="37.3" height="10" rx="5" fill="#ffb84d"/>
+      <text x="840" y="34" class="m" text-anchor="end" dx="12">56</text>
+    </g>
+    <!-- 5 full pipeline -->
+    <g transform="translate(20 368)">
+      <rect width="860" height="60" rx="12" class="card"/>
+      <rect x="0" y="0" width="5" height="60" rx="2" fill="#ff8a6b"/>
+      <text x="22" y="26" class="h2">Full pipeline</text>
+      <text x="22" y="47" class="sm">retrieval + 120B + Cohere verifier + NLI claim check</text>
+      <text x="400" y="26" class="m">Groq · Cohere · Vercel</text>
+      <text x="400" y="46" class="m">the "maximum" baseline</text>
+      <text x="620" y="36" class="mb" fill="#ff8a6b">$$$$</text>
+      <rect x="732" y="24" width="100" height="10" rx="5" class="track"/>
+      <rect x="732" y="24" width="16" height="10" rx="5" fill="#ff8a6b"/>
+      <text x="840" y="34" class="m" text-anchor="end" dx="12">24</text>
+    </g>
+  </g>
+
+  <!-- ROW 2 right column: reliability, gate, released -->
+  <g transform="translate(1238 340)">
+    <rect width="314" height="118" rx="16" class="card"/>
+    <circle cx="30" cy="32" r="13" fill="#6ff0c0"/><text x="25.5" y="37" class="num">5</text>
+    <text x="52" y="38" class="h2">Reliability fusion</text>
+    <text x="20" y="66" class="s">logprobs, agreement, verifier,</text>
+    <text x="20" y="86" class="s">NLI claims → one calibrated</text>
+    <text x="20" y="106" class="m">P(correct) · AUC 0.867</text>
+  </g>
+  <g transform="translate(1238 498)">
+    <rect width="314" height="128" rx="16" class="card-hi"/>
+    <circle cx="30" cy="32" r="13" fill="#6ff0c0"/><text x="25.5" y="37" class="num">6</text>
+    <text x="52" y="38" class="h2">Learn-then-Test gate</text>
+    <rect x="20" y="54" width="274" height="32" rx="8" class="chip"/>
+    <text x="34" y="75" class="m"><tspan fill="#eef3f5">release if</tspan> P(correct) ≥ τ(<tspan fill="#6ff0c0">α</tspan>)</text>
+    <text x="20" y="112" class="s">τ certified on held-out data</text>
+  </g>
+  <g transform="translate(1238 666)">
+    <rect width="314" height="118" rx="16" fill="#0f1f19" stroke="#6ff0c0" stroke-width="1.6"/>
+    <circle cx="30" cy="34" r="9" fill="#6ff0c0" class="pulse"/>
+    <text x="50" y="40" class="h2" fill="#6ff0c0">Answer released</text>
+    <text x="20" y="68" class="s">streamed to your app, with</text>
+    <text x="20" y="92" class="m">route · p_correct · cost</text>
+  </g>
+
+  <!-- routes -> reliability -->
+  <path d="M948 400 H1232" class="flow" marker-end="url(#a-mint)"/>
+  <!-- reliability -> gate -> released -->
+  <path d="M1395 458 V492" class="flow" marker-end="url(#a-mint)"/>
+  <path d="M1395 626 V660" class="flow" marker-end="url(#a-mint)"/>
+  <text x="1405" y="650" class="sm" fill="#6ff0c0">pass</text>
+
+  <!-- repair box (middle column) -->
+  <g transform="translate(986 530)">
+    <rect width="214" height="168" rx="16" fill="#1a1510" stroke="#6b4f25" stroke-width="1.5"/>
+    <circle cx="30" cy="32" r="13" fill="#ffb84d"/><text x="25.5" y="37" class="num">7</text>
+    <text x="52" y="38" class="h2">Diagnose</text>
+    <text x="52" y="58" class="h2">and repair</text>
+    <text x="20" y="88" class="s">fix only what is weak:</text>
+    <text x="20" y="108" class="s">re-retrieve, redo failing</text>
+    <text x="20" y="128" class="s">claims, hand off with a</text>
+    <text x="20" y="148" class="s">critique, or step up a tier</text>
+  </g>
+  <!-- gate -> repair (rejected) -->
+  <path d="M1238 570 H1206" class="flow-amber" marker-end="url(#a-amber)"/>
+  <text x="1212" y="596" class="sm" fill="#ffb84d">no</text>
+  <!-- repair -> routes (rerun) -->
+  <path d="M986 640 H954" class="flow-amber" marker-end="url(#a-amber)"/>
+
+  <!-- ROW 3: learning loop -->
+  <g transform="translate(48 824)">
+    <rect width="1504" height="110" rx="18" fill="#0b1418" stroke="#24434f" stroke-width="1.5"/>
+    <circle cx="34" cy="38" r="13" fill="#9be7ff"/><text x="29.5" y="43" class="num">8</text>
+    <text x="58" y="44" class="h">Keeps learning</text>
+    <text x="58" y="72" class="s">every outcome and audit</text>
+    <text x="58" y="92" class="s">updates the next decision</text>
+    <g class="m">
+      <rect x="300" y="26" width="206" height="58" rx="10" class="chip"/><text x="318" y="51" fill="#eef3f5">Thompson bandit</text><text x="318" y="71">8 × 6 arms</text>
+      <rect x="522" y="26" width="206" height="58" rx="10" class="chip"/><text x="540" y="51" fill="#eef3f5">kNN memory</text><text x="540" y="71">similar past requests</text>
+      <rect x="744" y="26" width="206" height="58" rx="10" class="chip"/><text x="762" y="51" fill="#eef3f5">Drift detection</text><text x="762" y="71">Page-Hinkley</text>
+      <rect x="966" y="26" width="236" height="58" rx="10" class="chip"/><text x="984" y="51" fill="#eef3f5">Certified answer cache</text><text x="984" y="71">repeat question → $0</text>
+      <rect x="1218" y="26" width="266" height="58" rx="10" class="chip"/><text x="1236" y="51" fill="#eef3f5">Shadow audits</text><text x="1236" y="71">spot-check released answers</text>
+    </g>
+  </g>
+  <!-- released -> learning -->
+  <path d="M1395 784 V818" class="flow-sky" marker-end="url(#a-sky)"/>
+  <!-- learning -> estimator (up the left edge) -->
+  <path d="M48 879 H30 Q24 879 24 873 V302 Q24 296 30 296 H955 Q965 296 965 290 V284" class="flow-sky" marker-end="url(#a-sky)"/>
+  <text x="40" y="318" class="sm" fill="#9be7ff">outcomes update the estimator</text>
+
+  <!-- footer: measured results -->
+  <g transform="translate(48 960)">
+    <text x="0" y="16" class="kick" fill="#7d8c94">MEASURED ON 150 HELD-OUT TEST QUESTIONS, LIVE THROUGH THE GATEWAY</text>
+    <text x="0" y="66" class="big" fill="#6ff0c0">87.3%</text>
+    <text x="118" y="54" class="s">correct, against 77.3%</text>
+    <text x="118" y="73" class="s">for the maximum pipeline</text>
+    <text x="370" y="66" class="big" fill="#ffb84d">32%</text>
+    <text x="448" y="54" class="s">of the maximum</text>
+    <text x="448" y="73" class="s">pipeline's cost</text>
+    <text x="640" y="66" class="big" fill="#9be7ff">68 / 150</text>
+    <text x="796" y="54" class="s">answered without</text>
+    <text x="796" y="73" class="s">any cloud model</text>
+    <text x="990" y="66" class="big" fill="#eef3f5">7.1%</text>
+    <text x="1084" y="54" class="s">error among gate-certified</text>
+    <text x="1084" y="73" class="s">answers (target α = 10%)</text>
+    <text x="1504" y="66" class="big" fill="#eef3f5" text-anchor="end">$0</text>
+    <text x="1504" y="92" class="sm" text-anchor="end">real bill: free tiers</text>
+  </g>
+</svg>

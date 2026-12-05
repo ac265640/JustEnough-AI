@@ -7,7 +7,7 @@ services:
     runtime: python
     plan: free
     region: singapore
-    buildCommand: pip install -r requirements-render.txt && pip install --no-deps -e . && python scripts/render_build.py
+    buildCommand: pip install -r deploy/render/requirements.txt && pip install --no-deps -e . && python deploy/render/build.py
     startCommand: JE_PORT=$PORT justenough-gateway
     healthCheckPath: /healthz
     autoDeploy: true

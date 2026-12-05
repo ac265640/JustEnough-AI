@@ -1,4 +1,15 @@
-# Python
+# ── Secrets: never committed ────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+!**/*secret*.md
+.render-key.sh
+
+# ── Python ──────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -6,16 +17,22 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+.hypothesis/
 .coverage
 htmlcov/
 
-# Secrets and local state
-.env
-.env.*
-!.env.example
+# ── Local state, caches and logs ────────────────────────────────────────
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.log
+*.bak
+.hf/
+artifacts/cache/
+data/oracle/gemini_era/
+
+# runs/ keeps only the reports behind the README's numbers, plus the demo cache
 runs/*
 !runs/*.md
 !runs/*.json
@@ -23,23 +40,21 @@ runs/*
 !runs/baselines/
 !runs/demo_cache.db
 runs/bench/*.parquet.tmp
-data/oracle/gemini_era/
-artifacts/cache/
 
-# Tooling
+# ── Frontend ────────────────────────────────────────────────────────────
+node_modules/
+dist/
+*.tsbuildinfo
+.vercel/
+frontend/.taste-skill/
+frontend/public/bench/
+
+# ── Presentation files (shared by link, not stored here) ───────────────
+*.pptx
+*.key.zip
+
+# ── Editors and OS ──────────────────────────────────────────────────────
 .claude/
 .DS_Store
 .idea/
 .vscode/
-
-# Frontend
-node_modules/
-frontend/dist/
-data/mock_db.sqlite
-
-# Frontend tooling
-frontend/.taste-skill/
-frontend/dist/
-frontend/node_modules/
-.render-key.sh
-.hf/

@@ -1,4 +1,4 @@
-"""Build step of the hosted demo (render.yaml): fetch the ONNX models, pre-compute the knowledge-base
+"""Build step of the hosted demo (render.yaml at the repository root): fetch the ONNX models, pre-compute the knowledge-base
 vectors and build the mock database, so the 512 MB instance starts without the embedding peak."""
 
 import os
