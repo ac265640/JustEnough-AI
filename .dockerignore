@@ -1,0 +1,11 @@
+.venv
+.git
+runs
+**/__pycache__
+.env
+.claude
+node_modules
+frontend/node_modules
+data/images
+data/splits
+data/oracle
