@@ -1,0 +1,4 @@
+# Python dependencies of the Vercel function api/nli.py (a Vercel project of its own: deploy/vercel-nli).
+onnxruntime==1.32.0
+tokenizers==0.23.3
+numpy==2.4.6

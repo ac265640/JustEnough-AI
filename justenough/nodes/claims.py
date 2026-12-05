@@ -32,6 +32,14 @@ SUPPORT_T = 0.5
 
 @lru_cache(maxsize=1)
 def get_nli() -> Any:
+    import os
+
+    from justenough.nodes.onnx_models import get_onnx_nli, get_remote_nli, use_onnx
+
+    if url := os.environ.get("JE_NLI_URL"):
+        return get_remote_nli(url)
+    if use_onnx():
+        return get_onnx_nli()
     from sentence_transformers import CrossEncoder
 
     model = CrossEncoder(NLI_MODEL, device="cpu")

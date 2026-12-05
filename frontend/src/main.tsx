@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import "./styles.css";
-import { getJSON } from "./api";
+import { API_BASE, getJSON } from "./api";
 import { Reveal } from "./bits/Reveal";
 import { useSpotlight } from "./bits/Spotlight";
 import { Arena } from "./views/Arena";
@@ -28,8 +28,12 @@ type Circuit = { provider: string; state: string; recent_failures: number; recen
 
 function Health() {
   const [circuits, setCircuits] = useState<Circuit[] | null>(null);
+  const [hosted, setHosted] = useState(false);
   useEffect(() => {
-    const load = () => getJSON<{ circuits: Record<string, Circuit> }>("/v1/status").then((s) => setCircuits(s ? Object.values(s.circuits) : null));
+    const load = () => getJSON<{ circuits: Record<string, Circuit>; hosted?: boolean }>("/v1/status").then((s) => {
+      setCircuits(s ? Object.values(s.circuits) : null);
+      if (s) setHosted(!!s.hosted);
+    });
     load();
     const t = setInterval(load, 6000);
     return () => clearInterval(t);
@@ -44,7 +48,10 @@ function Health() {
           {c.provider}
           <span>{c.recent_failures}/{c.recent_calls}</span>
         </div>
-      )) : <div className="small muted">Start the gateway: <code>make gateway</code></div>}
+      )) : API_BASE
+        ? <div className="small muted">Waking the free server. The first request after a quiet spell takes about a minute.</div>
+        : <div className="small muted">Start the gateway: <code>make gateway</code></div>}
+      {hosted && <p className="small muted health__note">Hosted demo: the laptop's local models are replaced by Qwen3.8 27B on Groq, and private mode is off. The benchmark ran the laptop build.</p>}
     </div>
   );
 }

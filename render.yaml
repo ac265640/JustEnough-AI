@@ -1,0 +1,29 @@
+# Render Blueprint for the hosted demo's gateway (free plan: 512 MB, sleeps after 15 idle minutes).
+# What differs from the laptop build is listed at the top of configs/render.yaml and in the README.
+# Secrets (model API keys) are set in the dashboard or through the API, never in this file.
+services:
+  - type: web
+    name: justenough-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements-render.txt && pip install --no-deps -e . && python scripts/render_build.py
+    startCommand: JE_PORT=$PORT justenough-gateway
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.11.11 }
+      - { key: JE_CONFIG, value: configs/render.yaml }
+      - { key: JE_LOCAL_RUNTIME, value: onnx }
+      - { key: JE_HOST, value: 0.0.0.0 }
+      - { key: JE_RESPONSE_CACHE, value: runs/demo_cache.db }
+      - { key: JE_RATE_PER_MIN, value: "30" }
+      - { key: HF_HOME, value: /opt/render/project/src/.hf }
+      - { key: JE_NLI_URL, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: GOOGLE_API_KEY, sync: false }
+      - { key: GOOGLE_API_KEY_SECONDARY, sync: false }
+      - { key: GOOGLE_API_KEY_3, sync: false }
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: GROQ_API_KEY_2, sync: false }
+      - { key: COHERE_API_KEY, sync: false }

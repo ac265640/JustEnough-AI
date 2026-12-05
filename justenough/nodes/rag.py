@@ -22,6 +22,8 @@ Signals: ``top1_score`` (cosine of best dense hit), ``mean_topk_score``,
 
 from __future__ import annotations
 
+import hashlib
+import os
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -122,12 +124,31 @@ def load_kb(name: str, root: Path = KB_ROOT) -> list[Chunk]:
     return chunks
 
 
+VEC_CACHE = Path(os.environ.get("JE_VEC_CACHE") or REPO_ROOT / "runs" / "kb_vectors")
+
+
+def _cached_matrix(texts: list[str], embedder: Embedder) -> np.ndarray:
+    """Chunk vectors, cached on disk by content hash. Embedding the wiki KB at start-up briefly needs
+    a few hundred MB on ONNX Runtime; a small host loads the vectors computed at build time instead."""
+    key = hashlib.sha256(("\x1f".join([getattr(embedder, "model_name", ""), *texts])).encode()).hexdigest()[:24]
+    path = VEC_CACHE / f"{key}.npy"
+    if path.exists():
+        return np.load(path)
+    mat = embedder.encode(texts)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.save(path, mat)
+    except OSError:
+        pass
+    return mat
+
+
 class HybridIndex:
     def __init__(self, chunks: list[Chunk], embedder: Embedder) -> None:
         self.chunks = chunks
         self.embedder = embedder
         self.bm25 = BM25Okapi([tokenize(c.title + " " + c.section + " " + c.text) for c in chunks])
-        self.matrix = embedder.encode([f"{c.section}. {c.text}" for c in chunks])
+        self.matrix = _cached_matrix([f"{c.section}. {c.text}" for c in chunks], embedder)
 
     def search(self, query: str, k: int = 5, trusted_only: bool = False, q_vec: np.ndarray | None = None) -> Retrieval:
         n = len(self.chunks)

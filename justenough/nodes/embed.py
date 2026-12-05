@@ -57,4 +57,6 @@ class Embedder:
 
 @lru_cache(maxsize=1)
 def get_embedder() -> Embedder:
-    return Embedder()
+    from justenough.nodes.onnx_models import OnnxEmbedder, use_onnx
+
+    return OnnxEmbedder() if use_onnx() else Embedder()  # type: ignore[return-value]

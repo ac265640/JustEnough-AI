@@ -38,6 +38,7 @@ from justenough.controller.controller import (
     plan_graph,
 )
 from justenough.core.config import REPO_ROOT
+from justenough.core.errors import PolicyViolation
 from justenough.core.logging import get_logger
 from justenough.core.policy import InferencePolicy
 from justenough.core.types import PrivacyLevel, Request, Trace
@@ -164,6 +165,10 @@ class Engine:
     async def complete(self, request: Request, policy: InferencePolicy, kb: str | None = None) -> dict[str, Any]:
         kb = kb if kb is not None else PRESET_KB.get(request.preset)
         request, policy, notes = self.tighten(request, policy)
+        if policy.privacy is PrivacyLevel.LOCAL_ONLY and not self.has_local_models:
+            # The hosted demo has no on-device models: refuse rather than send private text to a cloud model.
+            raise PolicyViolation("local_only privacy needs on-device models, and this deployment has none "
+                                  "(the hosted demo); run the gateway locally with Ollama for private requests")
         trace = Trace(trace_id=request.trace_id, request=request)
         self.rt.bus.emit("request_received", trace.trace_id, preset=request.preset, policy=policy.name)
         vec = get_embedder().encode(request.text)
@@ -298,8 +303,12 @@ class Engine:
     def recent(self, n: int = 50) -> list[dict[str, Any]]:
         return [r.payload | {"question": r.request.text[:200], "created": r.created} for r in list(self.traces.values())[-n:]][::-1]
 
+    @property
+    def has_local_models(self) -> bool:
+        return any(self.rt.router.role(r).local for r in self.rt.router.roles)
+
     def status(self) -> dict[str, Any]:
-        return {"cold_start": self.cold, "templates": self.estimator.templates,
+        return {"cold_start": self.cold, "hosted": not self.has_local_models, "templates": self.estimator.templates,
                 "gates": {str(a): {"tau": g.tau, "certified": g.certified} for a, g in self.gates.items()},
                 "circuits": self.rt.router.circuit_states(), "learner": self.learner.status(),
                 "bandit": self.learner.bandit.table()}

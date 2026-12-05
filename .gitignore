@@ -41,3 +41,5 @@ data/mock_db.sqlite
 frontend/.taste-skill/
 frontend/dist/
 frontend/node_modules/
+.render-key.sh
+.hf/
