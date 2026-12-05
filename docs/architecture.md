@@ -1,6 +1,6 @@
 # Architecture
 
-<p align="center"><img src="assets/architecture.svg" alt="JustEnough AI architecture: gateway, privacy guard, need estimator, planner, five routes from tools to the full pipeline, reliability fusion, Learn-then-Test gate, repair loop and learning loop" width="100%"/></p>
+<p align="center"><img src="assets/architecture.jpg" alt="JustEnough AI architecture: gateway, privacy guard, need estimator, planner, five routes from tools to the full pipeline, reliability fusion, Learn-then-Test gate, repair loop and learning loop" width="100%"/></p>
 
 JustEnough is one Python package ([`justenough/`](../justenough)) behind an OpenAI-compatible
 FastAPI gateway. A request is planned, run, scored, gated and, if needed, repaired, and its outcome

@@ -115,7 +115,7 @@ engine:
 
 ## Architecture
 
-<p align="center"><img src="docs/assets/architecture.svg" alt="JustEnough AI architecture: your app calls an OpenAI-compatible gateway with an inference policy; a privacy guard, need estimator and planner choose one of five routes (tools, small local model, retrieval plus mid model, strong model, full pipeline); reliability fusion and a Learn-then-Test gate release the answer or send it to diagnosis and repair; every outcome feeds a learning loop" width="100%"/></p>
+<p align="center"><img src="docs/assets/architecture.jpg" alt="JustEnough AI architecture drawn as a notebook flowchart: your app calls an OpenAI-compatible gateway with an inference policy; a privacy guard, need estimator and planner choose one of five routes (tools, small local model, retrieval plus mid model, strong model, full pipeline); reliability fusion and a Learn-then-Test gate release the answer or send it to diagnosis and repair; every outcome feeds a learning loop" width="100%"/></p>
 
 Design choices that matter:
 
