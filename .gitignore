@@ -21,6 +21,7 @@ runs/*
 !runs/*.json
 !runs/bench/
 !runs/baselines/
+!runs/demo_cache.db
 runs/bench/*.parquet.tmp
 data/oracle/gemini_era/
 artifacts/cache/

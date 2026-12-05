@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ask, feedback, ms, pct, replay, tidy, usd, type Completion, type Policy, type Route } from "../api";
+import { api, ask, feedback, ms, pct, replay, tidy, usd, type Completion, type Policy, type Route } from "../api";
 import { CountUp } from "../bits/CountUp";
 import { DecryptedText } from "../bits/DecryptedText";
 import { Reveal } from "../bits/Reveal";
@@ -191,7 +191,7 @@ export function CommandCenter() {
   function follow(tid: string) {
     feed.current?.close();
     let graphs = 0, heard = false;
-    const es = new EventSource("/v1/events");
+    const es = new EventSource(api("/v1/events"));
     feed.current = es;
     es.onmessage = (m) => {
       const ev = JSON.parse(m.data) as { type: string; trace_id: string; [k: string]: any };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getJSON, ms, usd } from "../api";
+import { api, getJSON, ms, usd } from "../api";
 import { CountUp } from "../bits/CountUp";
 import { Reveal } from "../bits/Reveal";
 import { ROUTE_NAME } from "../bits/RouteMap";
@@ -144,7 +144,7 @@ export function Ops() {
     load();
     const t = setInterval(load, 4000);
     getJSON<Drift>("/bench/drift_mock_db.json").then(setDrift);
-    es.current = new EventSource("/v1/events");
+    es.current = new EventSource(api("/v1/events"));
     es.current.onmessage = (m) => {
       const ev = JSON.parse(m.data) as Ev;
       if (["node_started", "node_finished"].includes(ev.type)) return;

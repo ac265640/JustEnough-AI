@@ -1,3 +1,9 @@
+/// <reference types="vite/client" />
+// The gateway's address. Empty in development (Vite proxies /v1 to :8000); in production
+// VITE_API_BASE points at the deployed backend, e.g. https://<user>-justenough.hf.space
+export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "").replace(/\/$/, "");
+export const api = (path: string) => (path.startsWith("/v1") ? API_BASE + path : path);
+
 // Thin client for the JustEnough gateway. All calls are same-origin (/v1/...);
 // Vite proxies them in development and nginx does in Docker.
 
@@ -103,7 +109,7 @@ export async function ask(question: string, policy: Policy, model = "justenough"
   const content: unknown = image
     ? [{ type: "text", text: question }, { type: "image_url", image_url: { url: image } }]
     : question;
-  const r = await fetch("/v1/chat/completions", {
+  const r = await fetch(api("/v1/chat/completions"), {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(traceId ? { "X-Request-Id": traceId } : {}) },
     body: JSON.stringify({ model, messages: [{ role: "user", content }], x_justenough: policy }),
@@ -114,7 +120,7 @@ export async function ask(question: string, policy: Policy, model = "justenough"
 }
 
 export async function replay(traceId: string, preset: string, policy: Record<string, unknown>) {
-  const r = await fetch("/v1/replay", {
+  const r = await fetch(api("/v1/replay"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ trace_id: traceId, preset, policy }),
@@ -124,7 +130,7 @@ export async function replay(traceId: string, preset: string, policy: Record<str
 }
 
 export async function feedback(traceId: string, correct: boolean) {
-  await fetch("/v1/feedback", {
+  await fetch(api("/v1/feedback"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ trace_id: traceId, correct }),
@@ -133,7 +139,7 @@ export async function feedback(traceId: string, correct: boolean) {
 
 export async function getJSON<T>(path: string): Promise<T | null> {
   try {
-    const r = await fetch(path);
+    const r = await fetch(api(path));
     // reports written by Python may carry NaN, which JSON.parse rejects
     return r.ok ? (JSON.parse((await r.text()).replace(/\bNaN\b/g, "null")) as T) : null;
   } catch {
