@@ -15,7 +15,7 @@ number in this repository comes from real runs stored under `runs/` and
 | L (large) | `gemma-4-31b-it` | Gemini API, free tier (keys rotated) | Gemma terms |
 | verifier | `command-a-03-2025` (Cohere family, not Gemma) | Cohere API, trial key (1,000 calls/month) | Cohere terms |
 | vlm | `gemini-3.5-flash-lite`, then `gemma-4-31b-it` | Gemini API, free tier | Gemini API terms; Gemma terms |
-| optional fallbacks | `mistral-small/large-latest`, `openai/gpt-oss-20b/120b`, `gemini-4-hydrogen` | Mistral free plan, Groq free plan, Gemini free tier, used only when their keys are set and have quota | provider terms |
+| optional fallbacks | `openai/gpt-oss-20b/120b`, `gemini-4-hydrogen` | Groq free plan, Gemini free tier, used only when their keys are set and have quota | Apache-2.0 weights; Gemini API terms |
 | embeddings | `sentence-transformers/all-MiniLM-L6-v2` | local | Apache-2.0 |
 | NLI claim check | `cross-encoder/nli-deberta-v3-small` | local | Apache-2.0 |
 
@@ -44,8 +44,9 @@ deterministic (`bench/graders.py`).
 * Google Gemini API, through its OpenAI-compatible endpoint
   (`generativelanguage.googleapis.com/v1beta/openai`), free tier.
 * Cohere API, OpenAI-compatible endpoint (`api.cohere.ai/compatibility/v1`), trial key.
-* Optional, only when a key is configured: Mistral API (`api.mistral.ai/v1`)
-  free Experiment plan; Groq API (`api.groq.com/openai/v1`) free plan.
+* Optional, only when a key is configured: Groq API (`api.groq.com/openai/v1`)
+  free plan. (Mistral was evaluated and dropped: its API no longer has a free
+  plan without pay-as-you-go billing.)
 * Ollama's local HTTP API (`/api/chat`).
 
 No other external service is called at runtime.

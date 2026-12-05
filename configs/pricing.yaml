@@ -51,26 +51,6 @@ models:
     verified_on: "2026-12-05"
     source: https://www.developersdigest.tech/models/command-a
 
-  # Mistral (free Experiment plan in use; paid rates for equivalent cost).
-  mistral/mistral-large-latest:
-    input_per_mtok: 0.50
-    output_per_mtok: 1.50
-    aliases: [mistral-large-2512]
-    verified_on: "2026-12-05"
-    source: https://mistral.ai/pricing/api/
-  mistral/mistral-small-latest:
-    input_per_mtok: 0.10
-    output_per_mtok: 0.30
-    aliases: [mistral-small-2506]
-    verified_on: "2026-12-05"
-    source: https://docs.mistral.ai/inference/pricing
-
-  mistral/magistral-small-latest:   # reasoning model for thinking requests (T5)
-    input_per_mtok: 0.50
-    output_per_mtok: 1.50
-    verified_on: "2026-12-05"
-    source: https://cloudprice.net/models/mistral/magistral-small-latest
-
   # Groq (free plan in use; paid rates for equivalent cost). Groq raised
   # gpt-oss prices on 2026-12-01; these are the raised rates.
   groq/openai/gpt-oss-120b:

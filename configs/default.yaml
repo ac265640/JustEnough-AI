@@ -38,15 +38,6 @@ providers:
     max_concurrency: 2
     min_interval_s: 3.1
     supports_logprobs: false
-  mistral:                      # optional free "Experiment" plan; used only if MISTRAL_API_KEY is set
-    kind: openai_compat
-    base_url: https://api.mistral.ai/v1
-    api_key_env: MISTRAL_API_KEY
-    timeout_s: 45
-    retries: 3
-    max_concurrency: 4
-    min_interval_s: 1.1
-    supports_logprobs: false
   groq:                         # optional free plan; used only if GROQ_API_KEY is set
     kind: openai_compat
     base_url: https://api.groq.com/openai/v1
@@ -80,13 +71,7 @@ roles:
     max_tokens: 1024            # Gemma 4 spends hidden thinking tokens before answering
     timeout_s: 60
     supports_reasoning_effort: false   # T5 differs by its larger thinking budget (max_tokens)
-    fallbacks: [M_mistral, M_groq, M_local]
-  M_mistral:
-    provider: mistral
-    model: mistral-small-latest
-    max_tokens: 768
-    timeout_s: 20
-    supports_reasoning_effort: false
+    fallbacks: [M_groq, M_local]
   M_groq:
     provider: groq
     model: openai/gpt-oss-20b
@@ -99,13 +84,7 @@ roles:
     max_tokens: 1536
     timeout_s: 60
     supports_reasoning_effort: false
-    fallbacks: [L_mistral, L_groq, L_gemini, M]
-  L_mistral:
-    provider: mistral
-    model: mistral-large-latest
-    max_tokens: 1024
-    timeout_s: 30
-    supports_reasoning_effort: false
+    fallbacks: [L_groq, L_gemini, M]
   L_groq:
     provider: groq
     model: openai/gpt-oss-120b
