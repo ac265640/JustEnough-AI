@@ -1,6 +1,5 @@
 node_modules
 dist
-public/bench/*.json
 tsconfig.tsbuildinfo
 .vercel
 .env*

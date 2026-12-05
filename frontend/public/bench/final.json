@@ -1,0 +1,225 @@
+{
+  "rows": [
+    {
+      "system": "JustEnough (balanced)",
+      "n": 150,
+      "success": 0.8733333333333333,
+      "success_ci": [
+        0.82,
+        0.9266666666666666
+      ],
+      "cost_per_1k": 0.5273253333333333,
+      "lat_mean_s": 2.90043,
+      "lat_p95_s": 22.762574999999988
+    },
+    {
+      "system": "Fixed-L",
+      "n": 150,
+      "success": 0.7,
+      "success_ci": [
+        0.6266666666666667,
+        0.7733333333333333
+      ],
+      "cost_per_1k": 0.10078113333333333,
+      "lat_mean_s": 8.368319232233286,
+      "lat_p95_s": 35.932777817250354
+    },
+    {
+      "system": "Fixed-M",
+      "n": 150,
+      "success": 0.6,
+      "success_ci": [
+        0.52,
+        0.6733333333333333
+      ],
+      "cost_per_1k": 0.06367860000000002,
+      "lat_mean_s": 9.473284591406701,
+      "lat_p95_s": 22.88995667895433
+    },
+    {
+      "system": "Fixed-Max-Local",
+      "n": 150,
+      "success": 0.58,
+      "success_ci": [
+        0.5,
+        0.66
+      ],
+      "cost_per_1k": 0.0,
+      "lat_mean_s": 23.448709539727083,
+      "lat_p95_s": 85.84870345000053
+    },
+    {
+      "system": "Fixed-Max",
+      "n": 150,
+      "success": 0.7733333333333333,
+      "success_ci": [
+        0.7133333333333334,
+        0.8333333333333334
+      ],
+      "cost_per_1k": 1.6402301333333336,
+      "lat_mean_s": 12.313294627993212,
+      "lat_p95_s": 44.846948767102255
+    },
+    {
+      "system": "Fixed-S",
+      "n": 150,
+      "success": 0.4866666666666667,
+      "success_ci": [
+        0.4066666666666667,
+        0.5666666666666667
+      ],
+      "cost_per_1k": 0.011153133333333334,
+      "lat_mean_s": 2.3014170605600035,
+      "lat_p95_s": 22.492328123005777
+    },
+    {
+      "system": "Heuristic",
+      "n": 150,
+      "success": 0.7533333333333333,
+      "success_ci": [
+        0.68,
+        0.82
+      ],
+      "cost_per_1k": 0.04881426666666666,
+      "lat_mean_s": 7.392614281626399,
+      "lat_p95_s": 22.97832209345033
+    }
+  ],
+  "slices": {
+    "grounded_qa": {
+      "JustEnough (balanced)": 0.6666666666666666,
+      "Fixed-L": 0.3333333333333333,
+      "Fixed-M": 0.4444444444444444,
+      "Fixed-Max-Local": 0.3333333333333333,
+      "Fixed-Max": 0.7037037037037037,
+      "Fixed-S": 0.2222222222222222,
+      "Heuristic": 0.7777777777777778
+    },
+    "high_risk": {
+      "JustEnough (balanced)": 0.75,
+      "Fixed-L": 0.65,
+      "Fixed-M": 0.5,
+      "Fixed-Max-Local": 0.5,
+      "Fixed-Max": 0.7,
+      "Fixed-S": 0.45,
+      "Heuristic": 0.55
+    },
+    "knowledge_mcq": {
+      "JustEnough (balanced)": 0.8695652173913043,
+      "Fixed-L": 0.9130434782608695,
+      "Fixed-M": 0.8260869565217391,
+      "Fixed-Max-Local": 0.6956521739130435,
+      "Fixed-Max": 0.9130434782608695,
+      "Fixed-S": 0.5652173913043478,
+      "Heuristic": 0.8260869565217391
+    },
+    "mock_db": {
+      "JustEnough (balanced)": 1.0,
+      "Fixed-L": 0.0,
+      "Fixed-M": 0.0,
+      "Fixed-Max-Local": 0.0,
+      "Fixed-Max": 0.0,
+      "Fixed-S": 0.0,
+      "Heuristic": 1.0
+    },
+    "multistep_math": {
+      "JustEnough (balanced)": 0.8947368421052632,
+      "Fixed-L": 0.9473684210526315,
+      "Fixed-M": 0.42105263157894735,
+      "Fixed-Max-Local": 0.8947368421052632,
+      "Fixed-Max": 0.9473684210526315,
+      "Fixed-S": 0.5789473684210527,
+      "Heuristic": 0.3684210526315789
+    },
+    "tool_math": {
+      "JustEnough (balanced)": 1.0,
+      "Fixed-L": 0.9444444444444444,
+      "Fixed-M": 0.8333333333333334,
+      "Fixed-Max-Local": 0.9444444444444444,
+      "Fixed-Max": 0.9444444444444444,
+      "Fixed-S": 0.5,
+      "Heuristic": 0.7777777777777778
+    },
+    "trivial": {
+      "JustEnough (balanced)": 1.0,
+      "Fixed-L": 1.0,
+      "Fixed-M": 1.0,
+      "Fixed-Max-Local": 1.0,
+      "Fixed-Max": 1.0,
+      "Fixed-S": 0.9444444444444444,
+      "Heuristic": 0.9444444444444444
+    },
+    "vision": {
+      "JustEnough (balanced)": 1.0,
+      "Fixed-L": 1.0,
+      "Fixed-M": 0.8888888888888888,
+      "Fixed-Max-Local": 0.0,
+      "Fixed-Max": 1.0,
+      "Fixed-S": 0.8888888888888888,
+      "Heuristic": 0.8888888888888888
+    }
+  },
+  "justenough": {
+    "accepted_share": 0.28,
+    "abstained_share": 0.0,
+    "error_among_accepted": 0.0714285714285714,
+    "route_mix": {
+      "T7": 56,
+      "T2": 40,
+      "T8": 24,
+      "T1db": 16,
+      "T1": 7,
+      "T1d": 5,
+      "T4": 2
+    },
+    "mean_replans": 0.08666666666666667,
+    "provider_or_http_errors": 0
+  },
+  "ablations": [
+    {
+      "name": "Full (planner + gate + repair)",
+      "n": 141,
+      "success": 0.8297872340425532,
+      "accepted": 0.3120567375886525,
+      "cost_per_1k": 0.42091042553191493,
+      "lat_mean_s": 33.14073194297868,
+      "note": "the system as shipped, replayed"
+    },
+    {
+      "name": "No repair (tier-only escalation)",
+      "n": 141,
+      "success": 0.8439716312056738,
+      "accepted": 0.3333333333333333,
+      "cost_per_1k": 0.44253432624113476,
+      "lat_mean_s": 35.42345141135433,
+      "note": "value of diagnosis-driven repair"
+    },
+    {
+      "name": "No planner (pure cascade from small)",
+      "n": 141,
+      "success": 0.5319148936170213,
+      "accepted": 0.09929078014184398,
+      "cost_per_1k": 0.028757517730496455,
+      "lat_mean_s": 6.382263709453575,
+      "note": "value of graph-level planning"
+    },
+    {
+      "name": "No controller (pure router)",
+      "n": 141,
+      "success": 0.8014184397163121,
+      "accepted": 1.0,
+      "cost_per_1k": 0.32542042553191486,
+      "lat_mean_s": 31.611618450673596,
+      "note": "value of the gate and repair loop"
+    },
+    {
+      "name": "Cheapest-first oracle (ceiling)",
+      "n": 141,
+      "success": 0.9432624113475178,
+      "accepted": 1.0,
+      "cost_per_1k": 0.01852624113475177,
+      "lat_mean_s": 3.1632840824253603,
+      "note": "upper bound over the labelled routes"
+    }
+  ]
+}

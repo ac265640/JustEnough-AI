@@ -47,7 +47,6 @@ dist/
 *.tsbuildinfo
 .vercel/
 frontend/.taste-skill/
-frontend/public/bench/
 
 # ── Presentation files (shared by link, not stored here) ───────────────
 *.pptx
