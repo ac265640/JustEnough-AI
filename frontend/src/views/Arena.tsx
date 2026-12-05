@@ -8,7 +8,7 @@ const f1 = (v: number) => `${v.toFixed(1)}%`;
 const fUsd = (v: number) => `$${v.toFixed(2)}`;
 const fX = (v: number) => `${v.toFixed(0)}%`;
 const AX = { fontSize: 11, fill: "#7f8d91" };
-const TIP = { background: "#151a1c", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, color: "#e8eef0" };
+const TIP = { background: "#0b1015", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, color: "#eef3f1" };
 
 // Benchmark Arena reads the JSON reports that `make bench` writes and
 // `make ui-data` copies into public/bench. Every number shown comes from a run.
@@ -76,9 +76,9 @@ export function Arena() {
                   const ours = String(props.payload.name).startsWith("JustEnough");
                   return (
                     <g>
-                      {ours && <circle cx={props.cx} cy={props.cy} r={14} fill="none" stroke="#8fd0c4" opacity={0.35} />}
-                      <circle cx={props.cx} cy={props.cy} r={ours ? 7 : 5} fill={ours ? "#8fd0c4" : "#151a1c"} stroke={ours ? "#8fd0c4" : "#b4c0c3"} strokeWidth={1.5} />
-                      {/^(JustEnough|Max|Oracle|Fixed-S|Heuristic)/.test(String(props.payload.name)) && <text x={props.cx + (String(props.payload.name).startsWith("Max") ? -11 : 11)} y={props.cy - 10} textAnchor={String(props.payload.name).startsWith("Max") ? "end" : "start"} fontSize={11} fill={ours ? "#8fd0c4" : "#7f8d91"}>{String(props.payload.name).replace(/ \(.*$/, "").replace(": RAG-L + verify", ", verified")}</text>}
+                      {ours && <circle cx={props.cx} cy={props.cy} r={14} fill="none" stroke="#6ff0c0" opacity={0.35} />}
+                      <circle cx={props.cx} cy={props.cy} r={ours ? 7 : 5} fill={ours ? "#6ff0c0" : "#0b1015"} stroke={ours ? "#6ff0c0" : "#b4c0c3"} strokeWidth={1.5} />
+                      {/^(JustEnough|Max|Oracle|Fixed-S|Heuristic)/.test(String(props.payload.name)) && <text x={props.cx + (String(props.payload.name).startsWith("Max") ? -11 : 11)} y={props.cy + (String(props.payload.name).startsWith("Max") ? 20 : -10)} textAnchor={String(props.payload.name).startsWith("Max") ? "end" : "start"} fontSize={11} fill={ours ? "#6ff0c0" : "#7f8d91"}>{String(props.payload.name).replace(/ \(.*$/, "").replace(": RAG-L + verify", ", verified")}</text>}
                     </g>
                   );
                 }} />
@@ -97,7 +97,7 @@ export function Arena() {
                 <YAxis type="number" domain={[0, 1]} tick={AX} />
                 <Tooltip contentStyle={TIP} />
                 <Line data={[{ mean_p: 0, frac_correct: 0 }, { mean_p: 1, frac_correct: 1 }]} dataKey="frac_correct" stroke="#4a5558" strokeDasharray="4 4" dot={false} />
-                <Line dataKey="frac_correct" stroke="#8fd0c4" strokeWidth={2} />
+                <Line dataKey="frac_correct" stroke="#6ff0c0" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           ) : <Missing what="The reliability report" cmd="make train" />}
@@ -148,7 +148,7 @@ export function Arena() {
             <thead><tr><th>Slice</th>{Object.keys(Object.values(fin.slices)[0] ?? {}).map((s) => <th key={s} className="num">{s}</th>)}</tr></thead>
             <tbody>{Object.entries(fin.slices).map(([slice, row]) => (
               <tr key={slice}><td>{slice}</td>{Object.values(row).map((v, i) => (
-                <td key={i} className="num" style={{ background: `rgba(143,208,196,${(v * 0.28).toFixed(2)})` }}>{pct(v)}</td>))}</tr>
+                <td key={i} className="num" style={{ background: `rgba(111,240,192,${(v * 0.28).toFixed(2)})` }}>{pct(v)}</td>))}</tr>
             ))}</tbody>
           </table>
         </div>

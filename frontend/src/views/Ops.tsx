@@ -6,7 +6,7 @@ import { Reveal } from "../bits/Reveal";
 
 const fInt = (v: number) => `${Math.round(v)}`;
 const AX = { fontSize: 11, fill: "#7f8d91" };
-const TIP = { background: "#151a1c", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, color: "#e8eef0" };
+const TIP = { background: "#0b1015", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, color: "#eef3f1" };
 
 type Status = {
   cold_start: boolean;
@@ -109,7 +109,7 @@ export function Ops() {
                 <Tooltip contentStyle={TIP} />
                 <Legend />
                 <Line dataKey="none" name="without learning ($/1k)" stroke="#4a5558" strokeWidth={2} />
-                <Line dataKey="learning" name="with learning ($/1k)" stroke="#8fd0c4" strokeWidth={2} />
+                <Line dataKey="learning" name="with learning ($/1k)" stroke="#6ff0c0" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           ) : <div className="empty">Run <code>make drift</code> to generate the drift experiment.</div>}
@@ -123,7 +123,7 @@ export function Ops() {
                 <tr key={c}><td>{c}</td>{ARMS.map((a) => {
                   const cell = st.bandit.find((b) => b.cluster === c && b.arm === a);
                   return <td key={a} className="num" title={cell ? `${cell.n_live} live outcomes` : "no data"}
-                             style={{ background: cell ? `rgba(143,208,196,${(cell.mean * 0.32).toFixed(2)})` : undefined }}>{cell ? cell.mean.toFixed(2) : "–"}</td>;
+                             style={{ background: cell ? `rgba(111,240,192,${(cell.mean * 0.32).toFixed(2)})` : undefined }}>{cell ? cell.mean.toFixed(2) : "–"}</td>;
                 })}</tr>
               ))}</tbody>
             </table></div>

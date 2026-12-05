@@ -1,26 +1,26 @@
 /* JustEnough console: the product window from the landing page, grown into an app.
-   Same tokens as the landing (putty #c3d7e5, teal #0f5257, mint #8fd0c4, Host Grotesk + JetBrains Mono),
-   on the dark ground the landing's hero window uses. */
+   Same tokens as the landing: night ground, mint for "just enough", amber for money,
+   coral for failure, Host Grotesk + JetBrains Mono. */
 :root {
-  --bg: #0d1011;
-  --bg-2: #111517;
-  --panel: #151a1c;
-  --panel-2: #1b2123;
+  --bg: #05070a;
+  --bg-2: #080c10;
+  --panel: #0b1015;
+  --panel-2: #10171d;
   --line: rgb(255 255 255 / 0.07);
   --line-2: rgb(255 255 255 / 0.12);
-  --ink: #e8eef0;
-  --ink-2: #b4c0c3;
-  --ink-3: #7f8d91;
+  --ink: #eef3f1;
+  --ink-2: #a9b5b8;
+  --ink-3: #75838a;
   --putty: #c3d7e5;
   --teal: #0f5257;
-  --mint: #8fd0c4;
-  --accent: #8fd0c4;
-  --accent-soft: rgb(143 208 196 / 0.12);
-  --warn: #e7b46a;
-  --warn-soft: rgb(231 180 106 / 0.12);
-  --bad: #f08a7e;
-  --bad-soft: rgb(240 138 126 / 0.12);
-  --good: #8fd0c4;
+  --mint: #6ff0c0;
+  --accent: #6ff0c0;
+  --accent-soft: rgb(111 240 192 / 0.1);
+  --warn: #ffb84d;
+  --warn-soft: rgb(255 184 77 / 0.12);
+  --bad: #ff7a6b;
+  --bad-soft: rgb(255 122 107 / 0.12);
+  --good: #6ff0c0;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
   --radius: 8px;
