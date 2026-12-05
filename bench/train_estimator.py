@@ -38,7 +38,7 @@ def load_oracle(split: str) -> pd.DataFrame:
     if not files:
         raise FileNotFoundError(f"no oracle tables for {split} in {ORACLE}")
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-    df = df[df["status"] != "provider_error"]
+    df = df[~df["status"].isin(["provider_error", "not_labelled"])]
     return df.drop_duplicates(["item_id", "template"], keep="last")
 
 

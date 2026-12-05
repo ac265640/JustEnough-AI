@@ -16,7 +16,13 @@ htmlcov/
 *.db
 *.db-wal
 *.db-shm
-runs/
+runs/*
+!runs/*.md
+!runs/*.json
+!runs/bench/
+!runs/baselines/
+runs/bench/*.parquet.tmp
+data/oracle/gemini_era/
 artifacts/cache/
 
 # Tooling

@@ -67,6 +67,7 @@ class ResolvedRole:
 class ModelRouter:
     failover: bool = True  # benchmark labelling turns role fallbacks off to measure each role as-is
     response_cache: Any = None  # optional ResponseCache (benchmark harness only)
+    cache_only: bool = False  # snapshot mode: a call not already recorded fails instead of going live
 
     def __init__(self, providers: dict[str, LLMProvider], roles: dict[str, RoleConfig]) -> None:
         missing = {r.provider for r in roles.values()} - providers.keys()
@@ -131,6 +132,8 @@ class ModelRouter:
                 if "<thought>" in hit.text or "<think>" in hit.text:  # recorded before thought-stripping existed
                     hit = dataclasses.replace(hit, text=strip_thought(hit.text))
                 return hit  # type: ignore[no-any-return]
+            if self.cache_only:
+                raise ProviderUnavailable(r.provider.name, "not recorded (cache-only snapshot)")
         if r.cfg.timeout_s is None:
             res = await r.provider.generate(messages, **kwargs)
         else:  # the role's cap applies per attempt, not to queueing or pacing

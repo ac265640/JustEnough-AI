@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import random
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -39,7 +40,29 @@ PROVIDER_ERRORS = ("ProviderError", "ProviderUnavailable", "ProviderTimeout", "c
 
 
 def load_split(name: str) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in (SPLITS / f"{name}.jsonl").read_text().splitlines() if line.strip()]
+    """Items of a split. ``JE_TEST_SUBSET=N`` evaluates on a stratified N-item subset of test.
+
+    The subset keeps each slice's share of the split (largest remainders),
+    is chosen with a fixed seed, and is reported wherever results are.
+    """
+    items = [json.loads(line) for line in (SPLITS / f"{name}.jsonl").read_text().splitlines() if line.strip()]
+    n = int(os.environ.get("JE_TEST_SUBSET", "0") or 0)
+    if name == "test" and 0 < n < len(items):
+        items = stratified_subset(items, n)
+    return items
+
+
+def stratified_subset(items: list[dict[str, Any]], n: int, seed: int = 2026) -> list[dict[str, Any]]:
+    by: dict[str, list[dict[str, Any]]] = {}
+    for it in items:
+        by.setdefault(it["slice"], []).append(it)
+    quota = {k: n * len(v) / len(items) for k, v in by.items()}
+    take = {k: int(q) for k, q in quota.items()}
+    for k in sorted(quota, key=lambda k: quota[k] - take[k], reverse=True)[: n - sum(take.values())]:
+        take[k] += 1
+    rng = random.Random(seed)
+    keep = {it["id"] for k, v in by.items() for it in rng.sample(v, take[k])}
+    return [it for it in items if it["id"] in keep]
 
 
 def to_request(item: dict[str, Any]) -> Request:
@@ -119,14 +142,14 @@ class Harness:
                         pn.params["kb"] = item["kb"]
                 res = await self.rt.runner.run(plan, req, trace, policy)
                 err = _provider_failure(trace, res)
-                if err is None or attempts >= 3:
+                if err is None or attempts >= 3 or "cache-only" in err:
                     break
                 await asyncio.sleep(2.0 * attempts + random.random())
             answer = res.answer
             ok = res.status != "failed" and grade(item, answer)
             return RunRow(
                 item["id"], item["slice"], split, system or template, template, ok, answer, res.cost_usd,
-                trace.total_shadow_cost_usd, critical_path_ms(plan, trace), res.status if err is None else "provider_error",
+                trace.total_shadow_cost_usd, critical_path_ms(plan, trace), res.status if err is None else ("not_labelled" if "cache-only" in err else "provider_error"),
                 err, len(res.heals), sum(1 for r in trace.node_results if r.signals.get("failed_over")), attempts,
                 {k: round(v, 5) for k, v in res.signals.items()},
             )

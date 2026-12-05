@@ -55,11 +55,13 @@ class _Progress:
         return r
 
 
-async def label(splits: list[str], limit: int | None, concurrency: int, only: list[str] | None = None) -> None:
+async def label(splits: list[str], limit: int | None, concurrency: int, only: list[str] | None = None,
+                cache_only: bool = False) -> None:
     rt = Runtime.from_settings()
     configure_logging("ERROR", json=False)
     await rt.start()
     h = Harness(rt, labelling=True, concurrency=concurrency)
+    rt.router.cache_only = cache_only
     for split in splits:
         items = load_split(split)[:limit] if limit else load_split(split)
         jobs = [(it, t) for it in items for t in templates_for(it, only)]
@@ -69,7 +71,7 @@ async def label(splits: list[str], limit: int | None, concurrency: int, only: li
         write_rows(list(rows), OUT / f"oracle_{split}{suffix}.parquet")
         st = Counter(r.status for r in rows)
         spend = sum(r.cost_usd for r in rows)
-        print(f"{split}: {len(rows)} rows, statuses {dict(st)}, real spend this pass ${spend:.4f}")
+        print(f"{split}: {len(rows)} rows, statuses {dict(st)}, equivalent cost this pass ${spend:.4f}")
     await rt.close()
 
 
@@ -79,8 +81,10 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--templates", nargs="*", help="label only these templates (partial table)")
+    ap.add_argument("--cache-only", action="store_true",
+                    help="snapshot: build the table from recorded responses only; unrecorded runs are marked not_labelled")
     a = ap.parse_args()
-    asyncio.run(label(a.splits, a.limit, a.concurrency, a.templates))
+    asyncio.run(label(a.splits, a.limit, a.concurrency, a.templates, a.cache_only))
 
 
 if __name__ == "__main__":
