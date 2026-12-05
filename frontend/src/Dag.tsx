@@ -52,11 +52,11 @@ export function Dag({ plans, runs }: { plans: PlanGraph[]; runs: NodeRun[] }) {
       }
       for (const e of p.edges)
         es.push({ id: `${row}:${e.src}-${e.dst}-${e.port}`, source: `${row}:${e.src}`, target: `${row}:${e.dst}`, label: e.port,
-                  labelStyle: { fontSize: 10, fill: "#8a9099" }, animated: row === plans.length - 1 });
+                  labelStyle: { fontSize: 10, fill: "#7f8d91" }, animated: row === plans.length - 1 });
       if (row > 0) {
         const prevOut = `${row - 1}:${plans[row - 1].output}`;
         es.push({ id: `repair-${row}`, source: prevOut, target: `${row}:${p.nodes[0].id}`, label: p.label,
-                  style: { strokeDasharray: "4 3", stroke: "#b45309" }, labelStyle: { fontSize: 10, fill: "#b45309" } });
+                  style: { strokeDasharray: "4 3", stroke: "#e7b46a" }, labelStyle: { fontSize: 10, fill: "#e7b46a" } });
       }
     });
     return { nodes: ns, edges: es };
@@ -67,7 +67,7 @@ export function Dag({ plans, runs }: { plans: PlanGraph[]; runs: NodeRun[] }) {
     <div className="dag">
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView proOptions={{ hideAttribution: true }}
                  nodesDraggable={false} nodesConnectable={false}>
-        <Background gap={18} color="#ebe9e2" />
+        <Background gap={18} color="#26302f" />
       </ReactFlow>
     </div>
   );

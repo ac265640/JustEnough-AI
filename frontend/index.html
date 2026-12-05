@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JustEnough: the AI gateway that right-sizes every request</title>
+<meta name="description" content="An OpenAI-compatible gateway that plans the cheapest chain of tools and models for each request, gates the answer against your error target and repairs it when it falls short.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JustEnough: the AI gateway that right-sizes every request">
+<meta property="og:description" content="Plans just enough compute per request, checks the answer before it ships, repairs it at the margin.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#c3d7e5">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #c3d7e5; --p-surface: #d0e0eb; --p-ink: #141414; --p-muted: #4a5068;
+  --p-accent: #0f5257; --p-accent-ink: #ffffff; --p-action: #0f5257; --p-action-ink: #ffffff;
+  --p-inv-bg: #141414; --p-inv-surface: #1e1f20; --p-inv-ink: #c3d7e5; --p-inv-muted: #808b94;
+  --p-inv-accent: #c3d7e5; --p-inv-accent-ink: #141414; --p-inv-action: #c3d7e5; --p-inv-action-ink: #141414;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/pipeline-board/fragment.css">
+<link rel="stylesheet" href="/assets/ui/slider/fragment.css">
+<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="/assets/ui/code/fragment.css">
+<link rel="stylesheet" href="/assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
+<style>
+/* the hero window: the console's request list beside one exchange (the client's own UI, drawn in HTML) */
+.jw { background: #121516; color: #e6ecee; border-radius: 10px; overflow: hidden; font: 400 14px/1.45 var(--font-text);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 40px 80px -36px rgb(8 30 33 / .7); }
+.jw__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(255 255 255 / .07); font-size: 13px; color: #93a2a6; }
+.jw__bar b { color: #eef3f4; font-weight: 500; }
+.jw__dots { display: flex; gap: 6px; } .jw__dots i { width: 10px; height: 10px; border-radius: 50%; background: #343b3d; }
+.jw__sp { flex: 1; }
+.jw__pol { font: 500 12px/1 var(--font-mono); padding: 5px 8px; border-radius: 6px; background: rgb(195 215 229 / .1); color: #c3d7e5; }
+.jw__body { display: grid; grid-template-columns: 270px 1fr; min-height: 420px; }
+.jw__list { border-right: 1px solid rgb(255 255 255 / .07); padding: 10px; display: grid; align-content: start; gap: 2px; }
+.jw__q { height: 34px; margin-bottom: 6px; border-radius: 7px; background: rgb(255 255 255 / .05); display: flex; align-items: center; padding: 0 10px; color: #7f8d91; font-size: 13px; }
+.jw__t { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 10px; border-radius: 7px; font-size: 13px; }
+.jw__t.is-on { background: rgb(255 255 255 / .07); }
+.jw__t b { font-weight: 500; color: #eef3f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jw__t code { font: 500 11px/1.6 var(--font-mono); color: #8fd0c4; }
+.jw__t span { grid-column: 1 / -1; color: #869599; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jw__chat { display: grid; gap: 10px; align-content: start; padding: 18px 20px; }
+.jw__me { justify-self: end; max-width: 80%; padding: 10px 14px; border-radius: 4px; background: #2a3538; color: #eef3f4; border-left: 2px solid #8fd0c4; }
+.jw__tool { display: flex; align-items: center; gap: 8px; font: 400 12.5px/1.4 var(--font-mono); color: #8fd0c4; }
+.jw__tool::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+.jw__bot { max-width: 86%; padding: 10px 14px; border-radius: 4px; background: #1f2527; }
+.jw__bot small { display: block; margin-top: 4px; font: 400 12px/1.4 var(--font-mono); color: #7f8d91; }
+.jw__acts { display: flex; gap: 8px; } .jw__acts span { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1.4 var(--font-mono); color: #8fd0c4; }
+.jw__acts svg { width: 14px; height: 14px; }
+@media (max-width: 1023px) { .jw__body { grid-template-columns: 220px 1fr; } }
+@media (max-width: 639px) { .jw__body { grid-template-columns: 1fr; } .jw__list, .jw__tool, .jw__bot small, .jw__pol { display: none; } .jw__chat { padding: 12px 14px; font-size: 13px; } }
+
+/* the console section: the request list beside the open request's run (app-frame recipe) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+
+/* the bento's one --p-h */
+#parts .panel { --p-h: 336px; }
+@media (max-width: 639px) { #parts .panel { --p-h: 220px; } }
+
+/* the guarantee split's frame */
+#guarantee .frame--split .stage { --fade-h: 64px; }
+@media (min-width: 1024px) { #guarantee .frame--split { aspect-ratio: auto; height: min(640px, calc(100svh - 220px)); } }
+/* the second bento row stretches to the screen's foot: its fragments sit lower in the taller panels */
+@media (min-width: 1024px) { #parts .grid:last-child .at-rise { --ay: clamp(40px, 12svh, 120px); } }
+/* body text near the ink: the palette's grey reads 5.4:1 on this ground */
+.hero--centred .hero__lead, .t-lead { color: #262b39; }
+.ground-inverse .t-lead { color: var(--ink); }
+.hero__window .jw :focus-visible { outline: 2px solid #ffffff !important; outline-offset: 2px; }
+@media (max-width: 639px) {
+  .nav__actions > .nav__link { display: none; }
+}
+@media (max-width: 420px) {
+  .nav:not(.is-open) .nav__actions { display: none !important; }
+  .nav:not(.is-open) .nav__toggle { margin-left: auto !important; }
+}
+@media (max-width: 640px) {
+  .faq-code { display: none; }
+  #parts .card > p, #parts .parts-ring { display: none; }
+  #guarantee .ui-term__t { display: none; }
+  #statement .mo-lt__type { font-size: 16vw; }
+}
+/* the name set across the .wrap */
+.close__word { font-size: clamp(56px, 17.2vw, 250px); line-height: 1.02; }
+
+/* the benchmark: a results table beside the cost and success chart */
+.bench-table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: var(--s-6); }
+.bench-table th { text-align: left; font: 500 13px/1.3 var(--font-text); color: var(--muted); padding: 0 0 10px; }
+.bench-table td { padding: 11px 0; border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); font-variant-numeric: tabular-nums; }
+.bench-table th:not(:first-child), .bench-table td:not(:first-child) { text-align: right; }
+.bench-table tr.is-ours td { font-weight: 600; color: var(--accent); }
+.bench-note { margin-top: var(--s-5); font-size: 14px; color: var(--muted); max-width: 56ch; }
+.pareto { position: relative; width: 100%; height: 100%; }
+.pareto svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pareto .ax { stroke: color-mix(in oklab, var(--ink) 22%, transparent); stroke-width: 1; }
+.pareto .gl { stroke: color-mix(in oklab, var(--ink) 9%, transparent); stroke-width: 1; }
+.pareto text { font: 400 12px var(--font-mono); fill: var(--muted); }
+.pareto .pt circle { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.pareto .pt text { fill: var(--ink); font: 500 12.5px var(--font-text); }
+.pareto .pt.is-ours circle { fill: var(--accent); stroke: var(--accent); }
+.pareto .pt.is-ours text { fill: var(--accent); font-weight: 600; }
+.pareto .pt.is-ours .ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .5; transform-box: fill-box; transform-origin: center; animation: pareto-ring 3.2s ease-out infinite; }
+@keyframes pareto-ring { from { transform: scale(1); opacity: .6; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pareto .pt.is-ours .ring { animation: none; } }
+@media (max-width: 639px) { .bench-table { font-size: 13px; } .bench-table .hide-sm { display: none; } }
+
+/* the statement moment */
+#statement .mo-lt__type { max-width: 15ch; }
+.faq-code { --p-h: 300px; margin-top: var(--s-6); background: var(--surface); }
+.faq-code::before, .faq-code::after { display: none; }
+@media (max-width: 639px) { .faq-code { --p-h: 220px; } }
+#statement .t-lead { max-width: 52ch; margin-top: var(--s-7); }
+</style>
+</head>
+<body>
+<!-- type: software (an AI gateway, a developer tool)
+     deal: hero centred, nav nav-mega, close close-word, footer footer-dark, rhythm surface-pairs, buttons solid, mark stack, ground sage
+     palette swap-pastels (a cool putty ground and a deep teal accent: an instrument-panel calm that lets the dark product window and the numbers lead)
+     type host (Host Grotesk + JetBrains Mono: the dealt first, Gabarito, is for consumer apps; this is a developer tool, so the quiet, exact pairing)
+     effect: gradient-mesh in the hero frame. moments: liquid-type (#statement), line-carries-colour (#benchmark, the surface band) -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>JustEnough</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#console">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Each request</p>
+              <a href="#console">Console<span>Every plan and its trace</span></a>
+              <a href="#parts">Planner<span>Cheapest route that clears α</span></a>
+              <a href="#parts">Repair<span>The cheapest fix for a miss</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Every answer</p>
+              <a href="#guarantee">Gate<span>An error rate you set</span></a>
+              <a href="#parts">Privacy<span>Card numbers stay local</span></a>
+              <a href="#benchmark">Benchmark<span>Against six fixed routes</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#guarantee">Guarantee</a></div>
+      <div class="nav__item"><a class="nav__link" href="#benchmark">Benchmark</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="https://github.com/ac265640/JustEnough-AI">Read the code</a>
+      <a class="btn btn--primary" href="/app.html#command">Try the live console</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#benchmark"><span>44% cheaper than the strongest route</span><span class="muted">279-question replay</span></a>
+        <h1 id="hero-h">The AI gateway that right-sizes every request</h1>
+        <p class="hero__lead">JustEnough plans the cheapest chain of tools and models likely to meet your error target, checks the answer before it ships and repairs it when it falls short.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/app.html#command">Try the live console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#benchmark">Read the benchmark</a></div>
+      </div>
+      <div class="hero__window" data-fx="gradient-mesh" data-fx-seed="11" data-fx-params='{"lines": 8, "speed": 0.05}' role="img" aria-label="The JustEnough console answering a GST question with a calculator and a small local model, accepted by the gate">
+        <div class="ly-piece jw" aria-hidden="true">
+          <div class="jw__bar"><span class="jw__dots"><i></i><i></i><i></i></span><span><b>Console</b> · requests</span><span class="jw__sp"></span><span class="jw__pol">balanced · α 0.08</span></div>
+          <div class="jw__body">
+            <div class="jw__list">
+              <div class="jw__q">Search requests</div>
+              <div class="jw__t is-on"><b>18% GST on ₹4,500</b><code>T1</code><span>Calculator, then qwen3 1.7B</span></div>
+              <div class="jw__t"><b>Capital of Australia</b><code>T2</code><span>qwen3 1.7B on the laptop</span></div>
+              <div class="jw__t"><b>Warranty on a refurbished laptop</b><code>T4</code><span>Retrieval, then Gemma 4 26B</span></div>
+              <div class="jw__t"><b>Refund without a receipt</b><code>T8</code><span>GPT-OSS 120B, Cohere verifier</span></div>
+            </div>
+            <div class="jw__chat" data-ly-steps="900">
+              <div class="jw__me">What is 18% GST on ₹4,500?</div>
+              <div class="jw__tool" data-step>plan: calculator → qwen3 1.7B · predicted 0.97</div>
+              <div class="jw__bot" data-step>GST is ₹810, so the total comes to ₹5,310.<small>local only · no cloud call</small></div>
+              <div class="jw__acts" data-step><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Accepted by the gate · 0.97 ≥ τ 0.90</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="console" aria-labelledby="console-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="console-h">The console shows every plan and its run</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">Pick a request and see the route the planner chose, each node it ran, what it cost and why the gate let the answer through.</p>
+          <a class="link" href="/app.html#command">Open the Command Center</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The console: a list of requests beside one request's run, from planning through retrieval, a medium model and the verifier to the gate" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Planned" data-work="Running" data-done="Accepted">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Console <i>/</i> <b>Requests</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>All<em>312</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Repaired<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Accepted</span>
+                <span class="ui-win__label">Policies</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>balanced</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>private</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Route</span><span>Request</span><span>Status</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">T4</span><span class="ui-win__who">Retrieval + Gemma</span><span class="ui-win__sub">Warranty on a refurbished laptop</span><span class="ui-win__st" data-st>Planned</span><span class="ui-win__age">2s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">T1</span><span class="ui-win__who">Calculator</span><span class="ui-win__sub">18% GST on ₹4,500</span><span class="ui-win__st" data-st>Planned</span><span class="ui-win__age">9s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">T8</span><span class="ui-win__who">Verified strong</span><span class="ui-win__sub">Refund without a receipt</span><span class="ui-win__st" data-st>Planned</span><span class="ui-win__age">14s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">T2</span><span class="ui-win__who">Small, local</span><span class="ui-win__sub">Card ending 4242 was charged twice</span><span class="ui-win__st is-you" data-st>Local only</span><span class="ui-win__age">21s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">T2</span><span class="ui-win__who">Small, local</span><span class="ui-win__sub">Capital of Australia</span><span class="ui-win__st is-done" data-st>Accepted</span><span class="ui-win__age">30s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">T1</span><span class="ui-win__who">Date tool</span><span class="ui-win__sub">Days between 3 March and 9 June</span><span class="ui-win__st is-done" data-st>Accepted</span><span class="ui-win__age">41s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">T7</span><span class="ui-win__who">Strong</span><span class="ui-win__sub">Why the sky is blue, in two lines</span><span class="ui-win__st is-done" data-st>Accepted</span><span class="ui-win__age">55s</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DB</span><span class="ui-win__who">Database query</span><span class="ui-win__sub">Open orders for account 1187</span><span class="ui-win__st is-done" data-st>Accepted</span><span class="ui-win__age">1m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">T6</span><span class="ui-win__who">Self-consistency</span><span class="ui-win__sub">Train leaves at 14:40, takes 3h 35m</span><span class="ui-win__st is-done" data-st>Accepted</span><span class="ui-win__age">1m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+            <div class="ui-pipe__head">
+              <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6"/></svg>
+              <span class="ui-pipe__repo">customer_support</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">balanced</code>
+              <span class="ui-pipe__run">T4</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-pipe__total"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.25M6.5 1.75h3"/></svg><span data-pipe-total>2.9s</span></span>
+              <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done="Accepted">Running</span>
+            </div>
+            <div class="ui-pipe__commit">
+              <span class="ui-avatar" data-tone="1">T4</span>
+              <span class="ui-pipe__msg">Is a refurbished laptop under warranty?</span>
+              <code class="ui-pipe__sha">p 0.91</code>
+              <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done="Replay">Cancel</button>
+            </div>
+            <ol class="ui-pipe__steps">
+              <li class="ui-pipe__step is-done" data-step="plan"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/python.svg" alt=""></span><span class="ui-pipe__nm">Plan</span></span><code class="ui-pipe__cmd">estimate 13 routes</code><span class="ui-pipe__time" data-time>0.1s</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step is-done" data-step="retrieve"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/ollama.svg" alt=""></span><span class="ui-pipe__nm">Retrieve</span></span><code class="ui-pipe__cmd">top 4 passages</code><span class="ui-pipe__time" data-time>0.2s</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step is-run" data-step="draft" style="--k:0.6"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/gemini.svg" alt=""></span><span class="ui-pipe__nm">Draft</span></span><code class="ui-pipe__cmd">Gemma 4 26B</code><span class="ui-pipe__time" data-time="1.9s">1.1s</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="verify"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/groq.svg" alt=""></span><span class="ui-pipe__nm">Claims</span></span><code class="ui-pipe__cmd">4 claims, 4 found</code><span class="ui-pipe__time" data-time="0.6s">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+              <li class="ui-pipe__step" data-step="gate"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/fastapi.svg" alt=""></span><span class="ui-pipe__nm">Gate</span></span><code class="ui-pipe__cmd">0.93 ≥ τ 0.90</code><span class="ui-pipe__time" data-time="0.1s">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+            </ol>
+            <div class="ui-pipe__log" aria-hidden="true">
+              <span class="ui-pipe__line" data-step="plan"><b>$</b>plan --policy balanced --alpha 0.08</span>
+              <span class="ui-pipe__line" data-step="plan">T2 p 0.41 · T4 p 0.91 · T8 p 0.94</span>
+              <span class="ui-pipe__line" data-step="plan">chose T4: best value above the floor</span>
+              <span class="ui-pipe__line" data-step="retrieve"><b>$</b>retrieve kb=customer_support k=4</span>
+              <span class="ui-pipe__line" data-step="retrieve">warranty_policy.md · trusted</span>
+              <span class="ui-pipe__line" data-step="retrieve">refurbished_terms.md · trusted</span>
+              <span class="ui-pipe__line is-on" data-step="draft"><b>$</b>generate role=M gemma-4-26b-a4b-it</span>
+              <span class="ui-pipe__line is-on" data-step="draft">grounded on 2 of 4 passages</span>
+              <span class="ui-pipe__line is-on" data-step="draft">412 tokens in, 96 out</span>
+              <span class="ui-pipe__line" data-step="verify"><b>$</b>claims --against passages</span>
+              <span class="ui-pipe__line" data-step="verify">12 months, parts and labour: found</span>
+              <span class="ui-pipe__line" data-step="verify">no claim from the forum post</span>
+              <span class="ui-pipe__line" data-step="gate"><b>$</b>gate --tau 0.90</span>
+              <span class="ui-pipe__line" data-step="gate">fused score 0.93: accept</span>
+              <span class="ui-pipe__line" data-step="gate">released to the caller</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="parts" aria-labelledby="parts-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="parts-h">The planner, the gate and three safeguards. <span class="muted">All of them run before your caller sees a word.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>The planner picks the cheapest route that clears α</h3>
+            <p>A trained estimator predicts each route's chance of success, cost and latency before any model runs.</p>
+            <div class="panel">
+              <div class="dg" data-diagram data-dg-still><script type="application/json">{"layout": "lanes", "alt": "One request goes to the planner, which weighs a calculator, Gemma 4 26B with retrieval and GPT-OSS 120B with a verifier.", "input": {"label": "Request", "icon": "ui:message-square", "sub": "/v1/chat"}, "core": {"label": "Planner", "icon": "python"}, "lanes": [{"label": "Calculator", "icon": "ui:calculator", "done": true, "sub": "p 0.97 · $0"}, {"label": "Gemma 4 26B", "icon": "gemini", "done": true, "sub": "p 0.91 · retrieval"}, {"label": "GPT-OSS 120B", "icon": "groq", "done": true, "sub": "p 0.94 · verified"}]}</script></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>The gate checks every answer</h3>
+            <p>An answer ships only above the threshold fitted to your α.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 288px; --ay: 40px">
+                <div class="ui ui-panel ui-slider" data-ui="slider">
+                  <div class="ui-slider__head">
+                    <span class="ui-slider__ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/></svg></span>
+                    <span class="ui-slider__name"><span class="ui-title">Policy</span><span class="ui-meta">X-JE-Alpha header</span></span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-slider__reset">Reset</span>
+                  </div>
+                  <div class="ui-slider__row">
+                    <div class="ui-slider__top"><span>Target error α</span><output data-slider-val>8</output></div>
+                    <div class="ui-slider__track" data-slider-track style="--v:0.27"><i class="ui-slider__fill"></i><i class="ui-slider__thumb"></i></div>
+                  </div>
+                  <div class="ui-slider__row">
+                    <div class="ui-slider__top"><span>Gate threshold τ</span><output>0.90</output></div>
+                    <div class="ui-slider__track" style="--v:0.9"><i class="ui-slider__fill"></i><i class="ui-slider__thumb"></i></div>
+                  </div>
+                  <div class="ui-slider__seg" role="group" aria-label="Policy">
+                    <span>Economy</span><span class="is-on">Balanced</span><span>Strict</span>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-4">
+          <h3>The repair loop fixes a rejected answer</h3>
+          <p>It adds the missing piece instead of resending to the biggest model.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ay: 32px">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Gate rejected the draft<time>now</time></span><span class="ui-note__body">Weak grounding, score 0.71</span></span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">T4</span><span class="ui-note__text"><span class="ui-note__title">Retrieval added<time>1s</time></span><span class="ui-note__body">Re-drafted on 4 passages</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Accepted at 0.93<time>2s</time></span><span class="ui-note__body">One repair, no tier escalation</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <h3>The privacy filter keeps card numbers local</h3>
+          <p>Checksum-checked card and Aadhaar numbers force local models only.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 300px; --ay: 32px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                  <div class="ui-title">Privacy rules</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>3 of 4 on</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Card numbers stay local</span><span class="ui-tg__sub">Luhn check first</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Card numbers stay local" tabindex="-1"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Aadhaar stays local</span><span class="ui-tg__sub">Verhoeff check first</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Aadhaar stays local" tabindex="-1"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Redact emails</span><span class="ui-tg__sub">Before any cloud call</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Redact emails" tabindex="-1"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Local verifier</span><span class="ui-tg__sub">llama3.2 3B</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Local verifier" tabindex="-1"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4 parts-ring">
+          <h3>Failover chains span four providers</h3>
+          <p>Every role is a chain across free tiers that ends on the laptop.</p>
+          <div class="panel">
+            <div class="dg" data-diagram data-dg-still><script type="application/json">{"layout": "ring", "alt": "The gateway sits in a ring of providers: Gemini, Groq, Cohere and Ollama.", "center": {"label": "Gateway", "icon": "fastapi"}, "ring": [{"label": "Gemini", "icon": "gemini"}, {"label": "Groq", "icon": "groq"}, {"label": "Cohere", "icon": "cohere"}, {"label": "Ollama", "icon": "ollama"}]}</script></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="statement" data-moment="liquid-type" aria-labelledby="statement-h">
+    <div class="wrap">
+      <h2 class="mo-lt__type" id="statement-h">Most requests never need the biggest model.</h2>
+      <p class="t-lead">In a replay of 279 held-out questions, 134 were answered by a calculator, a date tool, a database query or a 1.7B model on the laptop.</p>
+    </div>
+  </section>
+
+  <section class="section" id="guarantee" aria-labelledby="guarantee-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="guarantee-h">The gate promises an error rate, then measures it</h2>
+          <p class="t-lead">You set α, the share of wrong answers you accept. The gate's threshold is fitted on held-out data with Learn-then-Test, so the promise holds with 90% confidence.</p>
+          <ul class="stack-3 t-body">
+            <li>3.8% error among accepted answers at α 0.10</li>
+            <li>Calibration error 0.034 after isotonic fusion</li>
+            <li>Abstains when α cannot be certified</li>
+          </ul>
+          <a class="link" href="https://github.com/ac265640/JustEnough-AI#the-guarantee">Read the method</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="A terminal replaying the controller: alpha 0.10 and 0.15 certified at threshold 0.90 with 3.8% held-out error, alpha 0.20 at 13.8%, alpha 0.08 not certified">
+          <div class="stage stage--fade-br"><div class="at-rise to-edge" style="--w: 460px; --ay: 56px">
+            <div class="ui ui-panel ui-term" data-ui="terminal-run" aria-hidden="true">
+              <div class="ui-term__head">
+                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="ui-term__title">justenough</span>
+                <span class="ui-meta">zsh</span>
+                <span class="ui-spacer"></span>
+                <span class="ui-chip ui-chip--plain ui-term__branch"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="5.5" r="1.5"/><path d="M5 5v6M11 7c0 2.6-6 1.8-6 4"/></svg>main</span>
+              </div>
+              <div class="ui-term__screen" data-term-screen>
+                <div class="ui-term__track" data-term-track>
+                  <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/justenough</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>make replay</span></div>
+                  <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>4 of 4 targets</span></div>
+                  <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">α 0.08 · not certified</span><span class="ui-term__n">abstain</span><span class="ui-term__t">n 141</span></div>
+                  <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">α 0.10 · τ 0.90</span><span class="ui-term__n">err 3.8%</span><span class="ui-term__t">cov 36.9%</span></div>
+                  <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">α 0.20 · τ 0.625</span><span class="ui-term__n">err 13.8%</span><span class="ui-term__t">cov 92.2%</span></div>
+                  <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">α 0.30 · τ 0.30</span><span class="ui-term__n">err 19.1%</span><span class="ui-term__t">cov 100%</span></div>
+                  <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                  <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Certified</span><span class="ui-term__val">3 of 4</span><span class="ui-term__dim">(δ 0.1)</span></div>
+                  <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Held out</span><span class="ui-term__val">141 answers</span><span class="ui-term__dim">(cal-B)</span></div>
+                  <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Every certified α held</b></div>
+                  <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/justenough</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="benchmark" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="benchmark-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="benchmark-h">Benchmark against six fixed routes</h2>
+          <table class="bench-table">
+            <thead><tr><th>Route</th><th>Correct</th><th>Cost per 1k</th><th class="hide-sm">Mean latency</th></tr></thead>
+            <tbody>
+              <tr class="is-ours"><td>JustEnough</td><td>77.8%</td><td>$0.39</td><td class="hide-sm">1.4 s</td></tr>
+              <tr><td>Strongest, verified</td><td>76.0%</td><td>$0.70</td><td class="hide-sm">1.7 s</td></tr>
+              <tr><td>Heuristic router</td><td>71.0%</td><td>$0.04</td><td class="hide-sm">6.3 s</td></tr>
+              <tr><td>Retrieval + medium</td><td>67.0%</td><td>$0.06</td><td class="hide-sm">8.7 s</td></tr>
+              <tr><td>Strong only</td><td>64.9%</td><td>$0.10</td><td class="hide-sm">0.5 s</td></tr>
+              <tr><td>Medium only</td><td>55.2%</td><td>$0.06</td><td class="hide-sm">8.7 s</td></tr>
+              <tr><td>Small, local</td><td>43.0%</td><td>$0.00</td><td class="hide-sm">1.0 s</td></tr>
+            </tbody>
+          </table>
+          <p class="bench-note">An offline replay of stored outcomes on 279 calibration questions. Costs are equivalent cost at published paid rates; the build itself runs on free tiers.</p>
+        </div>
+        <div class="frame frame--split span-6 start-7" role="img" aria-label="Correct answers against cost per thousand requests: JustEnough at 77.8% for $0.39 sits above the strongest verified route at 76.0% for $0.70">
+          <div class="pareto" aria-hidden="true">
+            <svg viewBox="0 0 600 480" preserveAspectRatio="none">
+              <g transform="translate(64 32)">
+                <line class="gl" x1="0" y1="0" x2="500" y2="0"/><line class="gl" x1="0" y1="96" x2="500" y2="96"/><line class="gl" x1="0" y1="192" x2="500" y2="192"/><line class="gl" x1="0" y1="288" x2="500" y2="288"/>
+                <line class="ax" x1="0" y1="384" x2="500" y2="384"/><line class="ax" x1="0" y1="0" x2="0" y2="384"/>
+                <text x="-12" y="4" text-anchor="end">80%</text><text x="-12" y="100" text-anchor="end">70%</text><text x="-12" y="196" text-anchor="end">60%</text><text x="-12" y="292" text-anchor="end">50%</text><text x="-12" y="388" text-anchor="end">40%</text>
+                <text x="0" y="410">$0</text><text x="178" y="410" text-anchor="middle">$0.25</text><text x="357" y="410" text-anchor="middle">$0.50</text><text x="500" y="410" text-anchor="end">$0.70</text>
+                <text x="250" y="436" text-anchor="middle">cost per 1,000 requests</text>
+                <g class="pt"><circle cx="0" cy="355" r="6"/><text x="12" y="350">Small, local</text></g>
+                <g class="pt"><circle cx="41" cy="238" r="6"/><text x="52" y="234">Medium only</text></g>
+                <g class="pt"><circle cx="69" cy="145" r="6"/><text x="80" y="150">Strong only</text></g>
+                <g class="pt"><circle cx="42" cy="125" r="6"/><text x="54" y="122">Retrieval + medium</text></g>
+                <g class="pt"><circle cx="30" cy="86" r="6"/><text x="42" y="82">Heuristic router</text></g>
+                <g class="pt"><circle cx="500" cy="38" r="6"/><text x="488" y="62" text-anchor="end">Strongest, verified</text></g>
+                <g class="pt is-ours"><circle class="ring" cx="280" cy="21" r="7"/><circle cx="280" cy="21" r="7"/><text x="294" y="16">JustEnough</text></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="t-lead">What teams ask before they point their client at it.</p>
+          <a class="link" href="https://github.com/ac265640/JustEnough-AI/blob/main/docs/disclosure.md">Read the model disclosure</a>
+          <div class="panel faq-code" role="img" aria-label="Python code: the OpenAI client pointed at the JustEnough gateway with a balanced policy header">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 400px; --ay: 32px">
+              <div class="ui ui-panel ui-code" data-ui="code" aria-hidden="true">
+                <div class="ui-code__tabs">
+                  <span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>app.py</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>1 line</span>
+                </div>
+                <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">from</span> openai <span class="k">import</span> OpenAI</span>
+<span class="ui-code__ln" data-n="2">GATEWAY = <span class="n">"http://localhost:8000/v1"</span></span>
+<span class="ui-code__ln is-mark" data-n="3">client = <span class="f">OpenAI</span>(base_url=GATEWAY)</span>
+<span class="ui-code__ln" data-n="4">r = client.chat.completions.<span class="f">create</span>(</span>
+<span class="ui-code__ln" data-n="5">  model=<span class="n">"justenough"</span>,</span>
+<span class="ui-code__ln" data-n="6" data-note="The error target rides in a header.">  extra_headers={<span class="n">"X-JE-Alpha"</span>: <span class="n">"0.08"</span>},</span>
+<span class="ui-code__ln" data-n="7">  messages=msgs)</span></code></pre>
+                <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Changed: base_url points at the gateway.</span></div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Do I have to change my code?</h3><p>One line. Point the OpenAI client's base_url at the gateway; policies go in X-JE headers.</p></div>
+          <div class="faq__item"><h3>Which models does it use?</h3><p>qwen3 and llama3.2 on Ollama, Gemma 4 on the Gemini API, GPT-OSS on Groq and Cohere Command A as the verifier.</p></div>
+          <div class="faq__item"><h3>What does α mean?</h3><p>The share of wrong answers you accept among those the gate releases. At 0.08, at most 8%.</p></div>
+          <div class="faq__item"><h3>What if a provider goes down?</h3><p>The role moves to the next link of its chain. Every chain ends on a local model.</p></div>
+          <div class="faq__item"><h3>Is the cost real?</h3><p>The bill is $0 on free tiers. Costs shown are tokens priced at each model's published paid rate.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">The live console, on your laptop</h2><p class="t-lead">Free-tier keys, local models, every route traced.</p></div>
+        <a class="btn btn--primary" href="/app.html#command">Try the live console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">JustEnough</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>JustEnough</a>
+          <p class="footer__lede">An OpenAI-compatible gateway that plans compute per request.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#console">Console</a></li><li><a href="#parts">Planner</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Guarantee</h3><ul><li><a href="#guarantee">Method</a></li><li><a href="#parts">Privacy</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Benchmark</h3><ul><li><a href="#benchmark">Results</a></li><li><a href="/app.html#arena">Arena</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="https://github.com/ac265640/JustEnough-AI">GitHub</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 JustEnough AI, built for SNH'26</span>
+        <div class="socials"></div>
+        <span class="credits">Product names and logos are trademarks of their owners</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+<script type="module" src="/assets/diagrams/mount.js"></script>
+<script type="module" src="/src/landing.ts"></script>
+</body>
+</html>

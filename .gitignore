@@ -35,3 +35,8 @@ artifacts/cache/
 node_modules/
 frontend/dist/
 data/mock_db.sqlite
+
+# Frontend tooling
+frontend/.taste-skill/
+frontend/dist/
+frontend/node_modules/

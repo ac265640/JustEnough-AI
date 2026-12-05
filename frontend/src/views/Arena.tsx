@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { CartesianGrid, Label, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { getJSON, pct } from "../api";
+import { CountUp } from "../bits/CountUp";
+import { Reveal } from "../bits/Reveal";
+
+const f1 = (v: number) => `${v.toFixed(1)}%`;
+const fUsd = (v: number) => `$${v.toFixed(2)}`;
+const fX = (v: number) => `${v.toFixed(0)}%`;
+const AX = { fontSize: 11, fill: "#7f8d91" };
+const TIP = { background: "#151a1c", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, color: "#e8eef0" };
 
 // Benchmark Arena reads the JSON reports that `make bench` writes and
 // `make ui-data` copies into public/bench. Every number shown comes from a run.
@@ -35,37 +43,61 @@ export function Arena() {
     name: r.system ?? r.policy, x: r.cost_per_1k, y: r.success * 100, z: 1,
   }));
 
+  const rowsAll = (fin?.rows.map((r) => ({ name: r.system, success: r.success, cost: r.cost_per_1k })) ?? sim?.rows.map((r) => ({ name: r.policy, success: r.success, cost: r.cost_per_1k })) ?? []);
+  const je = rowsAll.find((r) => r.name.startsWith("JustEnough"));
+  const max = rowsAll.find((r) => r.name.startsWith("Max") || r.name.toLowerCase().includes("max"));
+  const v10 = ctl?.validity.find((v) => v.alpha === 0.1);
+  const fused = rel?.scorers?.[0];
+  const big = { fontSize: 30 };
+
   return (
-    <div className="grid">
+    <Reveal k="arena" className="grid">
+      {je && (
+        <div className="grid g4">
+          <div className="card"><h3>JustEnough, correct</h3><div className="kpi" style={{ padding: 0, background: "none" }}><b style={big}><CountUp value={je.success * 100} format={f1} /></b></div><div className="small muted">{fin ? "live test run" : "offline replay, cal split"}</div></div>
+          <div className="card"><h3>Cost per 1,000 requests</h3><div className="kpi" style={{ padding: 0, background: "none" }}><b style={big}><CountUp value={je.cost} format={fUsd} /></b></div><div className="small muted">equivalent cost, paid rates</div></div>
+          {max && <div className="card"><h3>Cheaper than the strongest route</h3><div className="kpi" style={{ padding: 0, background: "none" }}><b style={{ ...big, color: "var(--mint)" }}><CountUp value={(1 - je.cost / max.cost) * 100} format={fX} /></b></div><div className="small muted">{max.name}: {pct(max.success, 1)} correct</div></div>}
+          {v10 && <div className="card"><h3>Error among accepted, α 0.10</h3><div className="kpi" style={{ padding: 0, background: "none" }}><b style={big}><CountUp value={v10.heldout_risk_accepted * 100} format={f1} /></b></div><div className="small muted">held out{fused ? ` · AUC ${fused.auc.toFixed(3)}, ECE ${fused.ece.toFixed(3)}` : ""}</div></div>}
+        </div>
+      )}
       <div className="grid g2">
         <div className="card">
           <h3>Pareto: success vs cost per 1,000 requests</h3>
           {pareto.length ? (
             <ResponsiveContainer width="100%" height={300}>
               <ScatterChart margin={{ top: 10, right: 20, bottom: 30, left: 10 }}>
-                <CartesianGrid stroke="#ebe9e2" />
-                <XAxis type="number" dataKey="x" name="cost" unit="$" tick={{ fontSize: 11 }}><Label value="cost per 1k requests ($)" position="bottom" fontSize={11} /></XAxis>
-                <YAxis type="number" dataKey="y" name="success" unit="%" domain={["auto", 100]} tick={{ fontSize: 11 }} />
+                <CartesianGrid stroke="rgba(255,255,255,0.06)" />
+                <XAxis type="number" dataKey="x" name="cost" unit="$" tick={AX}><Label value="cost per 1k requests ($)" position="bottom" fontSize={11} /></XAxis>
+                <YAxis type="number" dataKey="y" name="success" unit="%" domain={[40, 100]} ticks={[40, 50, 60, 70, 80, 90, 100]} tick={AX} />
                 <ZAxis dataKey="z" range={[90, 90]} />
                 <Tooltip formatter={(v: number) => v.toFixed(3)} labelFormatter={() => ""} content={({ payload }) =>
-                  payload?.length ? <div className="card small"><b>{payload[0].payload.name}</b><br />{payload[0].payload.y.toFixed(1)}% · ${payload[0].payload.x.toFixed(4)}</div> : null} />
-                <Scatter data={pareto} fill="#0f766e" />
+                  payload?.length ? <div className="card small" style={{ padding: "8px 10px" }}><b>{payload[0].payload.name}</b><br />{payload[0].payload.y.toFixed(1)}% · ${payload[0].payload.x.toFixed(4)}</div> : null} />
+                <Scatter data={pareto} shape={(props: any) => {
+                  const ours = String(props.payload.name).startsWith("JustEnough");
+                  return (
+                    <g>
+                      {ours && <circle cx={props.cx} cy={props.cy} r={14} fill="none" stroke="#8fd0c4" opacity={0.35} />}
+                      <circle cx={props.cx} cy={props.cy} r={ours ? 7 : 5} fill={ours ? "#8fd0c4" : "#151a1c"} stroke={ours ? "#8fd0c4" : "#b4c0c3"} strokeWidth={1.5} />
+                      {/^(JustEnough|Max|Oracle|Fixed-S|Heuristic)/.test(String(props.payload.name)) && <text x={props.cx + (String(props.payload.name).startsWith("Max") ? -11 : 11)} y={props.cy - 10} textAnchor={String(props.payload.name).startsWith("Max") ? "end" : "start"} fontSize={11} fill={ours ? "#8fd0c4" : "#7f8d91"}>{String(props.payload.name).replace(/ \(.*$/, "").replace(": RAG-L + verify", ", verified")}</text>}
+                    </g>
+                  );
+                }} />
               </ScatterChart>
             </ResponsiveContainer>
           ) : <Missing what="The benchmark" cmd="make bench" />}
-          {!!pareto.length && <div className="small muted">{pareto.map((p) => p.name).join(" · ")}</div>}
+          {!!pareto.length && <div className="small muted">Hover a point for its route. Equivalent cost at published paid rates.</div>}
         </div>
         <div className="card">
           <h3>Reliability diagram (cal split, held out from fusion training)</h3>
           {rel ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={rel.curve} margin={{ top: 10, right: 20, bottom: 30, left: 10 }}>
-                <CartesianGrid stroke="#ebe9e2" />
-                <XAxis type="number" dataKey="mean_p" domain={[0, 1]} tick={{ fontSize: 11 }}><Label value="predicted P(correct)" position="bottom" fontSize={11} /></XAxis>
-                <YAxis type="number" domain={[0, 1]} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Line data={[{ mean_p: 0, frac_correct: 0 }, { mean_p: 1, frac_correct: 1 }]} dataKey="frac_correct" stroke="#c9c6bc" strokeDasharray="4 4" dot={false} />
-                <Line dataKey="frac_correct" stroke="#0f766e" strokeWidth={2} />
+                <CartesianGrid stroke="rgba(255,255,255,0.06)" />
+                <XAxis type="number" dataKey="mean_p" domain={[0, 1]} tick={AX}><Label value="predicted P(correct)" position="bottom" fontSize={11} /></XAxis>
+                <YAxis type="number" domain={[0, 1]} tick={AX} />
+                <Tooltip contentStyle={TIP} />
+                <Line data={[{ mean_p: 0, frac_correct: 0 }, { mean_p: 1, frac_correct: 1 }]} dataKey="frac_correct" stroke="#4a5558" strokeDasharray="4 4" dot={false} />
+                <Line dataKey="frac_correct" stroke="#8fd0c4" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           ) : <Missing what="The reliability report" cmd="make train" />}
@@ -116,7 +148,7 @@ export function Arena() {
             <thead><tr><th>Slice</th>{Object.keys(Object.values(fin.slices)[0] ?? {}).map((s) => <th key={s} className="num">{s}</th>)}</tr></thead>
             <tbody>{Object.entries(fin.slices).map(([slice, row]) => (
               <tr key={slice}><td>{slice}</td>{Object.values(row).map((v, i) => (
-                <td key={i} className="num" style={{ background: `rgba(15,118,110,${(v * 0.35).toFixed(2)})` }}>{pct(v)}</td>))}</tr>
+                <td key={i} className="num" style={{ background: `rgba(143,208,196,${(v * 0.28).toFixed(2)})` }}>{pct(v)}</td>))}</tr>
             ))}</tbody>
           </table>
         </div>
@@ -131,6 +163,6 @@ export function Arena() {
           </table>
         </div>
       )}
-    </div>
+    </Reveal>
   );
 }

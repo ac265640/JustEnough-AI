@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getJSON, ms, usd } from "../api";
+import { CountUp } from "../bits/CountUp";
+import { Reveal } from "../bits/Reveal";
+
+const fInt = (v: number) => `${Math.round(v)}`;
+const AX = { fontSize: 11, fill: "#7f8d91" };
+const TIP = { background: "#151a1c", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, color: "#e8eef0" };
 
 type Status = {
   cold_start: boolean;
@@ -49,15 +55,15 @@ export function Ops() {
   const clusters = st ? Array.from(new Set(st.bandit.map((b) => b.cluster))).sort((a, b) => a - b) : [];
 
   return (
-    <div className="grid">
+    <Reveal k="ops" className="grid">
       <div className="grid g3">
         <div className="card">
           <h3>Learning</h3>
           {st ? (
-            <div className="kpis" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <div className="kpi"><span>Outcomes learned</span><b>{st.learner.observed}</b></div>
-              <div className="kpi"><span>Memory size</span><b>{st.learner.memory_size}</b></div>
-              <div className="kpi"><span>Shadow catches</span><b>{st.learner.shadow_catches}</b></div>
+            <div className="kpis" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 0 }}>
+              <div className="kpi"><span>Outcomes learned</span><b><CountUp value={st.learner.observed} format={fInt} /></b></div>
+              <div className="kpi"><span>Memory size</span><b><CountUp value={st.learner.memory_size} format={fInt} /></b></div>
+              <div className="kpi"><span>Shadow catches</span><b><CountUp value={st.learner.shadow_catches} format={fInt} /></b></div>
               <div className="kpi"><span>Novel traffic</span><b>{(st.learner.drift.novel_share * 100).toFixed(0)}%</b></div>
             </div>
           ) : <div className="empty">Gateway not reachable.</div>}
@@ -81,7 +87,7 @@ export function Ops() {
         </div>
         <div className="card">
           <h3>Cost ledger (last {ledger.length} requests)</h3>
-          <div className="kpis" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <div className="kpis" style={{ gridTemplateColumns: "1fr 1fr", marginTop: 0 }}>
             <div className="kpi"><span>Real spend</span><b>{usd(spent)}</b></div>
             <div className="kpi"><span>Per request</span><b>{usd(ledger.length ? spent / ledger.length : 0)}</b></div>
           </div>
@@ -97,13 +103,13 @@ export function Ops() {
           {curve.length ? (
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={curve} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
-                <CartesianGrid stroke="#ebe9e2" />
-                <XAxis dataKey="window" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <CartesianGrid stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="window" tick={AX} />
+                <YAxis tick={AX} />
+                <Tooltip contentStyle={TIP} />
                 <Legend />
-                <Line dataKey="none" name="without learning ($/1k)" stroke="#8a9099" strokeWidth={2} />
-                <Line dataKey="learning" name="with learning ($/1k)" stroke="#0f766e" strokeWidth={2} />
+                <Line dataKey="none" name="without learning ($/1k)" stroke="#4a5558" strokeWidth={2} />
+                <Line dataKey="learning" name="with learning ($/1k)" stroke="#8fd0c4" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           ) : <div className="empty">Run <code>make drift</code> to generate the drift experiment.</div>}
@@ -111,16 +117,16 @@ export function Ops() {
         <div className="card">
           <h3>Bandit: posterior success by cluster × macro-arm</h3>
           {st && clusters.length ? (
-            <table>
+            <div className="scroll-x"><table>
               <thead><tr><th>Cluster</th>{ARMS.map((a) => <th key={a} className="num">{a}</th>)}</tr></thead>
               <tbody>{clusters.map((c) => (
                 <tr key={c}><td>{c}</td>{ARMS.map((a) => {
                   const cell = st.bandit.find((b) => b.cluster === c && b.arm === a);
                   return <td key={a} className="num" title={cell ? `${cell.n_live} live outcomes` : "no data"}
-                             style={{ background: cell ? `rgba(15,118,110,${(cell.mean * 0.4).toFixed(2)})` : undefined }}>{cell ? cell.mean.toFixed(2) : "–"}</td>;
+                             style={{ background: cell ? `rgba(143,208,196,${(cell.mean * 0.32).toFixed(2)})` : undefined }}>{cell ? cell.mean.toFixed(2) : "–"}</td>;
                 })}</tr>
               ))}</tbody>
-            </table>
+            </table></div>
           ) : <div className="empty">No bandit state yet.</div>}
         </div>
       </div>
@@ -145,6 +151,6 @@ export function Ops() {
           </div>
         </div>
       </div>
-    </div>
+    </Reveal>
   );
 }

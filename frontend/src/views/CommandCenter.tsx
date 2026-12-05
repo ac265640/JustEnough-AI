@@ -1,6 +1,33 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { ask, feedback, ms, pct, replay, usd, type Completion, type Policy, type Route } from "../api";
+import { CountUp } from "../bits/CountUp";
+import { DecryptedText } from "../bits/DecryptedText";
+import { Orbit } from "../bits/Orbit";
+import { Reveal } from "../bits/Reveal";
+import { Segmented } from "../bits/Segmented";
+import { ShinyText } from "../bits/ShinyText";
 import { Dag } from "../Dag";
+
+const fmtUsd = (v: number) => usd(v);
+const fmtMs = (v: number) => ms(v);
+const fmtPct = (v: number) => pct(v);
+
+function Gauge({ p, tau }: { p: number; tau: number | null | undefined }) {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (bar.current) gsap.fromTo(bar.current, { width: "0%" }, { width: `${p * 100}%`, duration: 1.1, ease: "power3.out" });
+  }, [p]);
+  return (
+    <div className="gauge" role="img" aria-label={`Predicted correctness ${pct(p)} against threshold ${tau ?? "none"}`}>
+      <i ref={bar} />{tau !== null && tau !== undefined && <b style={{ left: `${tau * 100}%` }} />}
+    </div>
+  );
+}
+
+function Range({ value, min, max, step, onChange, label }: { value: number; min: number; max: number; step: number; onChange: (v: number) => void; label: string }) {
+  return <input type="range" aria-label={label} min={min} max={max} step={step} value={value} style={{ ["--fill" as string]: `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(+e.target.value)} />;
+}
 
 const DEMOS: { label: string; q: string; domain?: string; image?: string }[] = [
   { label: "Simple", q: "What is the capital of Australia?" },
@@ -56,7 +83,7 @@ function Routes({ chosen, others }: { chosen: Route; others: Route[] }) {
         {[chosen, ...others].map((r, i) => (
           <tr key={r.route} className={i === 0 ? "chosen" : r.feasible ? "" : "rejected"}>
             <td className="mono">{r.route}{i === 0 ? " ✓" : ""}</td>
-            <td className="num" title={r.p_source}>{pct(r.p_success)}</td>
+            <td className="num" title={r.p_source}><span className="pbar"><i style={{ width: `${r.p_success * 100}%` }} /></span>{pct(r.p_success)}</td>
             <td className="num">{usd(r.est_cost_usd)}</td>
             <td className="num">{ms(r.est_latency_ms)} / {ms(r.est_latency_p95_ms)}</td>
             <td className="num">{r.utility < -1e8 ? "–" : r.utility.toFixed(3)}</td>
@@ -109,37 +136,38 @@ export function CommandCenter() {
     <div className="grid side">
       <div className="grid">
         <div className="card">
-          <h3>Playground</h3>
+          <h3>Request<span className="sp" />{image && <span className="badge ok">invoice image attached</span>}</h3>
+          <div className="composer">
+            <textarea aria-label="Question" value={q} onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !busy) run(false); }} />
+            <div className="composer__bar">
+              <span className="small muted">{domain ? `knowledge: ${domain.replace("_", " ")}` : "no knowledge base"}</span>
+              <span className="sp" />
+              <button className="btn" disabled={busy} onClick={() => run(false)}>{busy ? <ShinyText>Planning…</ShinyText> : <>Run <kbd>⌘↵</kbd></>}</button>
+            </div>
+          </div>
+          <label>Try a demo</label>
           <div className="chips">
             {DEMOS.map((d) => (
-              <button key={d.label} className="chip" onClick={() => { setQ(d.q); setDomain(d.domain ?? ""); setImage(d.image); }}>{d.label}</button>
+              <button key={d.label} className={`chip ${q === d.q ? "is-on" : ""}`} onClick={() => { setQ(d.q); setDomain(d.domain ?? ""); setImage(d.image); }}>{d.label}</button>
             ))}
           </div>
-          <label>Question{image ? " (with invoice image)" : ""}</label>
-          <textarea value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="grid g2" style={{ gap: 10 }}>
-            <div>
-              <label>Policy preset</label>
-              <select value={preset} onChange={(e) => setPreset(e.target.value)}>{PRESETS.map((p) => <option key={p}>{p}</option>)}</select>
-            </div>
-            <div>
-              <label>Knowledge domain</label>
-              <select value={domain} onChange={(e) => setDomain(e.target.value)}>
-                <option value="">none</option><option value="customer_support">customer support</option>
-                <option value="clinical">clinical</option><option value="fintech">fintech</option><option value="general_kb">wiki</option>
-              </select>
-            </div>
-          </div>
-          <label>Target error among accepted answers (alpha): <b className="num">{alpha.toFixed(2)}</b></label>
-          <input type="range" min={0.03} max={0.3} step={0.01} value={alpha} onChange={(e) => setAlpha(+e.target.value)} />
-          <label>Cost cap per request: <b className="num">${cap.toFixed(4)}</b></label>
-          <input type="range" min={0.0001} max={0.05} step={0.0001} value={cap} onChange={(e) => setCap(+e.target.value)} />
-          <label className="row"><input type="checkbox" checked={abstain} onChange={(e) => setAbstain(e.target.checked)} /> allow abstaining</label>
-          <div className="row" style={{ marginTop: 12 }}>
-            <button className="btn" disabled={busy} onClick={() => run(false)}>{busy ? "Running…" : "Run"}</button>
-            <button className="btn ghost" disabled={busy} onClick={() => run(true)}>Run vs fixed max pipeline</button>
-          </div>
+          <button className="btn ghost" style={{ marginTop: 16, width: "100%", justifyContent: "center" }} disabled={busy} onClick={() => run(true)}>Run beside the fixed maximum pipeline</button>
           {err && <p className="small" style={{ color: "var(--bad)" }}>{err}</p>}
+        </div>
+        <div className="card">
+          <h3>Policy</h3>
+          <Segmented label="Policy preset" options={PRESETS} value={preset} onChange={setPreset} />
+          <label>Target error among accepted answers, α <b className="num" style={{ float: "right" }}>{alpha.toFixed(2)}</b></label>
+          <Range label="Target error alpha" min={0.03} max={0.3} step={0.01} value={alpha} onChange={setAlpha} />
+          <label>Cost cap per request <b className="num" style={{ float: "right" }}>${cap.toFixed(4)}</b></label>
+          <Range label="Cost cap per request" min={0.0001} max={0.05} step={0.0001} value={cap} onChange={setCap} />
+          <label>Knowledge base</label>
+          <select value={domain} onChange={(e) => setDomain(e.target.value)}>
+            <option value="">none</option><option value="customer_support">customer support</option>
+            <option value="clinical">clinical</option><option value="fintech">fintech</option><option value="general_kb">wiki</option>
+          </select>
+          <label className="row" style={{ marginTop: 14 }}><input type="checkbox" checked={abstain} onChange={(e) => setAbstain(e.target.checked)} /> Allow abstaining when α cannot be met</label>
         </div>
         {x && (
           <div className="card">
@@ -149,10 +177,10 @@ export function CommandCenter() {
             {x.notes?.map((n) => <p className="small" key={n} style={{ color: "var(--warn)" }}>{n}</p>)}
             {!!x.estimate?.neighbours?.length && (
               <>
-                <h3 style={{ marginTop: 14 }}>Similar past requests</h3>
+                <h3 style={{ marginTop: 16 }}>Similar past requests</h3>
                 {x.estimate.neighbours.map((nb) => (
-                  <div className="small" key={nb.id} style={{ marginBottom: 6 }}>
-                    <span className="num muted">{nb.sim.toFixed(2)}</span> {nb.text}
+                  <div className="small" key={nb.id} style={{ marginBottom: 8 }}>
+                    <span className="num" style={{ color: "var(--mint)" }}>{nb.sim.toFixed(2)}</span> {nb.text}
                     <div className="muted mono">{Object.entries(nb.outcomes).map(([t, v]) => `${t}:${v ? "✓" : "✗"}`).join("  ")}</div>
                   </div>
                 ))}
@@ -163,80 +191,89 @@ export function CommandCenter() {
       </div>
 
       <div className="grid">
-        {!x && <div className="card"><div className="empty">Pick a demo or type a question, then Run.</div></div>}
+        {!x && (
+          <div className="card hello">
+            <Orbit />
+            <div style={{ position: "relative" }}>
+              <span className="pill">{busy ? <ShinyText>estimating 13 routes</ShinyText> : "waiting for a request"}</span>
+              <h2>Pick a demo, then Run</h2>
+              <p>The planner scores every route before a model runs. Its choice, the graph it executed and the gate's verdict appear here.</p>
+            </div>
+          </div>
+        )}
         {x && (
-          <div className="card">
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <h2>Answer</h2>
-              {status && <span className={`badge ${status[0]}`}>{status[1]}</span>}
+          <Reveal k={x.trace_id} className="grid">
+            <div className="card">
+              <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+                <span className="pill">route <DecryptedText text={x.route} /></span>
+                {status && <span className={`badge ${status[0]}`}>{status[1]}</span>}
+              </div>
+              <div className="answer">{res!.answer}</div>
+              <div className="kpis">
+                <div className="kpi"><span>Equivalent cost</span><b><CountUp value={x.cost_usd} format={fmtUsd} /></b></div>
+                <div className="kpi"><span>Latency</span><b><CountUp value={x.latency_ms} format={fmtMs} /></b></div>
+                <div className="kpi"><span>P(correct)</span><b><CountUp value={x.p_correct ?? 0} format={fmtPct} /></b></div>
+                <div className="kpi"><span>Repairs</span><b>{x.replans?.length ?? 0}</b></div>
+              </div>
+              {x.tau !== undefined && x.p_correct !== undefined && (
+                <div className="small muted" style={{ marginTop: 18 }}>
+                  Gate threshold τ {x.tau === null ? "not certified" : x.tau.toFixed(3)} for α {x.alpha}
+                  <Gauge p={x.p_correct ?? 0} tau={x.tau} />
+                </div>
+              )}
+              <div className="row" style={{ marginTop: 12 }}>
+                <span className="small muted">Was this right?</span>
+                <button className="chip" onClick={() => feedback(x.trace_id, true)}>Yes</button>
+                <button className="chip" onClick={() => feedback(x.trace_id, false)}>No</button>
+                <span className="small muted mono" style={{ marginLeft: "auto" }}>{x.trace_id}</span>
+              </div>
             </div>
-            <div className="answer">{res!.answer}</div>
-            <div className="kpis">
-              <div className="kpi"><span>Route</span><b>{x.route}</b></div>
-              <div className="kpi"><span>Real cost</span><b>{usd(x.cost_usd)}</b></div>
-              <div className="kpi"><span>Latency</span><b>{ms(x.latency_ms)}</b></div>
-              <div className="kpi"><span>P(correct)</span><b>{pct(x.p_correct)}</b></div>
-            </div>
-            {x.tau !== undefined && x.p_correct !== undefined && (
-              <div className="small muted" style={{ marginTop: 10 }}>
-                Gate threshold τ = {x.tau === null ? "not certified" : x.tau.toFixed(3)} for alpha {x.alpha}
-                <div className="gauge"><i style={{ width: `${(x.p_correct ?? 0) * 100}%` }} />{x.tau !== null && <b style={{ left: `${(x.tau ?? 1) * 100}%` }} />}</div>
+            {fixed && (
+              <div className="card">
+                <h3>Beside the fixed maximum pipeline ({fixed.x.route})</h3>
+                <div className="grid g2">
+                  <div><div className="small" style={{ color: "var(--mint)" }}>JustEnough</div><div className="answer small">{res!.answer}</div>
+                    <div className="small mono muted">{usd(x.cost_usd)} · {ms(x.latency_ms)}</div></div>
+                  <div><div className="small muted">Fixed {fixed.x.route}</div><div className="answer small">{fixed.answer}</div>
+                    <div className="small mono muted">{usd(fixed.x.cost_usd)} · {ms(fixed.x.latency_ms)}</div></div>
+                </div>
               </div>
             )}
-            <div className="row" style={{ marginTop: 10 }}>
-              <span className="small muted">Was this right?</span>
-              <button className="chip" onClick={() => feedback(x.trace_id, true)}>Yes</button>
-              <button className="chip" onClick={() => feedback(x.trace_id, false)}>No</button>
-              <span className="small muted mono" style={{ marginLeft: "auto" }}>{x.trace_id}</span>
+            <div className="card">
+              <h3>Execution graph<span className="sp" />{!!x.replans?.length && <span className="badge warn">{x.replans.length} repair{x.replans.length > 1 ? "s" : ""}</span>}</h3>
+              <Dag plans={x.plans ?? []} runs={x.nodes ?? []} />
+              {!!x.replans?.length && (
+                <table style={{ marginTop: 12 }}>
+                  <thead><tr><th>Step</th><th>Diagnosis</th><th>Repair</th><th className="num">P before</th><th className="num">Expected</th><th className="num">Actual</th></tr></thead>
+                  <tbody>{x.replans.map((r) => (
+                    <tr key={r.step}><td>{r.step}</td><td>{r.diagnosis}<div className="small muted">{r.evidence}</div></td><td className="mono">{r.repair}</td>
+                      <td className="num">{pct(r.p_before)}</td><td className="num">{pct(r.expected_p_after)}</td><td className="num">{pct(r.actual_p_after ?? undefined)}</td></tr>
+                  ))}</tbody>
+                </table>
+              )}
             </div>
-          </div>
-        )}
-        {fixed && x && (
-          <div className="card">
-            <h3>Side by side: fixed maximum pipeline ({fixed.x.route})</h3>
-            <div className="grid g2">
-              <div><div className="small muted">JustEnough</div><div className="answer small">{res!.answer}</div>
-                <div className="small mono">{usd(x.cost_usd)} · {ms(x.latency_ms)}</div></div>
-              <div><div className="small muted">Fixed {fixed.x.route}</div><div className="answer small">{fixed.answer}</div>
-                <div className="small mono">{usd(fixed.x.cost_usd)} · {ms(fixed.x.latency_ms)}</div></div>
-            </div>
-          </div>
-        )}
-        {x && (
-          <div className="card">
-            <h3>Execution graph</h3>
-            <Dag plans={x.plans ?? []} runs={x.nodes ?? []} />
-            {!!x.replans?.length && (
-              <table style={{ marginTop: 12 }}>
-                <thead><tr><th>Step</th><th>Diagnosis</th><th>Repair</th><th className="num">P before</th><th className="num">Expected after</th><th className="num">Actual after</th></tr></thead>
-                <tbody>{x.replans.map((r) => (
-                  <tr key={r.step}><td>{r.step}</td><td>{r.diagnosis}<div className="small muted">{r.evidence}</div></td><td className="mono">{r.repair}</td>
-                    <td className="num">{pct(r.p_before)}</td><td className="num">{pct(r.expected_p_after)}</td><td className="num">{pct(r.actual_p_after ?? undefined)}</td></tr>
-                ))}</tbody>
-              </table>
+            {x.decision && (
+              <div className="card">
+                <h3>Routes considered<span className="sp" /><span className="mono">planner {x.decision.planner_ms.toFixed(2)} ms</span></h3>
+                <Routes chosen={x.decision.chosen} others={x.decision.routes_not_taken} />
+              </div>
             )}
-          </div>
-        )}
-        {x?.decision && (
-          <div className="card">
-            <h3>Routes considered (counterfactual view) · planner {x.decision.planner_ms.toFixed(2)} ms</h3>
-            <Routes chosen={x.decision.chosen} others={x.decision.routes_not_taken} />
-          </div>
-        )}
-        {x && !x.passthrough && (
-          <div className="card">
-            <h3>What if the policy were different? (no model calls)</h3>
-            <div className="chips">
-              {[[0.05, 0.01], [0.2, 0.01], [0.1, 0.0002], [0.1, 0.05]].map(([a, c]) => (
-                <button className="chip" key={`${a}-${c}`} onClick={() => tryWhatIf(a, c)}>alpha {a}, cap ${c}</button>
-              ))}
-            </div>
-            {whatIf && (
-              <p className="small">Under alpha {whatIf.alpha} and cap ${whatIf.cap}, the planner would choose{" "}
-                <b className="mono">{whatIf.out.decision.chosen.route}</b> (expected {pct(whatIf.out.decision.chosen.p_success)} success,{" "}
-                {usd(whatIf.out.decision.chosen.est_cost_usd)}) instead of <b className="mono">{whatIf.out.original_route}</b>.</p>
+            {!x.passthrough && (
+              <div className="card">
+                <h3>What if the policy were different? No model calls</h3>
+                <div className="chips">
+                  {[[0.05, 0.01], [0.2, 0.01], [0.1, 0.0002], [0.1, 0.05]].map(([a, c]) => (
+                    <button className="chip" key={`${a}-${c}`} onClick={() => tryWhatIf(a, c)}>α {a}, cap ${c}</button>
+                  ))}
+                </div>
+                {whatIf && (
+                  <p className="small" style={{ marginTop: 12 }}>Under α {whatIf.alpha} and cap ${whatIf.cap}, the planner would choose{" "}
+                    <b className="mono" style={{ color: "var(--mint)" }}><DecryptedText text={whatIf.out.decision.chosen.route} /></b> (expected {pct(whatIf.out.decision.chosen.p_success)} success,{" "}
+                    {usd(whatIf.out.decision.chosen.est_cost_usd)}) instead of <b className="mono">{whatIf.out.original_route}</b>.</p>
+                )}
+              </div>
             )}
-          </div>
+          </Reveal>
         )}
       </div>
     </div>

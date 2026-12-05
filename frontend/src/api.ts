@@ -134,7 +134,8 @@ export async function feedback(traceId: string, correct: boolean) {
 export async function getJSON<T>(path: string): Promise<T | null> {
   try {
     const r = await fetch(path);
-    return r.ok ? ((await r.json()) as T) : null;
+    // reports written by Python may carry NaN, which JSON.parse rejects
+    return r.ok ? (JSON.parse((await r.text()).replace(/\bNaN\b/g, "null")) as T) : null;
   } catch {
     return null;
   }
