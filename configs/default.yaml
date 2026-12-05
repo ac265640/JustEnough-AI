@@ -45,7 +45,7 @@ providers:
     timeout_s: 30
     retries: 3
     max_concurrency: 2
-    min_interval_s: 5.0         # keeps a model under its tokens-per-minute cap
+    min_interval_s: 3.0         # ~20 calls/min stays under the tokens-per-minute cap; 429s back off
     supports_logprobs: false
 
 # Each cloud role is a chain across free providers: a spent quota or an outage
@@ -108,16 +108,22 @@ roles:
     model: llama3.2:3b
     max_tokens: 256
     keep_alive: 10m
-  vlm:                          # images and documents
+  vlm:                          # images and documents: Gemma 4 is multimodal
+    provider: gemini
+    model: gemma-4-26b-a4b-it
+    max_tokens: 1500            # thinking tokens come before the extracted fields
+    timeout_s: 60
+    supports_reasoning_effort: false
+    fallbacks: [vlm_gemini, vlm_gemma]
+  vlm_gemini:                   # Flash-Lite's free daily quota runs out quickly
     provider: gemini
     model: gemini-3.5-flash-lite
     max_tokens: 768
     timeout_s: 40
-    fallbacks: [vlm_gemma]
-  vlm_gemma:                    # Gemma 4 is multimodal
+  vlm_gemma:
     provider: gemini
     model: gemma-4-31b-it
-    max_tokens: 1024
+    max_tokens: 1500
     timeout_s: 60
     supports_reasoning_effort: false
 

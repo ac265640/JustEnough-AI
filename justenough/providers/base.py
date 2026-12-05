@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import random
+import re
 import time
 from abc import ABC, abstractmethod
 from typing import Protocol, runtime_checkable
@@ -158,6 +159,23 @@ class BaseProvider(ABC):
 
 def b64(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
+
+
+_THOUGHT = re.compile(r"<(thought|think)>.*?</\1>", re.S)
+_OPEN_THOUGHT = re.compile(r"<(thought|think)>", re.S)
+
+
+def strip_thought(text: str) -> str:
+    """Remove inline reasoning blocks some open models emit in the answer.
+
+    Gemma 4 on the Gemini API writes ``<thought>...</thought>`` before its
+    answer. Only the text after the block is the answer; a block that never
+    closes (cut off by max_tokens) means no answer was given.
+    """
+    out = _THOUGHT.sub("", text)
+    if _OPEN_THOUGHT.search(out):
+        out = out[: _OPEN_THOUGHT.search(out).start()]  # type: ignore[union-attr]
+    return out.strip()
 
 
 def is_transient_status(status: int) -> bool:

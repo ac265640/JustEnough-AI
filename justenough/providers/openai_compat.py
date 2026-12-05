@@ -15,7 +15,7 @@ import httpx
 
 from justenough.core.errors import ProviderError, ProviderUnavailable
 from justenough.core.types import GenResult, Msg, TokenLogprob
-from justenough.providers.base import BaseProvider, b64, is_transient_status
+from justenough.providers.base import BaseProvider, b64, is_transient_status, strip_thought
 
 
 class OpenAICompatProvider(BaseProvider):
@@ -157,6 +157,8 @@ class OpenAICompatProvider(BaseProvider):
             # Reasoning models (Mistral Magistral) return typed chunks: keep the
             # answer text, drop the thinking chunks.
             content = "".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text")
+        if "<thought>" in content or "<think>" in content:
+            content = strip_thought(content)
         tokens_in = int(usage.get("prompt_tokens") or 0)
         visible_out = int(usage.get("completion_tokens") or 0)
         # Thinking models bill hidden reasoning tokens that some OpenAI-compatible

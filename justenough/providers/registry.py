@@ -8,6 +8,7 @@ provider's ``GenResult``.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,7 +16,7 @@ from justenough.core.config import ProviderConfig, RoleConfig, Settings
 from justenough.core.errors import ConfigError, ProviderError, ProviderUnavailable
 from justenough.core.logging import get_logger
 from justenough.core.types import GenResult, Msg
-from justenough.providers.base import LLMProvider
+from justenough.providers.base import LLMProvider, strip_thought
 from justenough.providers.ollama import OllamaProvider
 from justenough.providers.openai_compat import OpenAICompatProvider
 
@@ -127,6 +128,8 @@ class ModelRouter:
 
             key = cache_key(r.provider.name, messages, {**kwargs, "salt": salt})
             if (hit := self.response_cache.get(key)) is not None:
+                if "<thought>" in hit.text or "<think>" in hit.text:  # recorded before thought-stripping existed
+                    hit = dataclasses.replace(hit, text=strip_thought(hit.text))
                 return hit  # type: ignore[no-any-return]
         if r.cfg.timeout_s is None:
             res = await r.provider.generate(messages, **kwargs)

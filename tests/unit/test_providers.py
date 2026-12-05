@@ -181,3 +181,11 @@ async def test_all_keys_spent_is_unavailable() -> None:
     p = OpenAICompatProvider("cloud", base_url=CLOUD, api_key=None, api_keys=["a", "b"])
     with pytest.raises(ProviderUnavailable):
         await p.generate([Msg("user", "hi")], model="m")
+
+
+def test_strip_thought_keeps_only_the_answer() -> None:
+    from justenough.providers.base import strip_thought
+
+    assert strip_thought("<thought>step 1\nstep 2</thought>The answer is **6:15 pm**.") == "The answer is **6:15 pm**."
+    assert strip_thought("<thought>cut off by max_tokens") == ""
+    assert strip_thought("plain answer") == "plain answer"
