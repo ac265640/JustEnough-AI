@@ -47,6 +47,7 @@ from justenough.estimator.model import NeedEstimator, _Head
 from justenough.estimator.privacy import effective_privacy, redact
 from justenough.learning.bandit import ArmBandit
 from justenough.learning.learner import Learner
+from justenough.nodes.cache import SemanticCache
 from justenough.nodes.embed import get_embedder
 from justenough.nodes.rag import PRESET_KB
 from justenough.planner.optimizer import Optimizer
@@ -83,6 +84,11 @@ class Engine:
         self.optimizer = Optimizer(rt.compiler)
         self.controller = Controller(rt, estimator, self.optimizer, fusion, gates)
         self.learner = Learner(estimator, self._bandit(estimator), rt.bus)
+        self.controller.learner = self.learner
+        # Tier 0: answers that passed the gate are reused for near-identical requests (see nodes/cache.py
+        # for the conservative match rules). The benchmark turns this off, like learning, so every
+        # measured request runs its route.
+        self.cache_enabled = os.environ.get("JE_CACHE", "1") != "0"
         self.traces: OrderedDict[str, TraceRecord] = OrderedDict()
         self.max_traces = 2000
         self._bg: set[asyncio.Task[Any]] = set()
@@ -160,12 +166,14 @@ class Engine:
         request, policy, notes = self.tighten(request, policy)
         trace = Trace(trace_id=request.trace_id, request=request)
         self.rt.bus.emit("request_received", trace.trace_id, preset=request.preset, policy=policy.name)
-        res = await self.controller.handle(request, policy, kb, trace)
+        vec = get_embedder().encode(request.text)
+        res = self._cache_lookup(request, policy, kb, vec) or await self.controller.handle(request, policy, kb, trace)
+        if res.route != "T0" and res.accepted and res.answer and self.cache_enabled and not request.images:
+            self.rt.cache.put(request.text, res.answer, self._cache_ns(request, policy, kb), res.p_correct, vec=vec)
         trace.answer = res.answer if not res.abstained else None
         trace.abstained = res.abstained
         trace.below_guarantee = not res.accepted
         trace.termination_reason = "accepted" if res.accepted else ("abstained" if res.abstained else "best_effort")
-        vec = get_embedder().encode(request.text)
         payload = {
             "trace_id": trace.trace_id, "route": res.route, "accepted": res.accepted, "abstained": res.abstained,
             "below_guarantee": not res.accepted, "p_correct": round(res.p_correct, 4), "tau": res.tau,
@@ -185,6 +193,36 @@ class Engine:
         if res.answer and self.learner.should_audit(res.route, res.accepted):
             self._spawn(self._shadow_audit(trace.trace_id, request, policy, kb, res.answer, res.route, vec))
         return {"answer": res.answer if not res.abstained else ABSTAIN_TEXT, "x_justenough": payload}
+
+    @staticmethod
+    def _cache_ns(request: Request, policy: InferencePolicy, kb: str | None) -> str:
+        return SemanticCache.namespace(request.preset, policy.privacy.value, kb or "none")
+
+    def _cache_lookup(self, request: Request, policy: InferencePolicy, kb: str | None, vec: Any) -> ControllerResult | None:
+        """Tier 0: a certified earlier answer to the same question, if the cache's strict match rules allow it."""
+        if not self.cache_enabled or request.images:
+            return None
+        t0 = time.perf_counter()
+        est = self.estimator.estimate(RequestView(request.text, False, kb), vec)
+        hit = self.rt.cache.get(request.text, self._cache_ns(request, policy, kb), vec=vec, risk_high=est.need.risk_class == "high")
+        if hit is None:
+            return None
+        gate = gate_for(self.gates, policy.alpha)
+        tau = gate.tau if gate and gate.certified else 1.0
+        if hit.entry.p_correct < tau:  # stored under a looser alpha: not good enough for this caller
+            return None
+        how = "exact text" if hit.exact else f"cosine {hit.similarity:.3f}, same numbers and names"
+        self.rt.bus.emit("cache_hit", request.trace_id, similarity=round(hit.similarity, 4))
+        return ControllerResult(
+            answer=str(hit.entry.answer), accepted=True, abstained=False, p_correct=hit.entry.p_correct, route="T0",
+            latency_ms=(time.perf_counter() - t0) * 1000.0, estimate=est.as_dict(), tau=tau,
+            decision={"chosen": {"route": "T0", "p_success": round(hit.entry.p_correct, 4), "p_source": "cache", "est_cost_usd": 0.0,
+                                 "est_latency_ms": 0.0, "est_latency_p95_ms": 0.0, "utility": 0.0, "feasible": True, "rejected_because": None},
+                      "policy": policy.name, "planner_ms": 0.0, "routes_not_taken": [],
+                      "why": [f"answer cache: a certified answer to the same question ({how})"]},
+            plans=[{"step": 0, "label": "answer cache", "template": "T0", "layers": [["cache"]],
+                    "nodes": [{"id": "cache", "node": "cache", "optional": False}], "edges": [], "output": "cache"}],
+        )
 
     async def passthrough(self, request: Request, policy: InferencePolicy, template: str, kb: str | None = None) -> dict[str, Any]:
         kb = kb if kb is not None else PRESET_KB.get(request.preset)
@@ -217,6 +255,7 @@ class Engine:
         if rec is None:
             return None
         est = self.estimator.estimate(RequestView(rec.request.text, bool(rec.request.images), rec.kb), rec.vec)
+        est.p_success = self.learner.adjust(rec.vec, est.p_success)
         d = self.optimizer.plan(rec.request, est, policy, has_kb=rec.kb is not None)
         gate = gate_for(self.gates, policy.alpha)
         return {"trace_id": trace_id, "policy": policy.model_dump(mode="json"), "decision": d.as_dict(),

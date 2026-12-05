@@ -159,7 +159,11 @@ class Compiler:
                     out_node.params.setdefault("mode", "grounded")
                 nodes["claims"] = PlanNode("claims", "claim_check", optional=True)
                 edges += [Edge(output, "claims", "draft"), Edge("retrieve", "claims", "evidence")]
-            elif mod not in ("+think", "+verify", "+claims"):
+            elif mod == "+trusted":
+                for n in nodes.values():
+                    if n.node.startswith("rag_"):
+                        n.params["trusted_only"] = True
+            elif mod not in ("+think", "+verify", "+claims", "+trusted"):
                 raise CompileError(f"unknown modifier {mod!r}")
             why.append(f"modifier {mod}")
 

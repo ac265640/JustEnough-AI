@@ -14,6 +14,8 @@ unsupported_claims     claim support < 0.5         regenerate failing claims
                                                    grounded; strong grounded
 weak_evidence          retrieval top-1 < 0.35      medium grounded with
                                                    rewritten query; strong
+untrusted_evidence     retrieved chunks include    same retrieval, trusted
+                       untrusted documents         documents only; strong
 verifier_rejected      verifier says incorrect     hand off to strong model
                                                    with the critique
 reasoning              numeric / multi-step need,  think; self-consistency;
@@ -21,7 +23,8 @@ reasoning              numeric / multi-step need,  think; self-consistency;
 low_confidence         none of the above           escalate one tier
 =====================  ==========================  ==========================
 
-Repair kinds: ``regenerate`` (new route from scratch), ``partial`` (keep the
+Repair kinds: ``regenerate`` (new route from scratch), ``requery`` (new run
+with retrieval restricted to trusted documents), ``partial`` (keep the
 evidence and the supported text; regenerate only the failing part),
 ``handoff`` (pass the draft and critique to a stronger model), ``extend``
 (same route, larger budget). Partial and hand-off reuse everything that
@@ -38,11 +41,13 @@ from justenough.core.types import NeedVector
 TIER_UP = {"T1": "T3", "T1d": "T3", "T1db": "T3", "T2": "T3", "T2h": "T4", "T3": "T5", "T4": "T8", "T5": "T7",
            "T6": "T7", "T7": "T8", "T8": None, "T11": None}
 
+RETRIEVES = ("T4", "T8", "T11")  # templates with a retrieval node
+
 
 @dataclass(slots=True, frozen=True)
 class Repair:
     route: str  # template id
-    kind: str  # regenerate | partial | handoff | extend
+    kind: str  # regenerate | requery | partial | handoff | extend
     reason: str
     modifiers: tuple[str, ...] = ()
 
@@ -77,6 +82,15 @@ def diagnose(route: str, signals: dict[str, float], need: NeedVector, *, has_kb:
         return Diagnosis("truncated", "generation hit max_tokens", [Repair(route, "extend", "same route, larger budget"), *esc])
     if (_s(signals, "refusal") or 0) >= 1 or (_s(signals, "empty") or 0) >= 1:
         return Diagnosis("refusal_or_empty", "refusal or empty answer", esc)
+    untrusted = _s(signals, "untrusted_share")
+    if has_kb and untrusted is not None and untrusted > 0:
+        # Untrusted documents reached the context and the gate is not satisfied: retrieve again from
+        # trusted documents only before paying for a bigger model.
+        grounded = route if route in RETRIEVES else "T4"
+        reps = [Repair(grounded, "requery", "re-retrieve from trusted documents only", ("+trusted",))]
+        if grounded != "T8":
+            reps.append(Repair("T8", "requery", "strong grounded, trusted documents only", ("+trusted",)))
+        return Diagnosis("untrusted_evidence", f"{untrusted:.0%} of retrieved chunks are from untrusted documents", reps)
     support = _s(signals, "claim_support_ratio")
     if support is not None and support < 0.5:
         return Diagnosis("unsupported_claims", f"claim support {support:.2f}",

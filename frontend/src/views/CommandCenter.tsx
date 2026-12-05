@@ -78,10 +78,10 @@ function needWords(c: Completion): string {
   return `${what} Risk: ${n.risk_class}.`;
 }
 
-function Steps({ active, res }: { active: number; res: Completion | null }) {
+function Steps({ active, res, live }: { active: number; res: Completion | null; live?: string | null }) {
   const x = res?.x;
   const say = (k: string): string | null => {
-    if (!x) return null;
+    if (!x) return live && STEPS[active]?.k === k ? live : null;
     if (k === "understand") return needWords(res!);
     if (k === "plan" && x.decision) return `Picked ${x.route}: ${ROUTE_NAME[x.route] ?? x.route}. Expected ${pct(x.decision.chosen.p_success)} success for ${usd(x.decision.chosen.est_cost_usd)}, decided in ${x.decision.planner_ms.toFixed(2)} ms.`;
     if (k === "run") return `${x.nodes?.length ?? 0} node${(x.nodes?.length ?? 0) === 1 ? "" : "s"} ran in ${ms(x.latency_ms)}${x.nodes?.some((n) => n.model) ? ` on ${Array.from(new Set(x.nodes!.filter((n) => n.model).map((n) => n.model))).join(", ")}` : ""}.`;
@@ -183,6 +183,31 @@ export function CommandCenter() {
   const [whatIf, setWhatIf] = useState<{ alpha: number; cap: number; out: any } | null>(null);
   const [ambient, setAmbient] = useState<{ r: Rec; phase: Phase } | null>(null);
   const timers = useRef<number[]>([]);
+  const [live, setLive] = useState<string | null>(null);
+  const feed = useRef<EventSource | null>(null);
+  useEffect(() => () => feed.current?.close(), []);
+
+  // Follow this request's own events on /v1/events, so the steps move when the gateway does.
+  function follow(tid: string) {
+    feed.current?.close();
+    let graphs = 0, heard = false;
+    const es = new EventSource("/v1/events");
+    feed.current = es;
+    es.onmessage = (m) => {
+      const ev = JSON.parse(m.data) as { type: string; trace_id: string; [k: string]: any };
+      if (ev.trace_id !== tid) return;
+      if (!heard) { heard = true; timers.current.forEach(clearTimeout); }
+      if (ev.type === "request_received") { setStep(0); setLive("Request received. Reading what it needs."); }
+      else if (ev.type === "cache_hit") { setStep(3); setLive(`Found a certified earlier answer to the same question (similarity ${ev.similarity}).`); }
+      else if (ev.type === "graph_started") {
+        graphs += 1; setStep(2);
+        setLive(graphs === 1 ? `Planned ${ev.template}: ${ROUTE_NAME[ev.template] ?? ""}. Running it now.` : `Gate not satisfied. Repairing with ${ev.template}: ${ROUTE_NAME[ev.template] ?? ""}.`);
+      } else if (ev.type === "node_started") setLive(`Running ${ev.node_id} on ${ev.model || ev.node_type}…`);
+      else if (ev.type === "node_healed") setLive(`A node failed; healed with ${ev.replacement ?? "a fallback"}.`);
+      else if (ev.type === "graph_finished") { setStep(3); setLive("Scoring the answer against the certified threshold τ…"); }
+      else if (ev.type === "request_finished") { setStep(3); es.close(); }
+    };
+  }
 
   // idle: replay requests recorded from the live gateway through the map
   useEffect(() => {
@@ -209,18 +234,21 @@ export function CommandCenter() {
   async function run() {
     setBusy(true); setErr(""); setFixed(null); setWhatIf(null); setRes(null);
     timers.current.forEach(clearTimeout);
-    setStep(0);
+    setStep(0); setLive(null);
+    // fallback pacing, replaced by real events as soon as the first one for this request arrives
     timers.current = [window.setTimeout(() => setStep(1), 450), window.setTimeout(() => setStep(2), 1000)];
+    const tid = `cc${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    follow(tid);
     try {
       const img = image ? await toDataUrl(image) : undefined;
       const [a, b] = await Promise.all([
-        ask(q, policy(), "justenough", img),
+        ask(q, policy(), "justenough", img, tid),
         race ? ask(q, { ...policy(), max_cost_usd: 1, max_latency_ms: 120000 }, domain ? "justenough/T8" : "justenough/T7", img) : Promise.resolve(null),
       ]);
       timers.current.forEach(clearTimeout);
       setRes(a); setFixed(b); setStep(3);
       timers.current = [window.setTimeout(() => setStep(5), 900)];
-    } catch (e) { setErr(String(e)); setStep(-1); } finally { setBusy(false); }
+    } catch (e) { setErr(String(e)); setStep(-1); } finally { setBusy(false); setLive(null); feed.current?.close(); }
   }
 
   async function tryWhatIf(a: number, c: number) {
@@ -293,7 +321,7 @@ export function CommandCenter() {
           <RouteMap route={mapRoute} phase={mapPhase} accepted={mapAccepted} repaired={!!x?.replans?.length} candidates={x?.estimate?.p_success} />
         </div>
         <div className="cc-stage__steps">
-          <Steps active={busy || x ? step : -1} res={res} />
+          <Steps active={busy || x ? step : -1} res={res} live={busy ? live : null} />
         </div>
       </section>
 

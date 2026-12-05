@@ -33,6 +33,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -58,6 +59,7 @@ log = get_logger(__name__)
 REQS = Counter("je_requests_total", "Requests served", ["mode", "route", "accepted"])
 COST = Counter("je_cost_usd_total", "Real spend in USD")
 SHADOW = Counter("je_shadow_cost_usd_total", "Disclosed local shadow cost in USD")
+TRACE_ID = re.compile(r"[A-Za-z0-9_-]{8,64}")
 LAT = Histogram("je_request_latency_seconds", "End-to-end latency", buckets=(0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64))
 
 
@@ -193,6 +195,8 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         text, images, history, system = _parse_messages(body.get("messages") or [])
         policy, domain = resolve_policy(e, request, body)
         req = JERequest(text=text, images=images, history=history, system=system, caller_id=who, preset=domain or "general")
+        if (rid := request.headers.get("x-request-id", "")) and TRACE_ID.fullmatch(rid) and e.traces.get(rid) is None:
+            req.trace_id = rid  # a client-chosen id lets a dashboard follow /v1/events for its own request
         template = model.split("/", 1)[1] if "/" in model else "auto"
         if template != "auto" and template not in TEMPLATES:
             raise HTTPException(404, f"unknown model {model!r}")

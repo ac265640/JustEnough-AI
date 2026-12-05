@@ -31,7 +31,7 @@ class InferencePolicy(BaseModel):
     lambda_cost: float = Field(50.0, ge=0.0, description="Utility penalty per USD")
     lambda_latency: float = Field(0.05, ge=0.0, description="Utility penalty per second")
     value_scale: float = Field(1.0, gt=0.0, description="Scales V(risk), the value of a right answer")
-    allow_direct_stream: bool = False
+    allow_direct_stream: bool = False  # reserved: streaming is always gate-before-token today (docs/qa_bank.md #36)
 
     @field_validator("privacy", mode="before")
     @classmethod

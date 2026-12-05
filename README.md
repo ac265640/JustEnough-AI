@@ -51,6 +51,11 @@ per 1,000 requests at paid rates (the real bill was $0).
   count twice: an upper bound on the critical path the baselines report, never a flattering one.
 * Two live runs over the same items gave 86.0% and 87.3%: calls not already in the response cache
   were made live, and sampling differs. The table is the second run.
+* The live gateway now does two things the benchmark run did not: it corrects the estimator's
+  route probabilities with the learner's live outcomes, and it answers a repeat question from the
+  certified answer cache (route T0). `bench/run_bench.py` turns both off (`learner.enabled = False`,
+  `cache_enabled = False`), so the table above measures the planner, gate and repair alone. Neither
+  addition has been benchmarked; set `JE_CACHE=0` to run the gateway without the answer cache.
 
 **Ablations** (controller replayed on the test oracle rows; 141 of the 150 items have every route labelled):
 

@@ -54,6 +54,7 @@ async def live_run(items: list[dict[str, Any]], concurrency: int) -> pd.DataFram
     engine = await Engine.create()
     engine.rt.router.response_cache = ResponseCache(RUNS / "response_cache.db")
     engine.learner.enabled = False  # frozen: no learning from test traffic
+    engine.cache_enabled = False  # every measured request runs its route; no answer reuse across items
     app = create_app(engine)
     sem = asyncio.Semaphore(concurrency)
     rows: list[dict[str, Any]] = []

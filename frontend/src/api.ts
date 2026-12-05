@@ -99,13 +99,13 @@ export type Policy = {
   domain?: string;
 };
 
-export async function ask(question: string, policy: Policy, model = "justenough", image?: string): Promise<Completion> {
+export async function ask(question: string, policy: Policy, model = "justenough", image?: string, traceId?: string): Promise<Completion> {
   const content: unknown = image
     ? [{ type: "text", text: question }, { type: "image_url", image_url: { url: image } }]
     : question;
   const r = await fetch("/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(traceId ? { "X-Request-Id": traceId } : {}) },
     body: JSON.stringify({ model, messages: [{ role: "user", content }], x_justenough: policy }),
   });
   if (!r.ok) throw new Error(`${r.status}: ${await r.text()}`);

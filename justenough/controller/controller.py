@@ -38,7 +38,8 @@ GATES_FILE = REPO_ROOT / "artifacts" / "gates.json"
 MAX_STEPS = 3
 # Re-using the draft and evidence makes a targeted repair more likely to land
 # than a cold regeneration on the same route (applied as a floor on P(after)).
-KIND_LIFT = {"partial": 0.05, "handoff": 0.05, "extend": 0.0, "regenerate": 0.0}
+# design priors, not measured; "requery" reruns retrieval without untrusted documents
+KIND_LIFT = {"partial": 0.05, "handoff": 0.05, "requery": 0.05, "extend": 0.0, "regenerate": 0.0}
 
 
 @dataclass(slots=True)
@@ -149,6 +150,7 @@ class Controller:
     def __init__(self, rt: Any, estimator: Any, optimizer: Any, fusion: Any, gates: dict[float, GateFit]) -> None:
         self.rt, self.estimator, self.optimizer, self.fusion, self.gates = rt, estimator, optimizer, fusion, gates
         self.mco = MarginalCompute(rt.compiler)
+        self.learner: Any = None  # set by the Engine; its bandit corrects the estimator with live outcomes
 
     async def handle(self, request: Request, policy: InferencePolicy, kb: str | None, trace: Trace) -> ControllerResult:
         from justenough.estimator.features import RequestView
@@ -158,6 +160,10 @@ class Controller:
         t0 = time.perf_counter()
         vec = get_embedder().encode(request.text)
         est: Estimate = self.estimator.estimate(RequestView(request.text, bool(request.images), kb), vec)
+        if self.learner is not None:
+            # Bandit correction: p = (1 - w) p_estimator + w posterior, w = n_live / (n_live + n0).
+            # Cells with no live evidence leave the estimate untouched; a disabled learner returns it as is.
+            est.p_success = self.learner.adjust(vec, est.p_success)
         decision = self.optimizer.plan(request, est, policy, has_kb=kb is not None)
         gate = gate_for(self.gates, policy.alpha)
         tau = gate.tau if gate and gate.certified else 1.0

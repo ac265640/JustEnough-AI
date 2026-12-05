@@ -204,8 +204,15 @@ ledger, LightGBM and scikit-learn, sentence-transformers, React + React Flow
 + Recharts frontend.
 
 **36. How does streaming work if the gate runs after generation?**
-Gate-before-token SSE: the answer is gated first, then streamed. Policies
-that allow it (`economy`, `speed`) stream direct from cheap routes.
+Gate before token. With `stream: true` the gateway runs the whole request
+(plan, run, gate, any repair) first; while it works the SSE stream carries
+only comment lines (`: je.node …` progress events and keep-alives), which
+OpenAI clients ignore. Once the gate has decided, the answer is sent as
+ordinary `chat.completion.chunk` deltas, then a final chunk with the
+`x_justenough` trace. So no ungated token ever reaches the client; the cost
+is that time to first token equals the full latency. Streaming cheap routes
+directly (the `allow_direct_stream` flag in the policy presets) is not
+implemented yet: the flag is read by nothing.
 
 **37. What is the latency overhead of the planner?**
 Estimation and planning are local (embedding + LightGBM) and are recorded
