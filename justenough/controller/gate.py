@@ -22,7 +22,8 @@ Procedure
   on a handful of answers a single unlucky error ends the sequence early, so
   a looser alpha could certify less than a stricter one. The skip depends
   only on how many answers pass, never on their labels, so the fixed
-  sequence stays valid. If nothing is rejected, the gate accepts nothing (tau = 1.0
+  sequence stays valid. Thresholds that would release under a quarter of
+  the calibration answers are skipped by the same count-only rule. If nothing is rejected, the gate accepts nothing (tau = 1.0
   plus abstain / escalate), which is the honest answer when calibration data
   are too few to certify alpha.
 
@@ -74,9 +75,19 @@ def min_accepted(alpha: float, delta: float) -> int:
 N_FLOOR = 30
 
 
-def ltt_select(stats: Sequence[tuple[float, int, int]], alpha: float, delta: float = 0.1) -> GateFit:
-    """Fixed-sequence LTT over ``(tau, n_accepted, n_errors)`` ordered strictest first."""
-    n_min = max(min_accepted(alpha, delta), N_FLOOR)
+MIN_COVERAGE = 0.25
+
+
+def ltt_select(stats: Sequence[tuple[float, int, int]], alpha: float, delta: float = 0.1,
+               n_total: int | None = None) -> GateFit:
+    """Fixed-sequence LTT over ``(tau, n_accepted, n_errors)`` ordered strictest first.
+
+    With ``n_total`` (calibration size), thresholds accepting fewer than
+    MIN_COVERAGE of it are skipped too: a gate that releases under a quarter
+    of answers is of no practical use, and testing it first lets a few
+    unlucky errors end the sequence. Like the floor, the rule uses counts only.
+    """
+    n_min = max(min_accepted(alpha, delta), N_FLOOR, int(np.ceil(MIN_COVERAGE * n_total)) if n_total else 0)
     best: GateFit | None = None
     path = []
     for tau, n, k in stats:

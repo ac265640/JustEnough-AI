@@ -9,7 +9,7 @@ they count as regenerations without their reuse advantage: a conservative
 choice). Cost and latency add up along the replayed steps.
 
 Outputs
-1. **Gate fitting**: for alpha in {0.05, 0.1, 0.2}, tau is fitted with
+1. **Gate fitting**: for alpha in {0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3}, tau is fitted with
    Learn-then-Test on a random half of cal (cal-A) by replaying the pipeline
    at every candidate tau, then the realised error among accepted answers
    is measured on the other half (cal-B). Production gates are then fitted
@@ -43,7 +43,7 @@ from justenough.planner.optimizer import Optimizer, predicted_p
 from justenough.reliability.fusion import FusionModel
 from justenough.runtime import Runtime
 
-ALPHAS = (0.05, 0.1, 0.2)
+ALPHAS = (0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3)
 GRID = np.round(np.arange(0.975, 0.29, -0.025), 3)
 
 
@@ -125,7 +125,7 @@ def fit_by_replay(rep: Replayer, items: list[dict[str, Any]], alpha: float, mode
     for tau in sorted(GRID, reverse=True):
         outs = rep.outcomes(items, float(tau), mode)
         stats.append((float(tau), sum(o.accepted for o in outs), sum(o.accepted and not o.correct for o in outs)))
-    return ltt_select(stats, alpha, 0.1)
+    return ltt_select(stats, alpha, 0.1, n_total=len(items))
 
 
 def summarise(outs: list[Outcome]) -> dict[str, float]:
@@ -177,7 +177,7 @@ def main() -> None:
         compare.append({"alpha": alpha, "repair": sb, "tier_only": st})
         gfull = fit_by_replay(rep, items, alpha)
         gates[str(alpha)] = {"delta": gfull.delta, "tau": gfull.tau, "n_accepted": gfull.n_accepted, "n_errors": gfull.n_errors,
-                             "p_value": gfull.p_value, "certified": gfull.certified}
+                             "p_value": gfull.p_value, "certified": gfull.certified, "path": gfull.path}
     single = summarise([Outcome(True, bool(table[(it["id"], first[it["id"]])].success), 1.0,
                                 float(table[(it["id"], first[it["id"]])].cost_usd), float(table[(it["id"], first[it["id"]])].latency_ms),
                                 0, first[it["id"]]) for it in cal_b])

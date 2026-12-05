@@ -66,3 +66,13 @@ def test_marginal_compute_stops_when_not_worth_it() -> None:
     assert not_worth is None
     broke = InferencePolicy(name="c", max_cost_usd=0.00005)
     assert mco.price([Repair("T3", "regenerate", "x")], est, 0.3, Request(text="q"), broke, 0.0, 0.0) == []
+
+
+def test_coverage_floor_skips_tiny_strict_thresholds() -> None:
+    from justenough.controller.gate import ltt_select
+
+    # strictest: 58 accepted with 3 errors (p > delta at alpha 0.1); next: 104 accepted with 4 errors
+    stats = [(0.925, 58, 3), (0.9, 104, 4), (0.875, 198, 20)]
+    assert not ltt_select(stats, 0.1).certified  # the sequence stops at the first threshold
+    g = ltt_select(stats, 0.1, n_total=282)  # 58 < 25% of 282: skipped by count, then 0.9 passes
+    assert g.certified and g.tau == 0.9

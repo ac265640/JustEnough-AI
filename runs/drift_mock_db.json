@@ -1,0 +1,590 @@
+{
+  "curves": {
+    "without_learning": [
+      {
+        "start": 0,
+        "success": 0.1,
+        "cost_per_1k": 0.006176000000000001,
+        "lat_mean_s": 0.3647234126001422
+      },
+      {
+        "start": 10,
+        "success": 0.4,
+        "cost_per_1k": 0.006247000000000001,
+        "lat_mean_s": 0.49933239169840815
+      },
+      {
+        "start": 20,
+        "success": 0.0,
+        "cost_per_1k": 0.017889000000000002,
+        "lat_mean_s": 0.4216227413991874
+      },
+      {
+        "start": 30,
+        "success": 0.0,
+        "cost_per_1k": 0.0,
+        "lat_mean_s": 0.35697365266726894
+      }
+    ],
+    "with_learning": [
+      {
+        "start": 0,
+        "success": 0.4,
+        "cost_per_1k": 0.012838999999999998,
+        "lat_mean_s": 0.3749470204995305
+      },
+      {
+        "start": 10,
+        "success": 0.7,
+        "cost_per_1k": 0.013204,
+        "lat_mean_s": 0.5619759043984232
+      },
+      {
+        "start": 20,
+        "success": 0.7,
+        "cost_per_1k": 0.006318000000000001,
+        "lat_mean_s": 0.4943892916002369
+      },
+      {
+        "start": 30,
+        "success": 0.6666666666666666,
+        "cost_per_1k": 0.0,
+        "lat_mean_s": 0.4235824306694364
+      }
+    ]
+  },
+  "rows": {
+    "without_learning": [
+      {
+        "i": 0,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.469105000054697e-06,
+        "lat_ms": 373.45525000273483
+      },
+      {
+        "i": 1,
+        "route": "T7",
+        "success": false,
+        "cost": 6.176e-05,
+        "shadow": 0.0,
+        "lat_ms": 608.8111249991925
+      },
+      {
+        "i": 2,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.807282499939903e-06,
+        "lat_ms": 340.3641249969951
+      },
+      {
+        "i": 3,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.766055839980254e-06,
+        "lat_ms": 338.3027919990127
+      },
+      {
+        "i": 4,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.386185840005056e-06,
+        "lat_ms": 369.30929200025275
+      },
+      {
+        "i": 5,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.448059159942204e-06,
+        "lat_ms": 372.4029579971102
+      },
+      {
+        "i": 6,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.178065839980264e-06,
+        "lat_ms": 358.90329199901316
+      },
+      {
+        "i": 7,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 3.570045000087703e-06,
+        "lat_ms": 178.57170800562017
+      },
+      {
+        "i": 8,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.378473339922494e-06,
+        "lat_ms": 368.92366699612467
+      },
+      {
+        "i": 9,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.763798340107315e-06,
+        "lat_ms": 338.1899170053657
+      },
+      {
+        "i": 10,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 5.289842500060332e-06,
+        "lat_ms": 264.49212500301655
+      },
+      {
+        "i": 11,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.738441659981618e-06,
+        "lat_ms": 336.9220829990809
+      },
+      {
+        "i": 12,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 9.774494180019248e-06,
+        "lat_ms": 488.7247090009623
+      },
+      {
+        "i": 13,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.160887500067475e-06,
+        "lat_ms": 358.0443750033737
+      },
+      {
+        "i": 14,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 8.618483339960221e-06,
+        "lat_ms": 431.0251669958234
+      },
+      {
+        "i": 15,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 2.0407533339894146e-05,
+        "lat_ms": 1020.5626249953639
+      },
+      {
+        "i": 16,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 7.6160149999486755e-06,
+        "lat_ms": 380.88337499357294
+      },
+      {
+        "i": 17,
+        "route": "T7",
+        "success": false,
+        "cost": 6.247e-05,
+        "shadow": 0.0,
+        "lat_ms": 331.6916250041686
+      },
+      {
+        "i": 18,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 9.964397500007182e-06,
+        "lat_ms": 498.219875000359
+      },
+      {
+        "i": 19,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 1.7653818339895226e-05,
+        "lat_ms": 882.7579579883604
+      },
+      {
+        "i": 20,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.396279999957188e-06,
+        "lat_ms": 369.81399999785936
+      },
+      {
+        "i": 21,
+        "route": "T7",
+        "success": false,
+        "cost": 6.176e-05,
+        "shadow": 0.0,
+        "lat_ms": 477.5509579994832
+      },
+      {
+        "i": 22,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 9.826765000034357e-06,
+        "lat_ms": 491.3382500017178
+      },
+      {
+        "i": 23,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.373716659931234e-06,
+        "lat_ms": 368.68583299656166
+      },
+      {
+        "i": 24,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.905818319937681e-06,
+        "lat_ms": 345.290915996884
+      },
+      {
+        "i": 25,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.772715840052116e-06,
+        "lat_ms": 338.63579200260574
+      },
+      {
+        "i": 26,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 9.781680000014605e-06,
+        "lat_ms": 489.08400000073016
+      },
+      {
+        "i": 27,
+        "route": "T7",
+        "success": false,
+        "cost": 5.537000000000001e-05,
+        "shadow": 0.0,
+        "lat_ms": 508.42883300356334
+      },
+      {
+        "i": 28,
+        "route": "T7",
+        "success": false,
+        "cost": 6.176e-05,
+        "shadow": 0.0,
+        "lat_ms": 545.366540995019
+      },
+      {
+        "i": 29,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 5.640645819948987e-06,
+        "lat_ms": 282.0322909974493
+      },
+      {
+        "i": 30,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.473863339982927e-06,
+        "lat_ms": 373.69316699914634
+      },
+      {
+        "i": 31,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.844790820032359e-06,
+        "lat_ms": 342.2395410016179
+      },
+      {
+        "i": 32,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.0997650000208525e-06,
+        "lat_ms": 354.9882500010426
+      }
+    ],
+    "with_learning": [
+      {
+        "i": 0,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.469105000054697e-06,
+        "lat_ms": 373.45525000273483
+      },
+      {
+        "i": 1,
+        "route": "T7",
+        "success": false,
+        "cost": 6.176e-05,
+        "shadow": 0.0,
+        "lat_ms": 608.8111249991925
+      },
+      {
+        "i": 2,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 6.807282499939903e-06,
+        "lat_ms": 340.3641249969951
+      },
+      {
+        "i": 3,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 5.2607316599460325e-06,
+        "lat_ms": 263.1503739976324
+      },
+      {
+        "i": 4,
+        "route": "T7",
+        "success": false,
+        "cost": 6.662999999999999e-05,
+        "shadow": 0.0,
+        "lat_ms": 301.3753330014879
+      },
+      {
+        "i": 5,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.448059159942204e-06,
+        "lat_ms": 372.4029579971102
+      },
+      {
+        "i": 6,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 9.961930819990813e-06,
+        "lat_ms": 498.2490820038947
+      },
+      {
+        "i": 7,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 3.570045000087703e-06,
+        "lat_ms": 178.57170800562017
+      },
+      {
+        "i": 8,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.378473339922494e-06,
+        "lat_ms": 368.92366699612467
+      },
+      {
+        "i": 9,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 8.88165415992262e-06,
+        "lat_ms": 444.1665829945123
+      },
+      {
+        "i": 10,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 7.490226660011104e-06,
+        "lat_ms": 374.5997910009464
+      },
+      {
+        "i": 11,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 5.268093339982443e-06,
+        "lat_ms": 263.585583998065
+      },
+      {
+        "i": 12,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 9.774494180019248e-06,
+        "lat_ms": 488.7247090009623
+      },
+      {
+        "i": 13,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 8.203150000044843e-06,
+        "lat_ms": 410.30733400111785
+      },
+      {
+        "i": 14,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 8.618483339960221e-06,
+        "lat_ms": 431.0251669958234
+      },
+      {
+        "i": 15,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 2.0407533339894146e-05,
+        "lat_ms": 1020.5626249953639
+      },
+      {
+        "i": 16,
+        "route": "T7",
+        "success": false,
+        "cost": 6.957000000000001e-05,
+        "shadow": 0.0,
+        "lat_ms": 469.6241670026211
+      },
+      {
+        "i": 17,
+        "route": "T7",
+        "success": false,
+        "cost": 6.247e-05,
+        "shadow": 0.0,
+        "lat_ms": 331.6916250041686
+      },
+      {
+        "i": 18,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 1.8934687500004658e-05,
+        "lat_ms": 946.8800839968026
+      },
+      {
+        "i": 19,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 1.7653818339895226e-05,
+        "lat_ms": 882.7579579883604
+      },
+      {
+        "i": 20,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.396279999957188e-06,
+        "lat_ms": 369.81399999785936
+      },
+      {
+        "i": 21,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 5.61045167996781e-06,
+        "lat_ms": 280.60887499304954
+      },
+      {
+        "i": 22,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 1.7421073320001598e-05,
+        "lat_ms": 871.1897910034168
+      },
+      {
+        "i": 23,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.373716659931234e-06,
+        "lat_ms": 368.68583299656166
+      },
+      {
+        "i": 24,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 7.404712499992457e-06,
+        "lat_ms": 370.31983400083845
+      },
+      {
+        "i": 25,
+        "route": "T7",
+        "success": false,
+        "cost": 6.318e-05,
+        "shadow": 0.0,
+        "lat_ms": 512.2368340016692
+      },
+      {
+        "i": 26,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 1.9994911660032813e-05,
+        "lat_ms": 999.8700410069432
+      },
+      {
+        "i": 27,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 7.5228349999815695e-06,
+        "lat_ms": 376.2368749958114
+      },
+      {
+        "i": 28,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 7.45083583999076e-06,
+        "lat_ms": 372.61879200377734
+      },
+      {
+        "i": 29,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 8.444362500013086e-06,
+        "lat_ms": 422.31204100244213
+      },
+      {
+        "i": 30,
+        "route": "T2",
+        "success": false,
+        "cost": 0.0,
+        "shadow": 7.473863339982927e-06,
+        "lat_ms": 373.69316699914634
+      },
+      {
+        "i": 31,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 8.929715000122088e-06,
+        "lat_ms": 446.56937500985805
+      },
+      {
+        "i": 32,
+        "route": "T1db",
+        "success": true,
+        "cost": 0.0,
+        "shadow": 9.007560000027297e-06,
+        "lat_ms": 450.48474999930477
+      }
+    ]
+  }
+}

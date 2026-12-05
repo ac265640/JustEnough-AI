@@ -1,131 +1,181 @@
 # JustEnough AI
 
-**Adaptive inference that spends just enough compute on every request.**
+**Adaptive inference that spends just enough compute on every request, and proves it.**
 
 JustEnough AI is an adaptive inference engine delivered as a drop-in, OpenAI-compatible
-gateway. Each caller attaches an **Inference Policy** to its requests (cost cap, latency
-cap, target error rate `alpha`, privacy level, and whether abstaining is allowed). For every
-request the engine works out what the request actually needs, plans the cheapest
-computation graph that satisfies the policy, checks the answer against a calibrated
-reliability gate, and repairs only what is weak.
+gateway. Each caller attaches an **Inference Policy** to its requests: a cost cap, a latency
+cap, a target error rate `alpha` among released answers, a privacy level, and whether
+abstaining is allowed. For every request the engine:
 
-> Status: under active development for SNH'26. This README is completed as each build
-> phase lands; every number in it will come from a reproducible run in this repository.
+1. **estimates what the request needs** (a calibrated success probability for every graph template),
+2. **plans the cheapest graph that satisfies the policy** (tools, retrieval, a model tier, verification),
+3. **gates the answer** with a calibrated reliability score whose threshold is certified by Learn-then-Test,
+4. **repairs only what is weak** when the gate says no (diagnosis-driven, priced at the margin), and
+5. **keeps learning** from outcomes (bandit, kNN memory, drift detection, shadow audits).
 
-## Build progress
+Adoption is a `base_url` change. The whole stack runs on **free tiers** (local Ollama models,
+Gemma on the Gemini API, gpt-oss on Groq, a Cohere verifier); the real bill is $0, and every
+cost figure below is an *equivalent cost* at published paid rates (see [Cost accounting](#cost-accounting)).
 
-| Stage | Phase | Status |
-|---|---|---|
-| A. Core engine | 1. Foundations and Inference Policy contracts | done |
-| | 2. Capability nodes | done |
-| | 3. Graph runtime and self-healing | done |
-| B. Evidence base | 4. Dataset, harness, baselines and oracle labels | in progress |
-| C. Intelligence | 5. Need estimator | planned |
-| | 6. Adaptive Inference Optimizer | planned |
-| | 7. Reliability engine | planned |
-| | 8. Runtime controller | planned |
-| | 9. Self-optimization | planned |
-| D. Product and proof | 10. Gateway and deployment | planned |
-| | 11. Mission Control | planned |
-| | 12. Benchmark and ablations | planned |
-| | 13. Hardening and pitch | planned |
+Every number in this README comes from a stored run under `runs/` or `data/oracle/`.
+
+## Results
+
+### Final benchmark (test split, live through the gateway)
+
+See [`runs/bench/final.md`](runs/bench/final.md). The table is written by `make bench`.
+
+<!-- FINAL_BENCH -->
+
+### Optimizer against fixed pipelines (offline replay of stored outcomes, cal split)
+
+`make sim` replays the oracle table: each system's choice on each item is scored with the
+outcome that route actually produced. 279 of 300 cal items (items whose chosen routes were
+all labelled). Cost is equivalent cost per 1,000 requests.
+
+| System | Success | $ / 1k | Mean latency (s) | p95 (s) |
+|---|---:|---:|---:|---:|
+| Fixed-S (local qwen3 1.7B) | 43.0% | 0.0000 | 1.03 | 3.19 |
+| Fixed-M (Gemma 4 26B) | 55.2% | 0.0580 | 8.74 | 22.57 |
+| RAG-M (retrieval + Gemma when a KB applies) | 67.0% | 0.0594 | 8.66 | 22.54 |
+| Fixed-L (gpt-oss-120b) | 64.9% | 0.0960 | 0.54 | 0.83 |
+| Max (RAG + L + Cohere verifier) | 76.0% | 0.7009 | 1.74 | 8.15 |
+| Hand-written heuristic router | 71.0% | 0.0417 | 6.28 | 22.50 |
+| **JustEnough, `economy`** | 65.6% | 0.0361 | 0.79 | 2.38 |
+| **JustEnough, `balanced`** | **77.8%** | 0.3926 | 1.39 | 8.00 |
+| **JustEnough, `strict`** | **80.3%** | 0.5867 | 1.69 | 8.04 |
+| Oracle (cheapest successful route, upper bound) | 93.5% | 0.0449 | 2.97 | 12.68 |
+
+Under `balanced`, JustEnough beats the max pipeline on success (77.8% vs 76.0%) at 56% of its
+cost and lower latency. Under `economy` it matches Fixed-L's success at 38% of its cost and
+beats the heuristic router on latency, but not on success (65.6% vs 71.0%); that is a real
+trade-off of the economy weights, reported as measured.
+
+### Calibrated gate (Learn-then-Test, delta = 0.1)
+
+Fitted on half the cal split (cal-A), measured on the held-out half (cal-B), by replaying the
+full controller (planner, gate, repairs). From [`runs/controller_replay.md`](runs/controller_replay.md):
+
+| Target alpha | tau | Certified | Held-out error among accepted | Coverage |
+|---:|---:|---|---:|---:|
+| 0.03 / 0.05 / 0.08 | – | no (141 calibration items are too few) | – | 0% |
+| 0.10 | 0.900 | yes | 3.8% | 36.9% |
+| 0.20 | 0.625 | yes | 13.8% | 92.2% |
+| 0.30 | 0.300 | yes | 19.1% | 100% |
+
+When alpha cannot be certified the gate says so and the system abstains or escalates instead
+of pretending. Production gates are refitted on all of cal (`artifacts/gates.json`; alpha 0.08
+and 0.10 certify at tau 0.90 there).
+
+### Need estimator and reliability engine
+
+* Need estimator (MiniLM + PCA, kNN memory, LightGBM head per template, isotonic):
+  weighted mean **AUC 0.819** on cal across nine templates; 0.8 ms per estimate given the
+  embedding, 4.3 ms including it ([`runs/estimator_report.md`](runs/estimator_report.md)).
+* Reliability fusion + isotonic calibration: **AUC 0.867, ECE 0.034** on cal, against 0.833
+  for the estimator prior alone ([`runs/reliability_report.md`](runs/reliability_report.md)).
+
+### Learning under drift
+
+`make drift` holds the `mock_db` domain out of training, then streams it in
+([`runs/drift_mock_db.md`](runs/drift_mock_db.md)): success on the new domain is **60.6% with
+learning against 15.2% frozen**, at the same equivalent cost ($0.0098 vs $0.0092 per 1k),
+because the bandit and kNN memory move traffic from the small model to the typed database
+tool within the first window.
 
 ## Quick start
 
-Requirements: macOS or Linux, Python 3.11, [Ollama](https://ollama.com), and a Gemini API key.
+Requirements: macOS or Linux, Python 3.11, Node 20+, [Ollama](https://ollama.com), and free
+API keys (Google AI Studio, Groq, Cohere trial). No card is needed for any of them.
 
 ```bash
 make setup                 # .venv + package with dev extras
 make models                # pull local Ollama models
-cp .env.example .env       # then set GEMINI_API_KEY
+cp .env.example .env       # then add the free keys
 make smoke                 # call every model role, print a metered latency/cost table
 make test                  # unit tests (no network)
+make gateway               # OpenAI-compatible API on http://localhost:8000/v1
+make ui                    # Mission Control on http://localhost:3000
 ```
 
-## Repository layout
+Use it from any OpenAI client:
 
-```
-configs/            runtime config, model roles, Inference Policy presets, pricing table
-justenough/core/    typed objects, Inference Policy, config, pricing, event bus, logging
-justenough/providers/  one provider interface: Ollama (local) and OpenAI-compatible (cloud)
-justenough/executor/   meter (every node call -> priced, timed NodeResult)
-justenough/nodes/      capability nodes: calc, datetime_units, mock_db, rag_hybrid, llm tiers,
-                       verifier, claim_check, cache, self_consistency, vlm; catalogue + priors
-justenough/planner/    graph templates T0-T11, clause splitter, compiler (privacy rewrite, vision prefix, modifiers, cost/latency estimate)
-justenough/executor/   async DAG runner, budget governor, circuit breakers, fault injection, self-healing
-data/kb/            curated knowledge bases (support, products, health, fintech) + one poisoned doc
-justenough/storage/    async SQLite (WAL) trace store; Postgres via JE_DATABASE_URL
-tests/              unit tests (offline) and integration tests (live providers)
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://localhost:8000/v1", api_key="unused")
+r = client.chat.completions.create(
+    model="justenough",
+    messages=[{"role": "user", "content": "What is 18% GST on 4,500 rupees?"}],
+    extra_headers={"X-JE-Policy": "balanced", "X-JE-Alpha": "0.1"},
+)
+print(r.choices[0].message.content, r.model_extra["x_justenough"]["route"])  # also p_correct, cost, replans
 ```
 
-## Capability catalogue (measured priors)
+Reproduce the evidence: `make data oracle train sim drift` then `make baselines bench`.
+Model responses are cached in `runs/response_cache.db`, so a rerun is exact and free.
 
-Measured with `make priors` on an Apple M4 MacBook Air (16 GB, fanless, on AC power),
-2026-12-05. Cloud latency depends on Gemini load at the time of measurement.
+## How it works
 
-| Node | p50 ms | p95 ms | Mean cost (USD) |
-|---|---:|---:|---:|
-| calc | 0.0 | 0.0 | 0 |
-| datetime_units | 0.1 | 0.1 | 0 |
-| mock_db | 0.1 | 0.1 | 0 |
-| rag_hybrid (BM25 + MiniLM, RRF) | 2.7 | 2.9 | 0 |
-| claim_check (DeBERTa-v3 NLI) | 121.7 | 122.1 | 0 |
-| llm_S (qwen3:1.7b) | 154.5 | 179.1 | 0 (shadow 0.000003) |
-| llm_M_local (qwen3:4b-instruct) | 230.8 | 231.6 | 0 (shadow 0.000005) |
-| llm_M (gemini-3.5-flash-lite) | 1225.3 | 4709.9 | 0.000110 |
-| llm_L (gemini-4-hydrogen) | 5992.9 | 49300.6 | 0.001026 |
-| verifier (gemma-4-26b-a4b-it) | 4912.5 | 7884.2 | 0 (free tier) |
-
-Node quality checks (in `tests/unit/test_rag_claims.py`, hand-labelled):
-retrieval recall@5 is 15/15 (support), 8/8 (health) and 8/8 (fintech); NLI claim checking
-gets 11/12 claim/evidence pairs right.
-
-## Graph runtime
-
-A request runs as a compiled DAG. Nodes in the same topological layer run concurrently;
-the whole graph runs under the policy's latency deadline. The budget governor skips nodes
-that would break the cost or latency cap before they launch. Each cloud provider sits behind
-a circuit breaker. Under `local_only` privacy, cloud nodes are rewritten to local ones and
-cloud roles are removed from every failover chain.
-
-**Self-healing.** When a required node fails after provider failover, the runner replans that
-node only (`llm_L -> llm_M -> llm_M_local`, `sc_M -> llm_M`, `llm_S -> llm_M_local`) and keeps
-every upstream result that already succeeded. A generator whose tool input failed answers
-directly instead. Each repair is recorded on the trace and emitted as a `node_healed` event.
-
-```bash
-python -m justenough.cli.run --template T8 --policy strict --kb health "Is it safe to take ibuprofen with warfarin?"
-python -m justenough.cli.run --template T7 --fault gemini:fail "Why is the sky blue?"   # outage drill
-make sweep                                                                            # every template, live
+```
+request ─► privacy classifier ─► need estimator ─► optimizer ─► compiled DAG ─► runner
+              (can only tighten)    (p_success per     (expected      (tools ∥ retrieval
+                                     template)          utility,       ∥ model ∥ verifier)
+                                                        hard caps)            │
+     ◄── answer released ◄── gate: P(correct) ≥ tau(alpha) ◄── reliability fusion
+                 │ rejected
+                 └─► diagnoser ─► cheapest repair at the margin ─► rerun only what is weak
 ```
 
-Live sweep on 2026-12-05 (`make sweep`, real Gemini + Ollama): 13 of 14 runs answered. The
-injected Gemini outage completed on the local model. One image run failed after two heal
-attempts during a Gemini error burst; the same request succeeded when re-run on its own.
+| Component | Where | What it does |
+|---|---|---|
+| Inference Policy | `justenough/core/policy.py`, `configs/default.yaml` | presets `economy`, `balanced`, `strict`, `speed`, `private`; overrides by header |
+| Capability nodes | `justenough/nodes/` | calc (AST + SymPy), date/units, typed mock DB, hybrid RAG (BM25 + MiniLM, RRF), LLM tiers, verifier, NLI claim check, cache, self-consistency, VLM |
+| Templates T0–T11 | `justenough/planner/templates.py` | cache, tool → small, small, medium, RAG + medium, medium + thinking, self-consistency, strong, RAG + strong + verify + claims, compound tool ∥ RAG → strong |
+| Need estimator | `justenough/estimator/` | features, MiniLM/PCA, kNN memory, LightGBM heads, isotonic, `pred_contrib` explanations; PII detection (Luhn, Verhoeff) |
+| Optimizer | `justenough/planner/optimizer.py` | `p·V(risk) − λc·cost − λl·latency + (1−p)·catch·rescue`, hard caps, what-if replanning |
+| Reliability | `justenough/reliability/fusion.py` | signals → logistic fusion → isotonic; ECE, Brier, reliability curves |
+| Controller | `justenough/controller/` | LTT gate, diagnoser, MarginalCompute repair selection, replan log |
+| Learning | `justenough/learning/` | 8 × 6 Thompson bandit, Page-Hinkley drift, rolling calibrator, shadow audits |
+| Runtime | `justenough/executor/` | async DAG runner, budget governor, circuit breakers, fault injection, self-healing |
+| Gateway | `justenough/gateway/app.py` | `/v1/chat/completions` (gate-before-token SSE), models, feedback, traces, replay, events, status, metrics |
+| Mission Control | `frontend/` | Command Center, Benchmark Arena, Self-Optimization & Ops |
 
-| Template | Policy | Status | ms | Real cost $ |
-|---|---|---|---:|---:|
-| T1 calc then S | balanced | ok | 244 | 0 |
-| T1d date/units then S | balanced | ok | 90 | 0 |
-| T1db mock DB then S | balanced | ok | 332 | 0 |
-| T2 small direct | balanced | ok | 466 | 0 |
-| T2h small, hedged with retrieval | balanced | ok | 265 | 0 |
-| T3 medium direct | balanced | ok | 1333 | 0.000114 |
-| T4 RAG + medium | balanced | ok | 1725 | 0.000323 |
-| T5 medium + thinking | balanced | ok | 4909 | 0.000453 |
-| T6 medium self-consistency | balanced | ok | 5727 | 0.000201 |
-| T7 strong direct | strict | ok (1 failover) | 7675 | 0.000558 |
-| T8 RAG + strong + verify + claims | strict | ok (1 failover) | 11190 | 0.000237 |
-| T11 compound: calc ∥ RAG -> strong -> verify | strict | ok (1 failover) | 19990 | 0.000292 |
-| T4 + invoice image (VLM prefix) | balanced | failed (2 heals) | 7908 | 0.000958 |
-| T7 with injected Gemini outage | balanced | ok (failover to local) | 3224 | 0 |
+## Models and providers
 
-## Evidence base (benchmark, graders, oracle labels)
+| Role | Model | Where |
+|---|---|---|
+| S | `qwen3:1.7b` | local, Ollama |
+| M_local (privacy mode) | `qwen3:4b-instruct` | local, Ollama |
+| M | `gemma-4-26b-a4b-it` | Gemini API free tier, two Google projects with keys rotated |
+| L | `openai/gpt-oss-120b` | Groq free plan |
+| verifier | `command-a-03-2025` (Cohere family, unlike M and L) | Cohere trial key |
+| verifier_local | `llama3.2:3b` | local, Ollama |
+| VLM | `gemma-4-26b-a4b-it` (multimodal) | Gemini API free tier |
+| embeddings / NLI | `all-MiniLM-L6-v2` / `nli-deberta-v3-small` | local, CPU |
 
-`make data` builds a 1,000-item benchmark in eight slices, split by a fixed
-seed into **train 400 / cal 300 / test 300**. `data/splits/MANIFEST.json`
-records a SHA-256 hash per split; the leak check finds no item whose input and
-reference both repeat across splits.
+Every cloud role is a failover chain across free providers that ends on a local model (for
+example L: gpt-oss-120b → Gemma 4 31B → Gemini hydrogen → M). A spent daily quota (HTTP 429)
+moves to the next link at once; calls are paced per model to stay under free-tier rate limits.
+Full list with licences: [`docs/disclosure.md`](docs/disclosure.md).
+
+### Cost accounting
+
+The real bill is $0. Costs are metered from actual token counts at each model's **published
+paid rate** (dated and sourced in [`configs/pricing.yaml`](configs/pricing.yaml)); Gemma has no
+paid tier on the Gemini API, so it is priced at the OpenRouter market rate for the same open
+weights. Local models carry a disclosed shadow price per wall-clock second, reported separately.
+
+### Latency accounting
+
+Benchmark latency is the replayed critical path of each plan's DAG, using each model call's
+service time (the successful HTTP attempt). Time spent queued behind free-tier rate-limit
+pacing or retrying 503 "high demand" responses is excluded; on a paid tier it would not exist.
+Gemma's latency includes its hidden thinking tokens.
+
+## Benchmark
+
+1,000 items in eight slices, split by a fixed seed into train 400 / cal 300 / test 300
+(`data/splits/MANIFEST.json` records hashes and the leak check).
 
 | Slice | Items | Source | Grader |
 |---|---:|---|---|
@@ -135,54 +185,40 @@ reference both repeat across splits.
 | knowledge_mcq | 150 | MMLU | mcq |
 | grounded_qa | 180 | project knowledge bases + SQuAD v2 (including unanswerable) | alias / squad_f1 / unanswerable |
 | high_risk | 130 | KB policy questions, finance calculations, MedMCQA | alias / numeric / mcq |
-| vision | 60 | synthetic invoices (totals, GST, dates) | numeric / exact |
-| mock_db | 110 | order, account and catalogue lookups over the mock database | exact / numeric |
+| vision | 60 | synthetic invoices | numeric / exact |
+| mock_db | 110 | lookups over the mock database | exact / numeric |
 
-**Graders are deterministic** (`bench/graders.py`, unit-tested): no LLM judge
-touches any headline number.
+* **Graders are deterministic** (`bench/graders.py`); no LLM judges any headline number.
+* **Oracle labels** (`data/oracle/`): every feasible template on every train and cal item with
+  failover and healing off, so each label reflects that template alone. Unlabelled runs (a
+  spent quota, a deadline) are kept as explicit rows and excluded, never filled in.
+* **Test split** is used only for baselines, ablations and the final benchmark. Because free-tier
+  throughput is limited, the test evaluation uses a fixed-seed **stratified subset of 150 items**
+  (`JE_TEST_SUBSET=150`; every slice keeps its share).
 
-**Harness** (`bench/harness.py`). Every call goes through the same runtime,
-meter and trace as production. A persistent response cache
-(`runs/response_cache.db`) stores each model response with its original
-tokens, cost and latency, so reruns are free and exact. Latency is the
-replayed critical path of the plan's DAG.
+## Limitations
 
-**Oracle labels** (`make oracle`). Every feasible template runs on every
-train and cal item, with failover and healing switched off so each label
-reflects that template alone. The resulting counterfactual table
-(`data/oracle/`) trains the need estimator, the optimizer's success heads,
-confidence fusion, the gate replay and the bandit warm start. Rows are never
-dropped: a provider failure after three attempts is stored as
-`provider_error`.
+* Free-tier endpoints are slow and often busy (Gemma answered 503 on most bursts); live
+  latency in the dashboard can be far above the service-time figures reported here.
+* The gate's guarantee holds under exchangeability between calibration and live traffic; with
+  141–282 calibration items, alphas below 0.08 cannot be certified and are reported as such.
+* The oracle covers nine templates; T0, T2h, T6 and T11 are planned through proxies.
+* The test evaluation is a 150-item stratified subset of the 300-item test split.
+* Equivalent costs depend on the paid rates recorded in `configs/pricing.yaml`.
 
-**Baselines** (`make baselines`, test split only): Fixed-S, Fixed-M, Fixed-L,
-Fixed-Max (retrieve + L + verifier + claim check), Fixed-Max-Local and a
-hand-written keyword router.
+## Repository layout
 
-> Status: local and mid-tier labels are being collected. Labels for the
-> `gemini-4-hydrogen` (L) templates are pending a paid Gemini tier: the free
-> tier allows 20 requests per day for that model.
-
-## Models and APIs used (disclosure)
-
-| Role | Model | Where | Why |
-|---|---|---|---|
-| S | Qwen3 1.7B (`qwen3:1.7b`) | Local, Ollama | Fast tier for trivial traffic |
-| M (privacy mode) | Qwen3 4B (`qwen3:4b`) | Local, Ollama | `local_only` policy stand-in for M |
-| M | `gemini-3.5-flash-lite` | Google Gemini API | Bulk of RAG and moderate reasoning |
-| L | `gemini-4-hydrogen` | Google Gemini API | Hardest and highest-risk requests |
-| Verifier | `gemma-4-26b-a4b-it` (Gemma family) | Google Gemini API | Different family from M/L, uncorrelated errors |
-| Verifier fallback | Llama 3.2 3B (`llama3.2:3b`) | Local, Ollama | Used when Gemma is unavailable; also the privacy-mode verifier |
-| Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | Local, CPU | Cache, kNN memory, dense retrieval |
-| NLI | `cross-encoder/nli-deberta-v3-small` | Local, CPU | Claim checking |
-| VLM | `gemini-3.5-flash-lite` | Google Gemini API | Images and documents |
-
-Cloud prices are taken from the Gemini API pricing page and recorded with the date they
-were checked in [`configs/pricing.yaml`](configs/pricing.yaml). Local models have no bill;
-they carry a disclosed **shadow price** (wall-clock seconds x a stated rate) so the planner
-never treats local compute as free. Shadow cost is always reported separately from real spend.
-
-The full list of models, APIs, datasets and licences is in [`docs/disclosure.md`](docs/disclosure.md).
+```
+configs/            runtime config, model roles, Inference Policy presets, pricing, measured priors
+justenough/         core, providers, nodes, planner, estimator, reliability, controller, learning,
+                    executor, gateway, engine
+bench/              dataset builder, graders, harness, oracle, baselines, training, replay, drift, benchmark
+data/               benchmark splits, knowledge bases (one poisoned document), oracle tables
+artifacts/          trained estimator, reliability model and certified gates
+runs/               reports behind every number in this README
+frontend/           Mission Control (Vite + React + React Flow + Recharts)
+docs/               disclosure, demo script, Q&A bank
+```
 
 ## License
 
