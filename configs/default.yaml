@@ -38,14 +38,14 @@ providers:
     max_concurrency: 2
     min_interval_s: 3.1
     supports_logprobs: false
-  groq:                         # optional free plan; used only if GROQ_API_KEY is set
+  groq:                         # free plan: 1,000 requests/day and 8,000 tokens/minute per model
     kind: openai_compat
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
     timeout_s: 30
-    retries: 1
-    max_concurrency: 4
-    min_interval_s: 2.1
+    retries: 3
+    max_concurrency: 2
+    min_interval_s: 5.0         # keeps a model under its tokens-per-minute cap
     supports_logprobs: false
 
 # Each cloud role is a chain across free providers: a spent quota or an outage
@@ -78,26 +78,26 @@ roles:
     max_tokens: 1024
     reasoning_effort: low
     timeout_s: 15
-  L:                            # Gemma 4 31B dense: hardest and highest-risk requests
+  L:                            # gpt-oss-120b on Groq: hardest and highest-risk requests
+    provider: groq
+    model: openai/gpt-oss-120b
+    max_tokens: 1536            # includes hidden reasoning tokens
+    reasoning_effort: low
+    timeout_s: 30
+    fallbacks: [L_gemma, L_gemini, M]
+  L_gemma:                      # Gemma 4 31B dense on the Gemini free tier
     provider: gemini
     model: gemma-4-31b-it
     max_tokens: 1536
     timeout_s: 60
     supports_reasoning_effort: false
-    fallbacks: [L_groq, L_gemini, M]
-  L_groq:
-    provider: groq
-    model: openai/gpt-oss-120b
-    max_tokens: 1536
-    reasoning_effort: low
-    timeout_s: 20
   L_gemini:                     # 20 requests/day per key on the free tier: last cloud resort
     provider: gemini
     model: gemini-4-hydrogen
     max_tokens: 1024
     reasoning_effort: low
     timeout_s: 20
-  verifier:                     # Cohere Command A: a different model family from M and L (Gemma)
+  verifier:                     # Cohere Command A: a different family from M (Gemma) and L (gpt-oss)
     provider: cohere
     model: command-a-03-2025
     max_tokens: 400

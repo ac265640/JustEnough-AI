@@ -41,6 +41,7 @@ class LLMProvider(Protocol):
         json_mode: bool = False,
         keep_alive: str | None = None,
         reasoning_effort: str | None = None,
+        attempt_timeout_s: float | None = None,
     ) -> GenResult: ...
 
     async def health(self) -> bool: ...
@@ -91,7 +92,15 @@ class BaseProvider(ABC):
         json_mode: bool = False,
         keep_alive: str | None = None,
         reasoning_effort: str | None = None,
+        attempt_timeout_s: float | None = None,
     ) -> GenResult:
+        """Generate with retries.
+
+        ``attempt_timeout_s`` (a role's tighter cap) bounds each HTTP attempt
+        only; time spent queued behind the concurrency limit or free-tier
+        pacing does not count against it.
+        """
+        per_attempt = attempt_timeout_s or self.timeout_s
         attempt = 0
         while True:
             try:
@@ -109,10 +118,10 @@ class BaseProvider(ABC):
                             keep_alive=keep_alive,
                             reasoning_effort=reasoning_effort,
                         ),
-                        timeout=self.timeout_s,
+                        timeout=per_attempt,
                     )
             except TimeoutError as exc:
-                err: ProviderError = ProviderTimeout(self.name, self.timeout_s)
+                err: ProviderError = ProviderTimeout(self.name, per_attempt)
                 cause: BaseException = exc
             except ProviderError as exc:
                 err, cause = exc, exc

@@ -8,12 +8,11 @@ provider's ``GenResult``.
 
 from __future__ import annotations
 
-import asyncio
 from dataclasses import dataclass
 from typing import Any
 
 from justenough.core.config import ProviderConfig, RoleConfig, Settings
-from justenough.core.errors import ConfigError, ProviderError, ProviderTimeout, ProviderUnavailable
+from justenough.core.errors import ConfigError, ProviderError, ProviderUnavailable
 from justenough.core.logging import get_logger
 from justenough.core.types import GenResult, Msg
 from justenough.providers.base import LLMProvider
@@ -131,11 +130,8 @@ class ModelRouter:
                 return hit  # type: ignore[no-any-return]
         if r.cfg.timeout_s is None:
             res = await r.provider.generate(messages, **kwargs)
-        else:
-            try:
-                res = await asyncio.wait_for(r.provider.generate(messages, **kwargs), r.cfg.timeout_s)
-            except TimeoutError as exc:
-                raise ProviderTimeout(r.provider.name, r.cfg.timeout_s) from exc
+        else:  # the role's cap applies per attempt, not to queueing or pacing
+            res = await r.provider.generate(messages, **kwargs, attempt_timeout_s=r.cfg.timeout_s)
         if key is not None:
             self.response_cache.put(key, res)
         return res
